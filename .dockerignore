@@ -30,3 +30,5 @@
 !reports/lstm_test_metrics.csv
 !reports/lstm_test_predictions.csv
 !reports/model_training_dates.csv
+!mcp_server/
+!mcp_server/mysql_server.py

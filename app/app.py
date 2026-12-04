@@ -38,7 +38,7 @@ TEAL = "#087D73"
 BLUE = "#405886"
 CORAL = "#C25742"
 PAGES = ["Executive overview", "SQL analytics", "Customer segmentation",
-         "Demand forecasting", "Recommendations", "Model monitoring"]
+         "Demand forecasting", "Recommendations", "Model monitoring", "MySQL reports"]
 
 def header(title, description):
     st.html(f'<section class="retail-hero"><h1>{title}</h1><p>{description}</p></section>')
@@ -274,6 +274,32 @@ def monitoring():
     best = clusters.loc[clusters["silhouette"].idxmax()]
     st.metric("Best K-Means silhouette", f"{best['silhouette']:.3f}", help=f"{int(best['clusters'])} clusters.")
 
+def mysql_reports():
+    header("MySQL reports", "Run a read-only MySQL report through FastAPI and MCP.")
+    if os.getenv("RETAIL_MCP_ENABLED") != "1":
+        st.info("MySQL reports are available when the local MCP connection is configured.")
+        return
+
+    reports = {"Monthly net sales": "monthly-sales", "Top products": "top-products"}
+    report = st.selectbox("Report", list(reports))
+    if not st.button("Run report"):
+        return
+
+    api_url = os.getenv("RETAIL_FORECAST_API_URL", "http://127.0.0.1:8000").rstrip("/")
+    try:
+        response = requests.get(f"{api_url}/reports/{reports[report]}", timeout=(3, 25))
+        response.raise_for_status()
+        result = response.json()
+    except (requests.RequestException, ValueError):
+        st.error("MySQL report unavailable. Check FastAPI and the local MySQL connection.")
+        return
+
+    st.caption(f"Source: {result['source']}")
+    st.dataframe(result["rows"], hide_index=True, column_config={
+        "net_sales": st.column_config.NumberColumn("Net sales (£)", format="%.2f"),
+    })
+
+
 with st.sidebar:
     st.markdown("## Retail Intelligence")
     selected = st.radio("Pages", PAGES, key="retail_page", label_visibility="collapsed")
@@ -281,7 +307,7 @@ with st.sidebar:
     st.caption("Online Retail · 2010–2011")
 
 try:
-    dict(zip(PAGES, (overview, analytics, segmentation, demand, recommendations, monitoring)))[selected]()
+    dict(zip(PAGES, (overview, analytics, segmentation, demand, recommendations, monitoring, mysql_reports)))[selected]()
 except FileNotFoundError:
     st.error("A project data or model file is missing. Run the corresponding project notebook first.")
 

@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from unittest.mock import AsyncMock, patch
 
 import pandas as pd
 import uvicorn
@@ -60,6 +61,26 @@ class ForecastApiTests(unittest.TestCase):
                     self.assertTrue(math.isfinite(week["units_sold"]))
                     self.assertGreaterEqual(week["units_sold"], 0)
 
+    def test_mysql_reports_require_explicit_enablement(self):
+        with patch.dict("os.environ", {"RETAIL_MCP_ENABLED": "0"}):
+            with self.assertRaises(HTTPError) as error:
+                urlopen(self.base_url + "/reports/monthly-sales", timeout=5)
+        self.assertEqual(error.exception.code, 503)
+        error.exception.close()
+
+    def test_mysql_reports_call_the_fixed_mcp_tools(self):
+        results = [{"month": "2011-11", "net_sales": 1461756.25}]
+        cases = [
+            ("monthly-sales", "monthly_sales", {}),
+            ("top-products", "top_products", {"limit": 10}),
+        ]
+        for route, tool, arguments in cases:
+            with self.subTest(route=route), patch.dict("os.environ", {"RETAIL_MCP_ENABLED": "1"}):
+                with patch("api.main.run_report", new=AsyncMock(return_value=results)) as run:
+                    with urlopen(self.base_url + "/reports/" + route, timeout=5) as response:
+                        self.assertEqual(json.load(response), {"source": "MySQL MCP", "rows": results})
+                    run.assert_awaited_once_with(tool, arguments)
+
     def test_invalid_and_unknown_inputs(self):
         cases = [
             ({"stock_code": "23166", "weeks": 0}, 422),
@@ -75,8 +96,6 @@ class ForecastApiTests(unittest.TestCase):
 
 class SubmissionChecks(unittest.TestCase):
     def test_dashboard_opens_with_the_saved_snapshot(self):
-        from unittest.mock import patch
-
         with patch.dict("os.environ", {"MYSQL_PASSWORD": ""}):
             dashboard = AppTest.from_file(str(ROOT / "app" / "app.py")).run(timeout=30)
         self.assertFalse(list(dashboard.exception))

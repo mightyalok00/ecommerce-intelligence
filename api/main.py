@@ -1,10 +1,14 @@
 import logging
+import os
 from datetime import date, datetime, timezone
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from anyio import fail_after
+
+from api.mysql_reports import run_report
 from app.forecasting import MODEL_VERSIONS, forecast, weekly_demand
 
 app = FastAPI(title="Retail Intelligence Forecast API", version="1.0")
@@ -63,3 +67,20 @@ def predict(request: ForecastRequest):
             for row in result.itertuples(index=False)
         ],
     )
+
+
+@app.get("/reports/{report}")
+async def mysql_report(report: Literal["monthly-sales", "top-products"]):
+    if os.getenv("RETAIL_MCP_ENABLED") != "1":
+        raise HTTPException(503, "MySQL MCP reports are disabled on this server.")
+    tool, arguments = {
+        "monthly-sales": ("monthly_sales", {}),
+        "top-products": ("top_products", {"limit": 10}),
+    }[report]
+    try:
+        with fail_after(20):
+            rows = await run_report(tool, arguments)
+    except Exception:
+        logger.exception("MySQL MCP report failed")
+        raise HTTPException(503, "MySQL MCP report is unavailable.") from None
+    return {"source": "MySQL MCP", "rows": rows}

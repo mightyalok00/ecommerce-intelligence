@@ -5,6 +5,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY api ./api
+COPY mcp_server ./mcp_server
 COPY deploy ./deploy
 COPY .streamlit ./.streamlit
 COPY import/online_retail.tsv ./import/online_retail.tsv
