@@ -10,6 +10,27 @@ Preserve raw invoice lines in staging. Use normalized MySQL tables for reporting
 
 The dataset has 541,909 lines, 25,900 invoices, 135,080 missing customer IDs, and 5,268 exact repeats. All 13 monthly net sales totals agreed between the EDA notebook and MySQL.
 
+## System architecture
+
+```mermaid
+flowchart LR
+    A[UCI Online Retail workbook] --> B[Python ingestion and validation]
+    B --> C[Raw staging and normalized MySQL tables]
+    B --> D[Cleaned transaction data]
+    C --> E[SQL analytics views and exports]
+    D --> F[Jupyter feature and training pipelines]
+    E --> F
+    F --> G[Versioned models and evaluation reports]
+    E --> H[Streamlit dashboard]
+    G --> H
+    G --> I[FastAPI forecast endpoint]
+    H -->|Forecast request when configured| I
+```
+
+The ingestion notebooks preserve the workbook and produce a cleaned transaction file. MySQL stores normalized customers, products, orders, and order items. Its views define sales and returns for reporting. The training notebooks build RFM features, weekly product histories, and purchase baskets, then save fitted models and evaluation results.
+
+Streamlit reads saved customer segments and recommendations. Sales analytics use the saved transaction snapshot by default and can read the MySQL analytics view when configured. Forecasts use the shared Python inference module, either directly in Streamlit or through FastAPI. The public Streamlit deployment uses the snapshot and runs forecasts in-process. Model Monitoring displays the latest successful forecast timestamp from the current browser session.
+
 ## Results
 
 | Area | Finding |
@@ -22,5 +43,12 @@ The dataset has 541,909 lines, 25,900 invoices, 135,080 missing customer IDs, an
 ## Limitations
 
 December 2011 is partial. Observed sales do not show inventory availability or unmet demand. Forecast metrics apply to one-week-ahead forecasts. Cluster labels are descriptive, and recommendation recall is low.
+
+## Future improvements
+
+1. **Validate longer forecast horizons.** Backtest each horizon offered by the dashboard over several rolling cutoffs. Compare MAE and RMSE with the last-week baseline and check where errors concentrate by product and season.
+2. **Add inventory context.** Join stock availability, replenishment lead times, and promotions when those data become available. Use them to distinguish low observed sales from possible stockouts and test whether forecasts improve replenishment decisions.
+3. **Measure recommendation impact.** Compare basket-based suggestions with the popularity baseline in a controlled pilot. Measure conversion and gross margin per order. Keep the popularity fallback for buyers with limited history.
+4. **Monitor incoming data and model performance.** Check for missing customer IDs, shifts in weekly sales, and growing forecast error after actuals arrive. Record model versions and prediction timestamps so results can be traced across sessions.
 
 See data_dictionary.md, database_er_diagram.md, and the training notebooks for detailed definitions and results.
