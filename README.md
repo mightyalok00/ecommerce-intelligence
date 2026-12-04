@@ -50,7 +50,20 @@ py -3.12 -m venv .venv
 
 Open [the local dashboard](http://localhost:8501/). The repository includes the transaction snapshot, reports, and model files needed for this path.
 
-## Rebuild MySQL and rerun the notebooks
+## Reproduce from the raw workbook
+
+With MySQL 8 running and the Python dependencies installed, run this from the project folder.
+
+```powershell
+.\.venv\Scripts\python.exe scripts
+eproduce.py
+```
+
+The command prompts for your MySQL password if `MYSQL_PASSWORD` is unset. It uses `MYSQL_HOST`, `MYSQL_PORT`, and `MYSQL_USER` if set, with defaults of `127.0.0.1`, `3306`, and `root`. Use an account that can create a database, tables, and views and load data into that database.
+
+The script creates a new `ecommerce_repro_*` schema, loads the workbook twice to check duplicates, regenerates both SQL exports, and reruns the data and model notebooks. It compares the outputs with the published results. The script leaves the verification schema and the temporary reports and logs available for inspection.
+
+### Rebuild MySQL and rerun the notebooks
 
 1. In MySQL Workbench, run [create_online_retail_staging.sql](sql/create_online_retail_staging.sql) and [schema.sql](sql/schema.sql). Both target the `ecommerce_intelligence` database.
 2. Set `MYSQL_PASSWORD` in the environment that launches your Jupyter kernel. Set `MYSQL_USER`, `MYSQL_HOST`, and `MYSQL_PORT` if needed. Use the Python 3.12 environment from the local setup. See the [connection notes](app/README.md).

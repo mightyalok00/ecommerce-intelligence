@@ -5,7 +5,7 @@ Reviewed 4 December 2026 against the capstone rubric. **Estimated score: 95/100.
 | Rubric area | Score | Evidence and remaining checks |
 | --- | ---: | --- |
 | Problem understanding and data quality | 10/10 | Business questions, documented cleaning rules, and a regenerated profile of 541,909 invoice lines. |
-| Python and reproducibility | 14/15 | A fresh GitHub clone regenerated the cleaned data and model results. The notebook replay used the checked-in MySQL exports. An independent reviewer rerun of the database and export steps would close the remaining gap. |
+| Python and reproducibility | 14/15 | A fresh GitHub clone reproduced the model results. A separate one-command verification rebuilt MySQL, regenerated both SQL exports, and reran the notebooks from the workbook on Windows. |
 | SQL and database design | 15/15 | Normalized schema, ER diagram, constraints, indexes, and eight exercises. A separate empty-database test verified both loaders add zero rows on rerun. |
 | Machine learning | 15/15 | Regenerated K-Means segment profiles and Random Forest holdout scores match the published results. |
 | Deep learning | 15/15 | The LSTM retrained and reproduced the reported error on the same chronological holdout used by the other forecasts. |
@@ -28,6 +28,12 @@ Tested commit `8df347443f47e6b3d950d3d0d55bb2c6ba6eb5cd` with Python 3.12.10 and
 | LSTM | 26.02 | 95.85 |
 
 Four smoke tests also passed against the regenerated outputs. They verified the dashboard snapshot, all three forecast models, HTTP error handling, and the comparison recalculated from saved predictions.
+
+## One-command verification
+
+On 4 December 2026, [scripts/reproduce.py](../scripts/reproduce.py) created a fresh MySQL schema, loaded the original workbook, and verified that reruns added zero raw or normalized rows. The schema held 541,909 staging rows, 4,372 customers, 4,070 products, 25,900 orders, and 541,909 order items.
+
+The script regenerated the basket and monthly revenue exports directly from that schema. All 13 monthly net sales totals matched. Notebooks 01 through 09 then reran from the workbook and those exports. Customer segment profiles, recommendation scores, and the forecast comparison matched the published results on the 30,171-row holdout.
 
 ## Submission evidence
 
