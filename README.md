@@ -2,7 +2,13 @@
 
 Explore sales, customer segments, weekly product forecasts, and purchase-based recommendations for the UCI Online Retail dataset.
 
-[**Open the live dashboard**](https://eecommerce-intelligence.streamlit.app/) · [Submission checklist](reports/submission_checklist.md) · [Capstone report](reports/capstone_report.md)
+[![Live dashboard](https://img.shields.io/badge/Live_Dashboard-087D73?style=for-the-badge&logo=streamlit&logoColor=white)](https://eecommerce-intelligence.streamlit.app/)
+[![PowerPoint](https://img.shields.io/badge/PowerPoint-B04730?style=for-the-badge)](Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx)
+[![SQL queries](https://img.shields.io/badge/SQL_Queries-1E6286?style=for-the-badge&logo=mysql&logoColor=white)](sql/analytics_queries.sql)
+[![Local setup](https://img.shields.io/badge/Local_Setup-675397?style=for-the-badge)](#run-the-dashboard-locally)
+[![Test results](https://img.shields.io/badge/Test_Results-34495E?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/mightyalok00/ecommerce-intelligence/actions/workflows/smoke.yml)
+
+[Capstone report](reports/capstone_report.md) · [Submission checklist](reports/submission_checklist.md) · [MySQL MCP setup](mcp_server/README.md)
 
 ![Streamlit Executive Overview](reports/streamlit_dashboard.jpg)
 
