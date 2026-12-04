@@ -1,0 +1,90 @@
+# Project checkpoint — 3 December 2026
+
+- Python 3.12.10 is verified in .venv.
+- The workbook is saved under data. MySQL staging contains 541,909 verified lines and 25,900 distinct invoices.
+- The staging audit and dashboard SQL are saved under sql. The monthly and product dashboard views were verified in MySQL.
+- sql/schema.sql and sql/analytics_queries.sql ran successfully. The five normalized tables exist and are empty. The query pack covers all eight PDF exercises.
+- The import folder preserves the original one-time import files. The SQL references a temporary MySQL path and should not be rerun against populated staging.
+
+## Resume here
+
+Build load_data.py and load_normalized.sql. Load customers and products before orders and order_items. Read MySQL credentials locally. Preserve blank customer IDs as NULL, preserve all staging lines, and use the earliest invoice timestamp for the 43 invoices with multiple timestamps. Their timestamps fall on the same day and their customer IDs and countries are consistent.
+
+Verify 25,900 orders and 541,909 order items, then run the loader again and verify zero new rows. Run all eight analytics exercises on the loaded data and compare monthly net sales against the staging reports. The ER diagram is still pending.
+
+## 4 December update
+
+The loader is now in notebooks/load_data.ipynb, with SQL in notebook cells. Python syntax was checked. The database load and rerun verification are pending.
+
+## Data quality notebook
+
+Installed notebook dependencies and saved requirements.txt. Ran notebooks/01_data_quality.ipynb on all 541,909 source rows and verified reports/online_retail_profile.html. The normalized MySQL load still needs an authenticated notebook run.
+
+## Normalized database loaded
+
+Ran the notebook SQL through authenticated MySQL Workbench in batches and committed 4,372 customers, 4,070 product codes, 25,900 orders, and 541,909 order items. Every order item matched its staging row. A second pass added zero rows. The Python notebook itself still needs a credentialed run. Next: run the eight analytics exercises on the populated tables and reconcile monthly net sales.
+
+## Capstone brief and remaining milestones
+
+Source: AI-Powered E-Commerce Intelligence & Recommendation Platform, student project brief, 10 pages. Pages 3–4 specify the SQL exercises; page 9 lists milestones and final deliverables.
+
+1. Data audit: profiling report generated. Finish the problem statement, data dictionary, cleaning rules, cleaned output, and a reproducible source-to-database workflow. Verify the Python loader with a local MySQL sign-in.
+2. SQL foundation: normalized data is loaded and the Workbench rerun added zero rows. Next, execute all eight exercises in sql/analytics_queries.sql on the populated tables, reconcile all 13 monthly net sales totals against staging, and save the ER diagram.
+3. EDA and features: use notebooks for exploration, RFM customer features, and time-series demand features.
+4. ML: train and evaluate customer segmentation and supervised demand prediction.
+5. Deep learning: compare LSTM forecasting with the baseline and supervised model on the same holdout.
+6. Recommendations: build and evaluate a product co-occurrence baseline.
+7. Application: connect the data and models to Streamlit.
+8. Delivery: test the complete workflow and prepare the setup guide, report, demo, and deployment. GitHub remains deferred until the user requests it.
+
+## SQL milestone verification
+
+Ran exercises 1–5 and 7–8 on the populated MySQL tables. All 13 monthly net sales totals matched staging exactly. MySQL used range access with idx_order_datetime and idx_order_customer_datetime. The inactivity check returned 2,633 prior buyers for November 2011.
+
+Exercise 6: Workbench timed out on the full SQL self-join. MySQL exported 517,256 distinct invoice/product rows, and notebooks/02_product_pairs.ipynb calculated the top 25 pairs. The top pair was 22386 and 85099B in 825 baskets. Results are in reports/top_product_pairs.csv. The ER diagram is in reports/database_er_diagram.md.
+
+The standalone Python loader still needs a credentialed run. Next project stage: EDA, RFM, and weekly demand notebooks.
+
+## EDA and features
+
+Ran notebooks/03_sales_eda.ipynb, 04_customer_rfm.ipynb, and 05_weekly_demand.ipynb with the project Python environment. All 13 EDA monthly net sales totals matched the MySQL dashboard export. Sales charts and summaries are in reports. Data through 9 December 2011 makes the final month partial.
+
+Data/processed contains 4,338 RFM customers using 10 December 2011 as the reference date, and 175,154 merchandise product-weeks across 52 complete weeks. Weekly lags and rolling means use earlier weeks only. Next: fit customer segmentation and a chronological demand baseline.
+
+## Machine learning
+
+Ran notebooks/06_customer_segmentation.ipynb and 07_demand_forecast.ipynb. Saved load-tested models in artifacts. K-Means grouped 4,338 customers into three segments (silhouette 0.4439). The Random Forest beat last week on the eight held-out weeks (MAE 28.946 vs 29.443, RMSE 97.446 vs 109.422). Next: use reports/weekly_demand_test_predictions.csv to compare the LSTM on the same product-week keys.
+
+## Deep learning forecast
+
+Ran notebooks/08_lstm_forecast.ipynb with TensorFlow 2.22.0 and Keras 3.16.0. The LSTM used four prior weeks per prediction, a training-only scaler, and validation-based early stopping. Compared the same 30,171 product-weeks across the same eight test weeks. LSTM MAE/RMSE: 26.021/95.851. Random Forest: 28.946/97.446. Last week: 29.443/109.422. Saved model and scaler in artifacts and training history, comparison chart, and predictions in reports. Next: build and evaluate recommendations using a chronological holdout.
+
+## Product recommendations
+
+Ran notebooks/09_product_recommender.ipynb. Held out 10 November to 9 December 2011. Across 1,523 buyers, co-purchase with popularity fallback scored 4.72% Precision@10 and 3.93% Recall@10, versus 3.05% and 1.92% for popularity. Refit on all valid merchandise purchases and saved the model in artifacts/product_recommender_v1.joblib, rankings for 4,334 buyers in reports/customer_recommendations.csv, and the cold-start list in reports/popular_products.csv. Next: build the six-page Streamlit app.
+
+## Streamlit application
+
+Built app/app.py and app/data_sources.py with six pages. Tested the dashboard filters, LSTM and Random Forest forecasts, customer lookup, personalized and cold-start recommendations, and monitoring. The default saved snapshot matched the MySQL net sales export. Live MySQL is configurable through the process environment. Local run instructions are in app/README.md. Deployment and submission checks are pending.
+
+## End-to-end checks and submission files
+
+Verified the Streamlit overview with the live MySQL analytics view, including 9,769,872.05 pounds in net sales and 19,960 purchase orders. France returned 197,403.90 pounds and 392 purchase orders. The customer lookup, LSTM forecast, and recommendation pages passed.
+
+The authenticated normalized loader reconciled 4,372 customers, 4,070 products, 25,900 orders, and 541,909 order items. Both runs added zero rows against the populated database. Notebook 10 exported 539,392 cleaned lines and verified that raw staging did not append to the existing 541,909 lines. The new raw loader's empty-table insertion path was not exercised.
+
+Saved README.md, reports/data_dictionary.md, reports/capstone_report.md, and reports/demo_outline.md. Public deployment, a demo recording or final live presentation, and GitHub submission are pending.
+
+## FastAPI forecast backend
+
+Added api/main.py and shared app/forecasting.py. FastAPI serves GET /health and POST /predict on localhost:8000. The request validates merchandise stock codes, model names and horizons of 1 to 8 weeks. The response includes model version, a UTC prediction timestamp, and dated weekly predictions.
+
+Verified that the HTTP forecasts match the direct forecast for Last week, Random Forest, and LSTM. Invalid requests returned 422 and unknown products returned 404. Streamlit used the running API in the integration check and retains a labeled local fallback if the service is unreachable.
+
+## Dashboard updates and fresh database verification
+
+SQL Analytics now shows monthly net sales and orders for the active filters. Model Monitoring shows recorded training dates and the actual prediction timestamp after a forecast. Both were verified with Streamlit and the local FastAPI service.
+
+The raw workbook loader inserted 541,909 rows into an empty test database. The normalized loader filled all four retail tables. Both loaders added zero rows on rerun. Results are saved in reports/fresh_database_validation.txt. Dashboard screenshots are saved in reports.
+
+The combined Streamlit and FastAPI launcher passed local checks. Public deployment still requires a hosting account sign-in. GitHub submission is deferred.

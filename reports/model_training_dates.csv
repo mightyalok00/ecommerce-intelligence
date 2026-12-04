@@ -1,0 +1,6 @@
+Model,Version,Training date
+K-Means,v1,2026-12-04
+Random Forest,v1,2026-12-04
+LSTM,v1,2026-12-04
+Co-purchase,v1,2026-12-04
+Last week,v1,Not trained

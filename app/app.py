@@ -1,0 +1,289 @@
+import os
+from datetime import datetime, timezone
+
+import os
+import pandas as pd
+import requests
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+from data_sources import saved_report, transactions
+from forecasting import forecast, weekly_demand
+
+st.set_page_config(page_title="Retail Intelligence", page_icon=":material/monitoring:", layout="wide")
+
+st.html("""
+<style>
+.block-container {max-width: 1320px; padding-top: 2.5rem;}
+.retail-hero {
+  background: radial-gradient(ellipse at 90% 5%, #236b5a, transparent 55%), #12352e;
+  color: #f4fff9; padding: clamp(1.3rem, 4vw, 3rem); border-radius: 1.1rem;
+  margin-bottom: 1.25rem; border: 1px solid #246353;
+}
+.retail-hero h1 {
+  font-family: Georgia, serif; font-size: clamp(2rem, 5vw, 3.9rem);
+  color: #f4fff9; margin: 0; padding: 0; line-height: 1.08; letter-spacing: -.04em;
+}
+.retail-hero p {margin: .7rem 0 0; color: #d1e9dd; font-size: 1.03rem;}
+[data-testid="stMetric"] {
+  background: #ffffff; border: 1px solid #dbe7df; border-radius: .9rem;
+  padding: 1rem 1rem .8rem;
+}
+[data-testid="stMetricValue"] {font-size: clamp(1.15rem, 2.2vw, 1.9rem);}
+</style>
+""")
+
+TEAL = "#087D73"
+BLUE = "#405886"
+CORAL = "#C25742"
+PAGES = ["Executive overview", "SQL analytics", "Customer segmentation",
+         "Demand forecasting", "Recommendations", "Model monitoring"]
+
+def header(title, description):
+    st.html(f'<section class="retail-hero"><h1>{title}</h1><p>{description}</p></section>')
+
+def chart(fig):
+    fig.update_layout(
+        height=330, margin=dict(l=8, r=12, t=12, b=12),
+        paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
+        font=dict(color="#17362F"), hovermode="closest",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02),
+    )
+    fig.update_yaxes(gridcolor="#E5EEE8")
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+
+def filtered_lines():
+    with st.spinner("Loading transaction data..."):
+        lines, source = transactions()
+    start = lines["invoice_datetime"].min().date()
+    end = lines["invoice_datetime"].max().date()
+    with st.container(border=True):
+        a, b, c = st.columns([1.25, 1, 1])
+        dates = a.date_input("Invoice dates", (start, end), min_value=start, max_value=end)
+        countries = b.multiselect("Country", sorted(lines["country"].unique()), placeholder="All countries")
+        products = c.multiselect("Stock code", sorted(lines["stock_code"].unique()), placeholder="All stock codes")
+    st.caption(f"{source} · Dataset: {start:%d %b %Y} to {end:%d %b %Y}. December 2011 is partial.")
+    if len(dates) != 2:
+        st.info("Select an end date to apply the filter.")
+        st.stop()
+    upper = pd.Timestamp(dates[1]) + pd.Timedelta(days=1)
+    mask = lines["invoice_datetime"].ge(pd.Timestamp(dates[0])) & lines["invoice_datetime"].lt(upper)
+    if countries:
+        mask &= lines["country"].isin(countries)
+    if products:
+        mask &= lines["stock_code"].isin(products)
+    filtered = lines.loc[mask]
+    if filtered.empty:
+        st.info("No sales or returns match these filters.")
+        st.stop()
+    return filtered
+
+def overview():
+    header("Retail intelligence", "Sales, orders and returns from the Online Retail dataset.")
+    lines = filtered_lines()
+    sales = lines.loc[lines["line_type"].eq("sale")]
+    orders = sales["invoice_no"].nunique()
+    net = lines["signed_amount"].sum()
+    cards = st.columns(4)
+    cards[0].metric("Net sales", f"£{net:,.2f}")
+    cards[1].metric("Purchase orders", f"{orders:,}")
+    cards[2].metric("Identified buyers", f"{sales['customer_id'].nunique():,}")
+    gross_order = sales["signed_amount"].sum() / orders if orders else None
+    cards[3].metric("Avg. order value", f"£{gross_order:,.2f}" if orders else "—",
+                    help="Gross sales divided by distinct purchase invoices in this selection.")
+    months = lines.assign(month=lines["invoice_datetime"].dt.to_period("M").dt.to_timestamp())
+    monthly = months.pivot_table(index="month", columns="line_type", values="signed_amount",
+                                 aggfunc="sum", fill_value=0).reindex(columns=["sale", "return"], fill_value=0)
+    monthly["Net sales"] = monthly["sale"] + monthly["return"]
+    monthly["Returns"] = -monthly["return"]
+    left, right = st.columns([1.55, 1])
+    with left:
+        st.subheader("Monthly sales and returns")
+        chart(px.line(monthly.reset_index(), x="month", y=["Net sales","Returns"], markers=True,
+                      labels={"month":"Invoice month", "value":"Amount (£)", "variable":""},
+                      color_discrete_sequence=[TEAL, CORAL]))
+    with right:
+        st.subheader("Net sales by country")
+        country = lines.groupby("country")["signed_amount"].sum().nlargest(8).sort_values()
+        chart(px.bar(country.reset_index(), x="signed_amount", y="country", orientation="h",
+                     labels={"signed_amount":"Net sales (£)", "country":""}, color_discrete_sequence=[BLUE]))
+    st.download_button("Download monthly totals", monthly[["Net sales", "Returns"]].to_csv(), "monthly_sales.csv")
+
+def analytics():
+    header("SQL analytics", "Compare products, customer activity, and markets.")
+    lines = filtered_lines()
+    sales = lines.loc[lines["line_type"].eq("sale")]
+    merchandise = lines.loc[lines["is_merchandise"]]
+    monthly = lines.assign(month=lines["invoice_datetime"].dt.to_period("M").dt.to_timestamp())
+    revenue = monthly.groupby("month")["signed_amount"].sum().rename("Net sales (£)")
+    orders = (
+        monthly.loc[monthly["line_type"].eq("sale")]
+        .groupby("month")["invoice_no"].nunique().reindex(revenue.index, fill_value=0)
+        .rename("Purchase orders")
+    )
+    with st.expander("Monthly trends", expanded=True):
+        left, right = st.columns(2)
+        with left:
+            st.subheader("Monthly net sales")
+            chart(px.line(revenue.reset_index(), x="month", y=revenue.name, markers=True,
+                          labels={"month": "Invoice month"}, color_discrete_sequence=[TEAL]))
+        with right:
+            st.subheader("Monthly purchase orders")
+            chart(px.bar(orders.reset_index(), x="month", y=orders.name,
+                         labels={"month": "Invoice month"}, color_discrete_sequence=[BLUE]))
+    product_tabs = st.tabs(["Products", "Customers", "Countries"])
+    with product_tabs[0]:
+        rank = st.radio("Rank products by", ["Net sales", "Units sold"], horizontal=True)
+        if rank == "Net sales":
+            values = merchandise.groupby("stock_code")["signed_amount"].sum()
+        else:
+            values = sales.loc[sales["is_merchandise"]].groupby("stock_code")["quantity"].sum()
+        if values.empty:
+            st.info("No eligible merchandise matches this selection.")
+        else:
+            top = values.nlargest(10).sort_values().rename(rank).reset_index()
+            chart(px.bar(top, x=rank, y="stock_code", orientation="h",
+                         labels={"stock_code":""}, color_discrete_sequence=[TEAL]))
+            st.dataframe(top.iloc[::-1], hide_index=True)
+    with product_tabs[1]:
+        counts = sales.dropna(subset=["customer_id"]).groupby("customer_id")["invoice_no"].nunique()
+        spend = lines.dropna(subset=["customer_id"]).groupby("customer_id")["signed_amount"].sum()
+        repeat_rate = counts.gt(1).mean() if not counts.empty else None
+        st.metric("Repeat buyers", f"{repeat_rate:.1%}" if repeat_rate is not None else "—",
+                  help="Share of identified buyers with at least two purchase invoices in this selection.")
+        table = counts.rename("Purchase orders").to_frame().join(spend.rename("Net spend (£)")).round(2)
+        order = st.radio("Rank customers by", ["Net spend (£)", "Purchase orders"], horizontal=True)
+        st.dataframe(table.sort_values(order, ascending=False).head(10).reset_index(), hide_index=True)
+    with product_tabs[2]:
+        buyers = sales.groupby("country")["customer_id"].nunique().rename("Identified buyers")
+        results = lines.groupby("country")["signed_amount"].sum().rename("Net sales (£)").to_frame()
+        results = results.join(buyers).fillna({"Identified buyers": 0}).sort_values("Net sales (£)", ascending=False)
+        st.dataframe(results.round(2).reset_index(), hide_index=True)
+
+def segmentation():
+    header("Customer segmentation", "Look up purchase history and compare the three RFM groups.")
+    customers = saved_report("customer_segments.csv", dtype={"CustomerID": str})
+    profiles = saved_report("customer_segment_profiles.csv")
+    labels = {0: "Recent repeat buyers", 1: "Less recent buyers", 2: "Frequent high spenders"}
+    profiles["Group"] = profiles["segment"].map(labels)
+    customer = st.selectbox("Customer ID", sorted(customers["CustomerID"].unique()))
+    row = customers.loc[customers["CustomerID"].eq(customer)].iloc[0]
+    st.subheader(labels.get(row["segment"], f"Segment {row['segment']}"))
+    st.caption(f"Recency reference date: {row['reference_date']}.")
+    a, b, c = st.columns(3)
+    a.metric("Days since purchase", int(row["recency_days"]))
+    b.metric("Purchase orders", int(row["frequency"]))
+    c.metric("Net spend", f"£{row['monetary']:,.2f}")
+    st.subheader("Customers per group")
+    chart(px.bar(profiles, x="Group", y="customers", color="Group",
+                 color_discrete_sequence=[TEAL, BLUE, CORAL], labels={"Group":"", "customers":"Customers"}))
+    st.dataframe(profiles.drop(columns="segment"), hide_index=True)
+
+def demand():
+    header("Demand forecasting", "Compare weekly sales with a saved model or the last-week baseline.")
+    weekly = weekly_demand()
+    history_sizes = weekly.groupby("StockCode")["units_sold"].size()
+    eligible = weekly.loc[weekly["StockCode"].isin(history_sizes[history_sizes.ge(4)].index)]
+    ranked = eligible.groupby("StockCode")["units_sold"].sum().sort_values(ascending=False)
+    a, b, c = st.columns([1.1, 1, 1])
+    product = a.selectbox("Product stock code", ranked.index)
+    method = b.selectbox("Forecast model", ["LSTM", "Random Forest", "Last week"])
+    horizon = c.slider("Forecast weeks", 1, 8, 1)
+    history = eligible.loc[eligible["StockCode"].eq(product)].sort_values("week_start")
+    api_url = os.getenv("RETAIL_FORECAST_API_URL", "http://127.0.0.1:8000").rstrip("/")
+    try:
+        with st.spinner("Calculating forecast..."):
+            try:
+                response = requests.post(
+                    f"{api_url}/predict",
+                    json={"stock_code": product, "model": method, "weeks": horizon},
+                    timeout=(2, 60),
+                )
+            except requests.ConnectionError:
+                future = forecast(history, method, horizon)
+                predicted_at = datetime.now(timezone.utc)
+                st.caption("Forecast source: local model. FastAPI could not be reached.")
+            else:
+                response.raise_for_status()
+                result = response.json()
+                predicted_at = pd.Timestamp(result["predicted_at"]).to_pydatetime()
+                future = pd.DataFrame(result["predictions"])
+                future["week_start"] = pd.to_datetime(future["week_start"])
+                st.caption(f"Forecast source: FastAPI · {result['model_version']}")
+    except (requests.RequestException, OSError, ImportError, ValueError, KeyError) as error:
+        st.error(f"Forecast unavailable: {type(error).__name__}.")
+        return
+
+    latest = st.session_state.setdefault("latest_forecasts", {})
+    latest[method] = predicted_at.astimezone(timezone.utc).strftime("%d %b %Y %H:%M:%S")
+    recent = history.tail(16)
+    fig = go.Figure()
+    fig.add_scatter(x=recent["week_start"], y=recent["units_sold"], name="Recorded", mode="lines+markers",
+                    line=dict(color=TEAL))
+    joined = pd.concat([recent[["week_start", "units_sold"]].tail(1), future])
+    fig.add_scatter(x=joined["week_start"], y=joined["units_sold"], name="Forecast", mode="lines+markers",
+                    line=dict(color=CORAL, dash="dash"))
+    fig.update_layout(yaxis_title="Weekly units")
+    chart(fig)
+    st.caption("Holdout scores are for one-week forecasts. Longer horizons reuse each forecast as input for the next week.")
+    st.dataframe(future.assign(units_sold=future["units_sold"].round(1)), hide_index=True)
+    st.subheader("One-week test scores")
+    st.dataframe(saved_report("lstm_test_metrics.csv").round(2), hide_index=True)
+
+def recommendations():
+    header("Product recommendations", "See suggestions and the purchase patterns behind them.")
+    saved = saved_report("customer_recommendations.csv", dtype={"customer_id": str, "stock_code": str})
+    a, b = st.columns([2, 1])
+    customer = a.selectbox("Customer", ["New customer", *sorted(saved["customer_id"].unique())])
+    count = b.slider("Recommendations to show", 1, 10, 5)
+    if customer == "New customer":
+        rows = saved_report("popular_products.csv", dtype={"stock_code": str})
+        st.caption("Popular merchandise across recorded purchase baskets.")
+    else:
+        rows = saved.loc[saved["customer_id"].eq(customer)].sort_values("rank")
+    st.dataframe(rows[["stock_code","description","method","reason"]].head(count),
+                 hide_index=True, column_config={"description": "Product", "reason": "Why it appears"})
+    st.caption("The source records historical sales and does not include live inventory.")
+
+def monitoring():
+    header("Model monitoring", "Review model versions, saved evaluation scores, and forecast dates.")
+    forecast_scores = saved_report("lstm_test_metrics.csv")
+    rec = saved_report("recommender_test_metrics.csv").query("group == 'all'")
+    clusters = saved_report("customer_cluster_scores.csv")
+    registry = saved_report("model_training_dates.csv")
+    latest = st.session_state.get("latest_forecasts", {})
+    registry["Latest prediction (UTC)"] = registry["Model"].map(latest).fillna("No forecast in this session")
+    st.dataframe(registry, hide_index=True)
+    st.caption("Forecast timestamps update after a successful prediction in this browser session. Saved segment and recommendation results do not run a new prediction.")
+
+    predictions = saved_report("lstm_test_predictions.csv", parse_dates=["week_start"])
+    first, last = predictions["week_start"].min(), predictions["week_start"].max()
+    st.caption(f"Forecast evaluation weeks: {first:%d %b %Y} to {last:%d %b %Y}.")
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Forecast errors")
+        scores = forecast_scores.melt(id_vars="model", value_vars=["mae","rmse"], var_name="Metric")
+        chart(px.bar(scores, x="model", y="value", color="Metric", barmode="group",
+                     labels={"model":"", "value":"Units"}, color_discrete_sequence=[TEAL, BLUE]))
+    with right:
+        st.subheader("Recommendation scores")
+        rec_scores = rec.melt(id_vars="method", value_vars=["precision_at_10","recall_at_10"], var_name="Metric")
+        chart(px.bar(rec_scores, x="method", y="value", color="Metric", barmode="group",
+                     labels={"method":"", "value":"Score"}, color_discrete_sequence=[TEAL, CORAL]))
+    best = clusters.loc[clusters["silhouette"].idxmax()]
+    st.metric("Best K-Means silhouette", f"{best['silhouette']:.3f}", help=f"{int(best['clusters'])} clusters.")
+
+with st.sidebar:
+    st.markdown("## Retail Intelligence")
+    selected = st.radio("Pages", PAGES, key="retail_page", label_visibility="collapsed")
+    st.divider()
+    st.caption("Online Retail · 2010–2011")
+
+try:
+    dict(zip(PAGES, (overview, analytics, segmentation, demand, recommendations, monitoring)))[selected]()
+except FileNotFoundError:
+    st.error("A project data or model file is missing. Run the corresponding project notebook first.")
+
+
+

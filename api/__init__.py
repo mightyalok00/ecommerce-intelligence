@@ -1,0 +1,1 @@
+"""Retail Intelligence HTTP API."""
