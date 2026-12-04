@@ -1,6 +1,6 @@
 # Ecommerce Intelligence
 
-Explore sales, customer segments, weekly product forecasts, and purchase-based recommendations for the UCI Online Retail dataset.
+A retail analytics app for three decisions: where sales changed, what to reorder, and which products to recommend. Built with MySQL, Python, Streamlit, and FastAPI using the UCI Online Retail dataset.
 
 [![Live dashboard](https://img.shields.io/badge/Live_Dashboard-087D73?style=for-the-badge&logo=streamlit&logoColor=white)](https://eecommerce-intelligence.streamlit.app/)
 [![PowerPoint](https://img.shields.io/badge/PowerPoint-B04730?style=for-the-badge)](Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx)
@@ -10,13 +10,33 @@ Explore sales, customer segments, weekly product forecasts, and purchase-based r
 
 [Capstone report](reports/capstone_report.md) · [Submission checklist](reports/submission_checklist.md) · [MySQL MCP setup](mcp_server/README.md)
 
-![Streamlit Executive Overview](reports/streamlit_dashboard.jpg)
+## What the project found
 
-- **£9.77M net sales** across **19,960 purchase orders** from December 2010 to December 2011.
-- **4,338 identified buyers** grouped into three customer segments.
-- **26.02 units MAE** for the one-week LSTM forecast versus **29.44** for the last-week baseline on the same eight-week holdout.
+| Area | Result |
+| --- | --- |
+| Sales | **£9.77M net sales** across **19,960 purchase orders**. November 2011 led complete months with **£1.46M**. |
+| Customer segmentation | K-Means grouped **4,338 identified buyers** into three segments, including **34 frequent high spenders**. |
+| Forecasting | LSTM reduced one-week mean absolute error by **11.6%**, from **29.44 to 26.02 units** versus the last-week baseline on the same eight-week holdout. |
+| Recommendations | Co-purchase suggestions achieved **4.72% Precision@10**, compared with **3.05%** for the popularity baseline on 1,523 buyers. |
 
-Explore the [SQL exercises](sql/analytics_queries.sql), [LSTM evaluation](notebooks/08_lstm_forecast.ipynb), [recommendation evaluation](notebooks/09_product_recommender.ipynb), or the [business presentation](Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx).
+The dataset covers **1 December 2010 to 9 December 2011**. December 2011 is partial. Forecasts estimate recorded sales, and the recommendation scores come from historical purchases.
+
+## Try the live demo
+
+1. In **Executive Overview**, select **France**. Open **SQL Analytics** to see monthly net sales and purchase orders.
+2. In **Demand Forecasting**, choose product `23166` and set the horizon to one week. Switch between **Random Forest** and **LSTM**, then check **Model Monitoring** for their prediction timestamps.
+3. In **Recommendations**, select customer `17850` to see suggested products and why they appear.
+
+![Streamlit Executive Overview showing sales, order, and buyer metrics](reports/streamlit_dashboard.jpg)
+
+## Project map
+
+| Area | Start here |
+| --- | --- |
+| Data preparation and SQL | [Load the workbook](notebooks/10_prepare_transactions.ipynb) · [MySQL schema](sql/schema.sql) · [Eight SQL exercises](sql/analytics_queries.sql) |
+| Model training and evaluation | [Customer segmentation](notebooks/06_customer_segmentation.ipynb) · [Random Forest](notebooks/07_demand_forecast.ipynb) · [LSTM](notebooks/08_lstm_forecast.ipynb) · [Recommendations](notebooks/09_product_recommender.ipynb) |
+| Application and API | [Streamlit](app/app.py) · [FastAPI](api/main.py) · [MySQL MCP](mcp_server/README.md) |
+| Architecture and verification | [Architecture diagram](reports/capstone_report.md#system-architecture) · [Fresh-clone results](reports/capstone_submission_audit.md) · [Demo notes](reports/demo_outline.md) |
 
 ## Run the dashboard locally
 
@@ -72,4 +92,4 @@ See the [fresh-clone audit and reproduced model scores](reports/capstone_submiss
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The tests open the dashboard from the saved snapshot, call the forecast endpoint for all three models, check invalid inputs, and recalculate MAE and RMSE from saved holdout predictions. GitHub Actions runs the same checks without MySQL credentials.
+The tests open the dashboard from the saved snapshot, call the forecast endpoint for all three models, check invalid inputs and MCP report routing, and recalculate MAE and RMSE from saved holdout predictions. GitHub Actions runs the same checks without MySQL credentials.
