@@ -81,6 +81,32 @@ class ForecastApiTests(unittest.TestCase):
                         self.assertEqual(json.load(response), {"source": "MySQL MCP", "rows": results})
                     run.assert_awaited_once_with(tool, arguments)
 
+    def test_readiness_checks_saved_models(self):
+        with urlopen(self.base_url + "/ready", timeout=60) as response:
+            result = json.load(response)
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(set(result["models"]), {"Last week", "Random Forest", "LSTM"})
+
+    def test_metrics_record_success_and_error(self):
+        def metrics():
+            with urlopen(self.base_url + "/metrics", timeout=5) as response:
+                return json.load(response)
+
+        before = metrics()
+        with self.predict(stock_code="23166", model="Last week", weeks=1) as response:
+            self.assertEqual(response.status, 200)
+        with self.assertRaises(HTTPError) as error:
+            self.predict(stock_code="99999", model="Last week", weeks=1)
+        error.exception.close()
+        after = metrics()
+        self.assertEqual(after["requests"] - before["requests"], 2)
+        self.assertEqual(after["errors"] - before["errors"], 1)
+        self.assertTrue(any(
+            item["model_version"] == "last_week_v1" and item["status"] == 200
+            and item["mean_latency_ms"] >= 0
+            for item in after["by_model_and_status"]
+        ))
+
     def test_invalid_and_unknown_inputs(self):
         cases = [
             ({"stock_code": "23166", "weeks": 0}, 422),

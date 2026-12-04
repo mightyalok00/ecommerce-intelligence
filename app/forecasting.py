@@ -24,30 +24,42 @@ def forecast_model(method):
         load(ARTIFACTS / "weekly_lstm_scaler_v1.joblib"),
     )
 
-def forecast(history, method, weeks):
-    if len(history) < 4:
-        raise ValueError("At least four recorded weeks are needed.")
+def forecast_batch(recent, last_week, method, weeks):
+    """Return one column per forecast week for products with four observed weeks."""
+    recent = np.asarray(recent, dtype=float)
     fitted = forecast_model(method) if method != "Last week" else None
-    recent = history["units_sold"].tail(4).astype(float).tolist()
-    last_week = history["week_start"].max()
-    rows = []
+    predictions = []
     for step in range(1, weeks + 1):
         week = last_week + pd.Timedelta(weeks=step)
         if method == "Random Forest":
-            inputs = pd.DataFrame([{
-                "lag_1": recent[-1], "lag_4": recent[0], "previous_4_mean": np.mean(recent),
-                "month": week.month, "iso_week": week.isocalendar().week,
-            }])
-            value = fitted.predict(inputs)[0]
+            features = pd.DataFrame({
+                "lag_1": recent[:, -1],
+                "lag_4": recent[:, 0],
+                "previous_4_mean": recent.mean(axis=1),
+                "month": week.month,
+                "iso_week": week.isocalendar().week,
+            })
+            values = fitted.predict(features)
         elif method == "LSTM":
             model, scaler = fitted
-            x = scaler.transform(np.asarray(recent).reshape(-1, 1))
-            prediction = model(x.reshape(1, 4, 1).astype("float32"), training=False).numpy()
-            value = scaler.inverse_transform(prediction)[0, 0]
+            scaled = scaler.transform(recent.reshape(-1, 1))
+            inputs = scaled.reshape(len(recent), 4, 1).astype("float32")
+            scaled_predictions = model(inputs, training=False).numpy()
+            values = scaler.inverse_transform(scaled_predictions)[:, 0]
         else:
-            value = recent[-1]
-        value = max(0., float(value))
-        rows.append({"week_start": week, "units_sold": value})
-        recent = recent[1:] + [value]
-    return pd.DataFrame(rows)
+            values = recent[:, -1]
+        values = np.maximum(0, values)
+        predictions.append(values)
+        recent = np.column_stack((recent[:, 1:], values))
+    return np.column_stack(predictions)
 
+
+def forecast(history, method, weeks):
+    if len(history) < 4:
+        raise ValueError("At least four recorded weeks are needed.")
+    recent = history["units_sold"].tail(4).to_numpy()
+    last_week = history["week_start"].max()
+    return pd.DataFrame({
+        "week_start": pd.date_range(last_week + pd.Timedelta(weeks=1), periods=weeks, freq="7D"),
+        "units_sold": forecast_batch([recent], last_week, method, weeks)[0],
+    })

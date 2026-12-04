@@ -32,3 +32,5 @@
 !reports/model_training_dates.csv
 !mcp_server/
 !mcp_server/mysql_server.py
+
+!reports/forecast_horizon_metrics.csv

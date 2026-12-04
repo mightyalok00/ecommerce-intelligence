@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS forecast-api
 WORKDIR /service
 ENV PYTHONUNBUFFERED=1 TF_CPP_MIN_LOG_LEVEL=2
 COPY requirements.txt ./
@@ -6,10 +6,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY api ./api
 COPY mcp_server ./mcp_server
+COPY data/processed/weekly_product_demand.csv ./data/processed/weekly_product_demand.csv
+COPY artifacts/weekly_random_forest_v1.joblib artifacts/weekly_lstm_v1.keras artifacts/weekly_lstm_scaler_v1.joblib ./artifacts/
+CMD ["sh", "-c", "exec python -m uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+
+FROM forecast-api AS dashboard
 COPY deploy ./deploy
 COPY .streamlit ./.streamlit
 COPY import/online_retail.tsv ./import/online_retail.tsv
-COPY data/processed/weekly_product_demand.csv ./data/processed/weekly_product_demand.csv
 COPY artifacts ./artifacts
 COPY reports ./reports
 CMD ["python", "deploy/run.py"]

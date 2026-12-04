@@ -1,18 +1,21 @@
 import logging
 import os
 from datetime import date, datetime, timezone
+from time import perf_counter
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from anyio import fail_after
 
+from api.metrics import PredictionMetrics
 from api.mysql_reports import run_report
 from app.forecasting import MODEL_VERSIONS, forecast, weekly_demand
 
 app = FastAPI(title="Retail Intelligence Forecast API", version="1.0")
 logger = logging.getLogger(__name__)
+prediction_metrics = PredictionMetrics()
 
 
 class ForecastRequest(BaseModel):
@@ -42,8 +45,42 @@ def health():
     return {"status": "ok"}
 
 
+@app.middleware("http")
+async def track_forecast(request: Request, call_next):
+    if request.method != "POST" or request.url.path != "/predict":
+        return await call_next(request)
+    start = perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        version = getattr(request.state, "model_version", "unassigned")
+        prediction_metrics.record(version, status, (perf_counter() - start) * 1000)
+
+
+@app.get("/ready")
+def readiness():
+    try:
+        data = weekly_demand()
+        history = data.loc[data["StockCode"].eq("23166")].sort_values("week_start")
+        for model in MODEL_VERSIONS:
+            forecast(history, model, 1)
+    except (OSError, ImportError, ValueError, RuntimeError):
+        logger.exception("Forecast readiness check failed")
+        raise HTTPException(503, "A forecast model or its input data is unavailable.") from None
+    return {"status": "ready", "models": MODEL_VERSIONS}
+
+
+@app.get("/metrics")
+def metrics():
+    return prediction_metrics.snapshot()
+
+
 @app.post("/predict", response_model=ForecastResponse)
-def predict(request: ForecastRequest):
+def predict(request: ForecastRequest, http_request: Request):
+    http_request.state.model_version = MODEL_VERSIONS[request.model]
     try:
         weekly = weekly_demand()
         history = weekly.loc[weekly["StockCode"].eq(request.stock_code)].sort_values("week_start")

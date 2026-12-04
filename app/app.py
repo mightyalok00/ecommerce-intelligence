@@ -226,10 +226,14 @@ def demand():
                     line=dict(color=CORAL, dash="dash"))
     fig.update_layout(yaxis_title="Weekly units")
     chart(fig)
-    st.caption("Holdout scores are for one-week forecasts. Longer horizons reuse each forecast as input for the next week.")
+    st.caption("Longer forecasts reuse each estimate as input for the next week. The table below shows test error for the selected horizon.")
     st.dataframe(future.assign(units_sold=future["units_sold"].round(1)), hide_index=True)
-    st.subheader("One-week test scores")
-    st.dataframe(saved_report("lstm_test_metrics.csv").round(2), hide_index=True)
+    st.subheader("One-week test scores" if horizon == 1 else f"Week {horizon} test scores")
+    scores = saved_report("forecast_horizon_metrics.csv")
+    scores = scores.loc[scores["horizon"].eq(horizon) & scores["volume_group"].eq("all")]
+    st.dataframe(scores[["model", "samples", "mae", "rmse"]].round(2), hide_index=True)
+    best = scores.loc[scores["mae"].idxmin(), "model"]
+    st.caption(f"Lowest mean absolute error at this horizon: {best}.")
 
 def recommendations():
     header("Product recommendations", "See suggestions and the purchase patterns behind them.")

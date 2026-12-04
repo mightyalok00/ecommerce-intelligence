@@ -89,6 +89,10 @@ Start the service in a second terminal from the project folder.
 
 Open the [interactive API docs](http://127.0.0.1:8000/docs). The hosted Streamlit app can run forecasts directly. See the [deployment guide](deploy/README.md) for the combined Streamlit and FastAPI setup.
 
+## Forecast engineering
+
+See the [one-to-eight-week backtest, API monitoring, and release checks](reports/forecast_engineering.md). The dashboard shows the holdout scores for the selected forecast horizon. See the [standalone FastAPI deployment guide](deploy/README.md#deploy-the-forecast-api-separately) to connect a hosted API.
+
 ## Optional MySQL MCP reports
 
 The **MySQL reports** page can show monthly net sales and top products from live MySQL. Locally, Streamlit calls FastAPI, which runs a fixed report through the read-only MCP server. Codex can call the same MCP tools directly. The public demo uses the saved dataset.

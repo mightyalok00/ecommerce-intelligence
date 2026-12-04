@@ -11,3 +11,20 @@ The hosted demo defaults to the saved historical transaction snapshot. To use li
 For the optional **MySQL reports** page, set `RETAIL_MCP_ENABLED=1` in the environment of both services. Use the read-only account and `RETAIL_MCP_MYSQL_*` settings from the [MCP setup guide](../mcp_server/README.md). The report routes are for private dashboard access.
 
 After deployment, confirm the app opens over HTTPS. Check that the sales filters work, run a forecast and confirm the page says FastAPI, then verify that Model monitoring shows its prediction timestamp. Open a known customer and the new-customer recommendations. Local startup remains documented in the project README.
+
+## Deploy the forecast API separately
+
+Build the forecast-only Docker target and deploy it to a host that can run a Docker image. The container listens on the platform's PORT, or 8000 when PORT is unset.
+
+```sh
+docker build --target forecast-api -t retail-forecast .
+docker run --rm -p 8000:8000 retail-forecast
+```
+
+Verify /ready on the API's HTTPS address and submit a forecast to /predict. In the Streamlit Cloud app's settings, add this top-level secret using your API's real address.
+
+```toml
+RETAIL_FORECAST_API_URL = "https://your-forecast-api.example"
+```
+
+Open Demand Forecasting on the public app and check that the forecast source says FastAPI. Check /metrics after running a forecast. The report endpoints are disabled unless enabled explicitly.

@@ -19,4 +19,15 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m pip check
+      - run: python scripts/check_forecast_release.py
       - run: python -m unittest discover -s tests -v
+
+      - name: Verify the standalone FastAPI container
+        run: |
+          docker build --target forecast-api -t retail-forecast .
+          docker run --rm -d --name retail-forecast -p 127.0.0.1:8000:8000 retail-forecast
+          trap 'docker logs retail-forecast; docker stop retail-forecast' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/ready
+          curl --fail --silent --show-error -H 'Content-Type: application/json' \
+            -d '{"stock_code":"23166","model":"LSTM","weeks":8}' http://127.0.0.1:8000/predict > forecast.json
+          python -c 'import json; result = json.load(open("forecast.json")); assert len(result["predictions"]) == 8'
