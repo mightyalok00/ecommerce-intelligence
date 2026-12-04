@@ -39,5 +39,5 @@ The script regenerated the basket and monthly revenue exports directly from that
 
 - [Submission checklist](submission_checklist.md)
 - [Empty-database verification](fresh_database_validation.txt)
-- [GitHub Actions verification](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47324438595)
+- [GitHub Actions verification](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47337868957)
 - [Live demonstration outline](demo_outline.md)
