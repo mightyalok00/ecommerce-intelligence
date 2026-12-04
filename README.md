@@ -50,6 +50,10 @@ Start the service in a second terminal from the project folder.
 
 Open the [interactive API docs](http://127.0.0.1:8000/docs). The hosted Streamlit app can run forecasts directly. See the [deployment guide](deploy/README.md) for the combined Streamlit and FastAPI setup.
 
+## Verification evidence
+
+See the [fresh-clone audit and reproduced model scores](reports/capstone_submission_audit.md).
+
 ## Run the smoke tests
 
 ```powershell
