@@ -1,6 +1,8 @@
 # Ecommerce Intelligence
 
-Local Streamlit analytics for the UCI Online Retail dataset.
+Streamlit analytics for the UCI Online Retail dataset.
+
+[Open the live Streamlit dashboard](https://eecommerce-intelligence.streamlit.app/)
 
 ## Run
 
