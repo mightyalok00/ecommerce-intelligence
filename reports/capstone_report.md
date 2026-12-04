@@ -44,6 +44,10 @@ Streamlit reads saved customer segments and recommendations. Sales analytics use
 
 December 2011 is partial. Observed sales do not show inventory availability or unmet demand. Forecast metrics apply to one-week-ahead forecasts. Cluster labels are descriptive, and recommendation recall is low.
 
+## Privacy and responsible use
+
+The UCI workbook contains customer identifiers and purchase histories. The project uses those identifiers for historical analysis and customer lookup. For a deployment with current customer data, restrict access to individual histories, use aggregate views for public reporting, and keep credentials in environment variables or the host's secret settings. The source dataset is credited under CC BY 4.0 in the README.
+
 ## Future improvements
 
 1. **Validate longer forecast horizons.** Backtest each horizon offered by the dashboard over several rolling cutoffs. Compare MAE and RMSE with the last-week baseline and check where errors concentrate by product and season.

@@ -1,12 +1,20 @@
 # Ecommerce Intelligence
 
-Streamlit analytics for the UCI Online Retail dataset.
+Explore sales, customer segments, weekly product forecasts, and purchase-based recommendations for the UCI Online Retail dataset.
 
-[Open the live Streamlit dashboard](https://eecommerce-intelligence.streamlit.app/)
+[**Open the live dashboard**](https://eecommerce-intelligence.streamlit.app/) · [Submission checklist](reports/submission_checklist.md) · [Capstone report](reports/capstone_report.md)
 
-## Run
+![Streamlit Executive Overview](reports/streamlit_dashboard.jpg)
 
-From the project folder in PowerShell. Install Python 3.12 first. The repository includes the saved data and model files needed for the local demo.
+- **£9.77M net sales** across **19,960 purchase orders** from December 2010 to December 2011.
+- **4,338 identified buyers** grouped into three customer segments.
+- **26.02 units MAE** for the one-week LSTM forecast versus **29.44** for the last-week baseline on the same eight-week holdout.
+
+Explore the [SQL exercises](sql/analytics_queries.sql), [LSTM evaluation](notebooks/08_lstm_forecast.ipynb), [recommendation evaluation](notebooks/09_product_recommender.ipynb), or the [business presentation](Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx).
+
+## Run the dashboard locally
+
+Install Python 3.12, then run these commands in PowerShell from the project folder.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -14,32 +22,38 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app\app.py
 ```
 
-Open http://localhost:8501. See app/README.md for the live MySQL connection settings.
+Open [the local dashboard](http://localhost:8501/). The repository includes the transaction snapshot, reports, and model files needed for this path.
 
-## Reproduce the results
+## Rebuild MySQL and rerun the notebooks
 
-1. Run sql/create_online_retail_staging.sql and sql/schema.sql in MySQL. Set MYSQL_PASSWORD in the environment before starting the notebook kernel. See app/README.md for the other connection settings. 
-2. Run notebooks/10_prepare_transactions.ipynb to write the cleaned CSV. To load raw staging from an empty schema, set load_staging to True in its last cell. Then run notebooks/load_data.ipynb, sql/analytics_queries.sql, and sql/retail_dashboard.sql.
-3. Run notebooks 01 through 09. Notebook 02 uses a MySQL export of the basket query, described in that notebook. Notebook 03 uses the MySQL monthly totals saved in reports. Outputs are under data, reports, and artifacts.
-4. Open the six Streamlit pages to review the outputs.
+1. In MySQL Workbench, run [create_online_retail_staging.sql](sql/create_online_retail_staging.sql) and [schema.sql](sql/schema.sql). Both target the `ecommerce_intelligence` database.
+2. Set `MYSQL_PASSWORD` in the environment that launches your Jupyter kernel. Set `MYSQL_USER`, `MYSQL_HOST`, and `MYSQL_PORT` if needed. Use the Python 3.12 environment from the local setup. See the [connection notes](app/README.md).
+3. Run [10_prepare_transactions.ipynb](notebooks/10_prepare_transactions.ipynb) with `load_staging = True` in its last cell, then run [load_data.ipynb](notebooks/load_data.ipynb). Expect **541,909** staging rows and **541,909** normalized order items on the first load into an empty database. Reruns add zero rows for this workbook.
+4. Run [analytics_queries.sql](sql/analytics_queries.sql) and [retail_dashboard.sql](sql/retail_dashboard.sql). The checkout already includes the two SQL exports used by notebooks 02 and 03. To regenerate them, export the query in the first Markdown cell of [notebook 02](notebooks/02_product_pairs.ipynb) as tab-separated text without headers to `reports/basket_products.tsv`. For notebook 03, export the result below as CSV with headers to `reports/mysql_monthly_net_sales.csv`. Expect **13 monthly rows**.
+5. Run notebooks 01 through 09 in numerical order. Notebooks 06–09 write the segmentation, forecast, and recommendation outputs. Compare the forecast metrics with [lstm_test_metrics.csv](reports/lstm_test_metrics.csv).
 
-Dataset: Daqing Chen (2015), Online Retail, UCI Machine Learning Repository, CC BY 4.0. https://doi.org/10.24432/C5BW33
+```sql
+SELECT sales_month AS month, net_sales AS mysql_net_sales
+FROM ecommerce_intelligence.monthly_sales_dashboard
+ORDER BY sales_month;
+```
 
+Data source: Daqing Chen (2015), Online Retail, UCI Machine Learning Repository, CC BY 4.0. [Dataset DOI](https://doi.org/10.24432/C5BW33)
 
-## FastAPI forecast service
+## Run FastAPI locally
 
-Start the backend in a second terminal to use the HTTP forecast endpoint from Streamlit:
+Start the service in a second terminal from the project folder.
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Interactive API docs: http://127.0.0.1:8000/docs. See app/README.md for the forecast request fields and local fallback behavior.
+Open the [interactive API docs](http://127.0.0.1:8000/docs). The hosted Streamlit app can run forecasts directly. See the [deployment guide](deploy/README.md) for the combined Streamlit and FastAPI setup.
 
-## Isolated database verification
+## Run the smoke tests
 
-To test against an empty database, create a separate MySQL schema. Use copies of the staging and normalized schema SQL that target the new schema, and set MYSQL_DATABASE to that name before starting the notebook kernel. Run notebook 10 with load_staging enabled, then run load_data.ipynb. Repeat both and check that the counts do not increase. The normal default schema is ecommerce_intelligence.
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
-## Hosted demo
-
-See deploy/README.md. The Dockerfile keeps FastAPI internal to the hosted dashboard. The local two-terminal startup above remains available.
+The tests open the dashboard from the saved snapshot, call the forecast endpoint for all three models, check invalid inputs, and recalculate MAE and RMSE from saved holdout predictions. GitHub Actions runs the same checks without MySQL credentials.

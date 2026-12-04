@@ -1,0 +1,12 @@
+# Capstone submission checklist
+
+| Requirement from the brief | Evidence |
+| --- | --- |
+| Source code and setup | [README](../README.md), [requirements](../requirements.txt), [dashboard](../app/app.py), [forecast API](../api/main.py) |
+| Dataset, data dictionary, and repeatable ETL | [Dataset source](https://doi.org/10.24432/C5BW33), [data dictionary and cleaning rules](data_dictionary.md), [ingestion notebook](../notebooks/10_prepare_transactions.ipynb), [MySQL loader](../notebooks/load_data.ipynb), [empty-database verification](fresh_database_validation.txt) |
+| Database design and analytical SQL | [ER diagram](database_er_diagram.md), [schema](../sql/schema.sql), [eight SQL exercises](../sql/analytics_queries.sql) |
+| EDA and business findings | [EDA notebook](../notebooks/03_sales_eda.ipynb), [sales charts](sales_eda.png), [capstone results](capstone_report.md#results) |
+| Trained models and evaluation | [Model artifacts](../artifacts/), [customer profiles](customer_segment_profiles.csv), [forecast comparison](lstm_test_metrics.csv), [recommendation scores](recommender_test_metrics.csv) |
+| Public app, backup screenshots, and local run option | [Streamlit app](https://eecommerce-intelligence.streamlit.app/), [demo screenshots](demo/), [local instructions](../README.md#run-the-dashboard-locally) |
+| Final report | [Methods, architecture, results, limitations, privacy, and next steps](capstone_report.md) |
+| Short live demonstration | [Demo outline](demo_outline.md) and [PowerPoint](../Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx). Present one SQL query, one Random Forest prediction, and one LSTM forecast live. |

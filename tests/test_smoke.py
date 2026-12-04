@@ -1,0 +1,96 @@
+import json
+import math
+import socket
+import threading
+import time
+import unittest
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+import pandas as pd
+import uvicorn
+from streamlit.testing.v1 import AppTest
+
+from api.main import app
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ForecastApiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        cls.addClassCleanup(listener.close)
+        cls.base_url = f"http://127.0.0.1:{listener.getsockname()[1]}"
+        server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+        worker = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        worker.start()
+
+        def stop_server():
+            server.should_exit = True
+            worker.join(timeout=10)
+
+        cls.addClassCleanup(stop_server)
+        deadline = time.monotonic() + 10
+        while not server.started and worker.is_alive() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        if not server.started:
+            raise RuntimeError("FastAPI did not start.")
+
+    def predict(self, **payload):
+        request = Request(
+            self.base_url + "/predict",
+            data=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        return urlopen(request, timeout=60)
+
+    def test_saved_models_return_two_weeks(self):
+        for model in ("Last week", "Random Forest", "LSTM"):
+            with self.subTest(model=model), self.predict(stock_code="23166", model=model, weeks=2) as response:
+                forecast = json.load(response)
+                self.assertEqual(response.status, 200)
+                self.assertEqual(forecast["model"], model)
+                self.assertTrue(forecast["model_version"])
+                self.assertTrue(forecast["predicted_at"])
+                self.assertEqual(len(forecast["predictions"]), 2)
+                for week in forecast["predictions"]:
+                    self.assertTrue(math.isfinite(week["units_sold"]))
+                    self.assertGreaterEqual(week["units_sold"], 0)
+
+    def test_invalid_and_unknown_inputs(self):
+        cases = [
+            ({"stock_code": "23166", "weeks": 0}, 422),
+            ({"stock_code": "23166", "model": "unknown"}, 422),
+            ({"stock_code": "99999"}, 404),
+        ]
+        for payload, expected in cases:
+            with self.subTest(payload=payload), self.assertRaises(HTTPError) as error:
+                self.predict(**payload)
+            self.assertEqual(error.exception.code, expected)
+            error.exception.close()
+
+
+class SubmissionChecks(unittest.TestCase):
+    def test_dashboard_opens_with_the_saved_snapshot(self):
+        from unittest.mock import patch
+
+        with patch.dict("os.environ", {"MYSQL_PASSWORD": ""}):
+            dashboard = AppTest.from_file(str(ROOT / "app" / "app.py")).run(timeout=30)
+        self.assertFalse(list(dashboard.exception))
+        metrics = {metric.label: metric.value for metric in dashboard.metric}
+        self.assertEqual(metrics["Net sales"], "£9,769,872.05")
+        self.assertEqual(metrics["Purchase orders"], "19,960")
+
+    def test_saved_forecast_comparison(self):
+        reports = ROOT / "reports"
+        predictions = pd.read_csv(reports / "lstm_test_predictions.csv")
+        metrics = pd.read_csv(reports / "lstm_test_metrics.csv").set_index("model")
+        self.assertEqual(len(predictions), 30171)
+        self.assertEqual(predictions["week_start"].nunique(), 8)
+        for model in ("last_week", "random_forest", "lstm"):
+            error = predictions[model] - predictions["units_sold"]
+            self.assertAlmostEqual(error.abs().mean(), metrics.loc[model, "mae"], places=5)
+            self.assertAlmostEqual(math.sqrt(error.pow(2).mean()), metrics.loc[model, "rmse"], places=5)
