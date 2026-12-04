@@ -56,3 +56,7 @@ In a new Codex session, ask it to run `monthly_sales` through `retail-mysql`. Us
 ## Public dashboard
 
 The public Streamlit deployment uses the saved transaction snapshot. MySQL reports are disabled unless FastAPI and Streamlit both have `RETAIL_MCP_ENABLED=1`. To enable them on a hosted app, place FastAPI and a separate hosted MySQL instance on a private network and configure credentials in the hosting service. Keep the report API private to the dashboard or protect it with authentication.
+
+## Verification
+
+The local integration check returned 13 monthly sales rows in Streamlit, including **£1,461,756.25** for November 2011, and 10 ranked products through FastAPI. Six automated tests also passed locally. The report endpoint tests check that MCP must be enabled and that each route calls its assigned tool. The automated suite uses mock report results so it can run without MySQL credentials.

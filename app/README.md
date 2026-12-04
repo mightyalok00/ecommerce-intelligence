@@ -23,3 +23,14 @@ From the project folder, start FastAPI in a second PowerShell window:
 Open http://127.0.0.1:8000/docs for the interactive contract. GET /health checks the service. POST /predict takes stock_code, model (LSTM, Random Forest, or Last week), and weeks (1 to 8), and returns dated forecasts, a model version, and a UTC prediction timestamp.
 
 The Streamlit forecast page calls this API by default. Set RETAIL_FORECAST_API_URL to use another host. If the service is unreachable, Streamlit can run the same saved model locally and labels the fallback.
+
+## MySQL MCP reports
+
+With MCP enabled, FastAPI serves two read-only reports. Both return a JSON object with a source label and rows.
+
+| Route | Result |
+| --- | --- |
+| GET /reports/monthly-sales | Up to 24 months of net sales, in chronological order |
+| GET /reports/top-products | Up to 10 products ranked by net sales |
+
+Set RETAIL_MCP_ENABLED to 1 in both FastAPI and Streamlit. The API returns HTTP 503 when reports are disabled or unavailable. See the [local MCP setup and verification guide](../mcp_server/README.md).

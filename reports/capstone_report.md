@@ -25,11 +25,17 @@ flowchart LR
     G --> H
     G --> I[FastAPI forecast endpoint]
     H -->|Forecast request when configured| I
+    H -->|Local MySQL report| J[FastAPI report routes]
+    J --> K[Read-only MySQL MCP server]
+    L[Codex] --> K
+    K -->|Reads two reporting views| E
 ```
 
 The ingestion notebooks preserve the workbook and produce a cleaned transaction file. MySQL stores normalized customers, products, orders, and order items. Its views define sales and returns for reporting. The training notebooks build RFM features, weekly product histories, and purchase baskets, then save fitted models and evaluation results.
 
 Streamlit reads saved customer segments and recommendations. Sales analytics use the saved transaction snapshot by default and can read the MySQL analytics view when configured. Forecasts use the shared Python inference module, either directly in Streamlit or through FastAPI. The public Streamlit deployment uses the snapshot and runs forecasts in-process. Model Monitoring displays the latest successful forecast timestamp from the current browser session.
+
+The optional **MySQL reports** page calls FastAPI for monthly net sales and top products. FastAPI starts a local MCP process that reads two MySQL reporting views with a dedicated account. Codex can use those same tools directly. The [MCP guide](../mcp_server/README.md) describes the local setup and verification.
 
 ## Results
 

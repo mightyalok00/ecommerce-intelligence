@@ -52,7 +52,9 @@ Open the [interactive API docs](http://127.0.0.1:8000/docs). The hosted Streamli
 
 ## Optional MySQL MCP reports
 
-[Connect MySQL, MCP, FastAPI, and Streamlit](mcp_server/README.md). The two reports use live MySQL through a read-only account.
+The **MySQL reports** page can show monthly net sales and top products from live MySQL. Locally, Streamlit calls FastAPI, which runs a fixed report through the read-only MCP server. Codex can call the same MCP tools directly. The public demo uses the saved dataset.
+
+[Set up or verify MySQL MCP](mcp_server/README.md) · [FastAPI routes](app/README.md#mysql-mcp-reports)
 
 ## Verification evidence
 
