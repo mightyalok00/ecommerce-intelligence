@@ -121,6 +121,10 @@ python -m training.cli intervals --experiment-dir runs/lstm-experiment --output-
 
 For each model, the command uses absolute errors from completed earlier folds to set the radius for 80% and 90% intervals. The first fold supplies calibration errors. Later folds are scored on identical rows, and interval bounds are clipped at zero. The reports include empirical coverage, mean width, and the fraction of actuals below and above each interval. These are observed coverage rates on chronological holdouts.
 
+### Review forecast model promotion
+
+See the [promotion criteria and Step 9 decision](reports/forecast_promotion.md) for accuracy, coverage, runtime, and compatibility checks. The offline review command verifies paired metrics without changing the published release.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

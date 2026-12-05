@@ -170,6 +170,12 @@ def intervals(source, output, predictions, manifest):
     return run_intervals(source, output, predictions, manifest)
 
 
+def promotion(source, output, baseline_file, baseline_manifest, experiment_file, experiment_manifest):
+    from .promotion import run_promotion
+
+    return run_promotion(source, output, experiment_file, experiment_manifest, baseline_file, baseline_manifest)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
     "random-forest": (train_random_forest, WEEKLY_INPUT),
@@ -180,6 +186,7 @@ COMMANDS = {
     "diagnose": (diagnose, WEEKLY_INPUT),
     "lstm-experiment": (lstm_experiment, WEEKLY_INPUT),
     "intervals": (intervals, WEEKLY_INPUT),
+    "promotion": (promotion, WEEKLY_INPUT),
     "recommender": (train_recommender, ROOT / "data/Online Retail.xlsx"),
 }
 
@@ -205,7 +212,7 @@ def main(argv=None):
                                  help="completed backtest run containing predictions and its manifest")
             command.add_argument("--seasonal-lag", type=int, default=13,
                                  help="seasonal lag in calendar weeks (default: %(default)s)")
-        if name in ("diagnose", "lstm-experiment"):
+        if name in ("diagnose", "lstm-experiment", "promotion"):
             command.add_argument("--baseline-dir", type=Path, required=True,
                                  help="completed baselines run")
         if name == "diagnose":
@@ -213,7 +220,7 @@ def main(argv=None):
                                  help="optional matching Random Forest tuning run")
             command.add_argument("--horizon-metrics", type=Path, default=DEFAULT_HORIZON_METRICS,
                                  help="published serving-horizon evaluation (default: %(default)s)")
-        if name == "intervals":
+        if name in ("intervals", "promotion"):
             command.add_argument("--experiment-dir", type=Path, required=True,
                                  help="completed LSTM experiment run")
     args = parser.parse_args(argv)
@@ -237,7 +244,7 @@ def main(argv=None):
         manifest = args.backtest_dir / "run_manifest.json"
         sources.update(backtest_predictions=predictions, backtest_manifest=manifest)
         trainer_options = [predictions, manifest, args.seasonal_lag]
-    if args.model in ("diagnose", "lstm-experiment"):
+    if args.model in ("diagnose", "lstm-experiment", "promotion"):
         baseline_file = args.baseline_dir / "baseline_predictions.csv"
         baseline_manifest = args.baseline_dir / "run_manifest.json"
         sources.update(baseline_predictions=baseline_file, baseline_manifest=baseline_manifest)
@@ -250,11 +257,11 @@ def main(argv=None):
             tuning_manifest = args.tuning_dir / "run_manifest.json"
             sources.update(tuning_predictions=tuning_file, tuning_manifest=tuning_manifest)
             trainer_options.extend((tuning_file, tuning_manifest))
-    if args.model == "intervals":
+    if args.model in ("intervals", "promotion"):
         predictions = args.experiment_dir / "lstm_experiment_predictions.csv"
         manifest = args.experiment_dir / "run_manifest.json"
         sources.update(experiment_predictions=predictions, experiment_manifest=manifest)
-        trainer_options = [predictions, manifest]
+        trainer_options.extend((predictions, manifest))
     for source in sources.values():
         if not source.is_file():
             parser.error(f"input file does not exist: {source}")

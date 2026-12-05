@@ -18,6 +18,7 @@ MODEL_DEPENDENCIES = {
     "diagnose": (),
     "lstm-experiment": ("keras", "tensorflow"),
     "intervals": (),
+    "promotion": (),
     "recommender": ("openpyxl",),
 }
 

@@ -1,0 +1,64 @@
+{
+  "decision": "hold",
+  "paired_test_rows": 84551,
+  "incumbent_test_rows": 86597,
+  "uncovered_test_rows": 2046,
+  "checks": [
+    {
+      "gate": "incumbent_mae",
+      "observed": 21.726087781507804,
+      "threshold": 21.881722557342364,
+      "comparison": "<=",
+      "status": "pass",
+      "requirement": "At least 5% lower one-week MAE than the incumbent."
+    },
+    {
+      "gate": "baseline_mae",
+      "observed": 21.726087781507804,
+      "threshold": 22.506776974843586,
+      "comparison": "<",
+      "status": "pass",
+      "requirement": "Lower one-week MAE than the four-week moving average."
+    },
+    {
+      "gate": "rmse",
+      "observed": 81.52943608193812,
+      "threshold": 80.22234480035986,
+      "comparison": "<=",
+      "status": "fail",
+      "requirement": "One-week RMSE no higher than either comparator."
+    },
+    {
+      "gate": "coverage",
+      "observed": 0.9763733154728224,
+      "threshold": 1.0,
+      "comparison": ">=",
+      "status": "fail",
+      "requirement": "Cover all incumbent test rows or verify and test the combined fallback path."
+    },
+    {
+      "gate": "multi_horizon_accuracy",
+      "observed": null,
+      "threshold": null,
+      "comparison": "",
+      "status": "pending",
+      "requirement": "Paired accuracy at each served horizon, including the fallback."
+    },
+    {
+      "gate": "runtime",
+      "observed": null,
+      "threshold": null,
+      "comparison": "",
+      "status": "pending",
+      "requirement": "Same-host warm p95 latency for single and batch requests."
+    },
+    {
+      "gate": "artifact_and_api_compatibility",
+      "observed": null,
+      "threshold": null,
+      "comparison": "",
+      "status": "pending",
+      "requirement": "Versioned candidate bundle passes container and API contract checks."
+    }
+  ]
+}

@@ -138,3 +138,7 @@ On the same 84,551 held-out product-weeks, the experimental LSTM scored 21.73 MA
 The `intervals` command reuses the LSTM experiment predictions to evaluate 80% and 90% one-week prediction intervals. Each fold uses absolute errors from strictly earlier folds to set its radius. Fold 1 supplies calibration data. Folds 2 and 3 contribute 57,668 shared test rows per model and level.
 
 At the 90% nominal level, actual coverage was 88.47% for experimental LSTM, 88.30% for the current LSTM setup, and 87.99% for the four-week moving average. Their mean interval widths were 62.06, 68.45, and 63.39 units respectively. All models fell below both nominal coverage targets. See [pooled metrics](reports/forecast_interval_summary.csv) and [fold metrics](reports/forecast_interval_fold_metrics.csv).
+
+## Step 11/24 — Forecast model promotion criteria
+
+The [promotion policy](reports/forecast_promotion.md) defines paired accuracy, coverage, multi-horizon, runtime, and artifact and API gates. The experimental LSTM passed both MAE checks. Its RMSE exceeded the moving average and its eight-week history requirement left 2,046 incumbent rows uncovered. A fixed candidate bundle and longer-horizon, latency, fallback, and API evidence are still pending. The [decision](reports/forecast_promotion_decision.json) is hold. The published model remains in service.
