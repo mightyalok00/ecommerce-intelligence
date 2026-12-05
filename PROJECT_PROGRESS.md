@@ -142,3 +142,7 @@ At the 90% nominal level, actual coverage was 88.47% for experimental LSTM, 88.3
 ## Step 11/24 — Forecast model promotion criteria
 
 The [promotion policy](reports/forecast_promotion.md) defines paired accuracy, coverage, multi-horizon, runtime, and artifact and API gates. The experimental LSTM passed both MAE checks. Its RMSE exceeded the moving average and its eight-week history requirement left 2,046 incumbent rows uncovered. A fixed candidate bundle and longer-horizon, latency, fallback, and API evidence are still pending. The [decision](reports/forecast_promotion_decision.json) is hold. The published model remains in service.
+
+## Step 12/24 — Forecast benchmarks
+
+The [benchmark script](scripts/benchmark_forecasting.py) recorded the host, dependency versions, fixture hash, median and p95 latency, and sampled process memory. The 175,154-row feature workload took 1,258.57 ms median with 218.31 MiB sampled peak RSS. On the 128-product training sample, median Random Forest time was 361.75 ms and median LSTM time was 5.16 s. The published models were measured on warm one- and eight-week forecasts for one and 1,000 products. For an eight-week batch, p95 was 405.73 ms for LSTM and 491.38 ms for Random Forest. The measurements cover the Python forecast path. See the [benchmark baseline](reports/forecast_benchmark_baseline.json).

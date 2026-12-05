@@ -125,6 +125,23 @@ For each model, the command uses absolute errors from completed earlier folds to
 
 See the [promotion criteria and Step 9 decision](reports/forecast_promotion.md) for accuracy, coverage, runtime, and compatibility checks. The offline review command verifies paired metrics without changing the published release.
 
+### Benchmark forecast workloads
+
+Run each workload in a fresh process on the same host before comparing results.
+
+```powershell
+$env:TF_NUM_INTRAOP_THREADS = '4'
+$env:TF_NUM_INTEROP_THREADS = '2'
+python scripts/benchmark_forecasting.py features --output runs/benchmarks/features.json
+python scripts/benchmark_forecasting.py train-forest --output runs/benchmarks/train-forest.json
+python scripts/benchmark_forecasting.py train-lstm --output runs/benchmarks/train-lstm.json
+python scripts/benchmark_forecasting.py inference --output runs/benchmarks/inference.json
+```
+
+The feature benchmark excludes CSV loading. The training benchmarks use a seeded 128-product sample and three timed fits. Forest timing includes depth selection, refitting and holdout prediction. LSTM timing includes scaler fitting and early-stopped training. The warm inference benchmark uses the published model files, 10 warmups and 50 timed calls per case for one product or a 1,000-product batch at one and eight weeks. It measures the Python forecast path with inputs already loaded. HTTP, database, and file-loading times are outside that measurement.
+
+The JSON records the exact input hash, host and dependency versions, median and p95 wall time, and sampled peak process memory. Memory includes interpreter and model caches and is sampled every 5 ms. Use the same process setup and fixture to compare results across code revisions.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

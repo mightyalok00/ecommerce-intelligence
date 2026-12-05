@@ -1,0 +1,216 @@
+{
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cores": 16,
+    "physical_cores": 10,
+    "ram_mib": 24284
+  },
+  "environment": {
+    "python": "3.12.10",
+    "dependencies": {
+      "numpy": "2.3.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "tensorflow": "2.22.0",
+      "keras": "3.16.0",
+      "psutil": "7.2.2"
+    },
+    "tensorflow_threads": {
+      "TF_NUM_INTRAOP_THREADS": "4",
+      "TF_NUM_INTEROP_THREADS": "2"
+    }
+  },
+  "fixture": {
+    "rows": 175154,
+    "products": 3897,
+    "sha256": "aa067e8a6a4fbf332d49d5a714da933be81abed2786d9201fd21fcc9d54189c1",
+    "sampling_seed": 42
+  },
+  "workloads": {
+    "features": [
+      {
+        "repetitions": 20,
+        "warmups": 3,
+        "median_ms": 1258.5669499994765,
+        "p95_ms": 1614.0214250001009,
+        "rss_before_mib": 194.9609375,
+        "sampled_peak_rss_mib": 218.3125
+      }
+    ],
+    "train-forest": [
+      {
+        "products": 128,
+        "train_rows": 3371,
+        "validation_rows": 956,
+        "test_rows": 991,
+        "repetitions": 3,
+        "warmups": 0,
+        "median_ms": 361.7469999990135,
+        "p95_ms": 403.9077700001144,
+        "rss_before_mib": 185.4375,
+        "sampled_peak_rss_mib": 188.49609375
+      }
+    ],
+    "train-lstm": [
+      {
+        "products": 128,
+        "train_rows": 3371,
+        "validation_rows": 956,
+        "test_rows": 991,
+        "repetitions": 3,
+        "warmups": 0,
+        "median_ms": 5164.59500000019,
+        "p95_ms": 12034.88576000127,
+        "rss_before_mib": 186.44921875,
+        "sampled_peak_rss_mib": 493.26171875
+      }
+    ],
+    "inference": [
+      {
+        "model": "LSTM",
+        "model_version": "weekly_lstm_v1",
+        "horizon_weeks": 1,
+        "products": 1,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 22.629199999755656,
+        "p95_ms": 35.00897499943675,
+        "rss_before_mib": 195.30078125,
+        "sampled_peak_rss_mib": 425.0546875
+      },
+      {
+        "model": "LSTM",
+        "model_version": "weekly_lstm_v1",
+        "horizon_weeks": 1,
+        "products": 1000,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 43.330450000212295,
+        "p95_ms": 52.16358000070613,
+        "rss_before_mib": 425.03515625,
+        "sampled_peak_rss_mib": 427.2890625
+      },
+      {
+        "model": "LSTM",
+        "model_version": "weekly_lstm_v1",
+        "horizon_weeks": 8,
+        "products": 1,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 177.94599999979255,
+        "p95_ms": 242.82820500020534,
+        "rss_before_mib": 427.2890625,
+        "sampled_peak_rss_mib": 427.30078125
+      },
+      {
+        "model": "LSTM",
+        "model_version": "weekly_lstm_v1",
+        "horizon_weeks": 8,
+        "products": 1000,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 262.8305000007458,
+        "p95_ms": 405.7251849999375,
+        "rss_before_mib": 427.296875,
+        "sampled_peak_rss_mib": 427.40234375
+      },
+      {
+        "model": "Random Forest",
+        "model_version": "weekly_random_forest_v1",
+        "horizon_weeks": 1,
+        "products": 1,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 37.21830000085902,
+        "p95_ms": 40.88710500018351,
+        "rss_before_mib": 427.37890625,
+        "sampled_peak_rss_mib": 429.28515625
+      },
+      {
+        "model": "Random Forest",
+        "model_version": "weekly_random_forest_v1",
+        "horizon_weeks": 1,
+        "products": 1000,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 64.11919999936799,
+        "p95_ms": 77.73057499907735,
+        "rss_before_mib": 429.125,
+        "sampled_peak_rss_mib": 429.69921875
+      },
+      {
+        "model": "Random Forest",
+        "model_version": "weekly_random_forest_v1",
+        "horizon_weeks": 8,
+        "products": 1,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 394.29720000043744,
+        "p95_ms": 457.29351499994664,
+        "rss_before_mib": 429.59765625,
+        "sampled_peak_rss_mib": 429.75
+      },
+      {
+        "model": "Random Forest",
+        "model_version": "weekly_random_forest_v1",
+        "horizon_weeks": 8,
+        "products": 1000,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 414.0431499999977,
+        "p95_ms": 491.37966500047696,
+        "rss_before_mib": 429.58203125,
+        "sampled_peak_rss_mib": 430.3984375
+      },
+      {
+        "model": "Last week",
+        "model_version": "last_week_v1",
+        "horizon_weeks": 1,
+        "products": 1,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 0.4716000003099907,
+        "p95_ms": 1.7008449993227257,
+        "rss_before_mib": 430.26953125,
+        "sampled_peak_rss_mib": 430.26953125
+      },
+      {
+        "model": "Last week",
+        "model_version": "last_week_v1",
+        "horizon_weeks": 1,
+        "products": 1000,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 0.015399999028886668,
+        "p95_ms": 0.01649999931032653,
+        "rss_before_mib": 430.21875,
+        "sampled_peak_rss_mib": 430.21875
+      },
+      {
+        "model": "Last week",
+        "model_version": "last_week_v1",
+        "horizon_weeks": 8,
+        "products": 1,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 0.5375499995352584,
+        "p95_ms": 1.712145000237797,
+        "rss_before_mib": 430.19921875,
+        "sampled_peak_rss_mib": 430.21875
+      },
+      {
+        "model": "Last week",
+        "model_version": "last_week_v1",
+        "horizon_weeks": 8,
+        "products": 1000,
+        "repetitions": 50,
+        "warmups": 10,
+        "median_ms": 0.14939999891794287,
+        "p95_ms": 0.4269600002771767,
+        "rss_before_mib": 430.21484375,
+        "sampled_peak_rss_mib": 430.21875
+      }
+    ]
+  }
+}
