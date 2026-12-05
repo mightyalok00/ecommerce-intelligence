@@ -113,6 +113,14 @@ The rolling experiment fits three candidates (four weeks with 12 units, eight we
 
 The search and window CSVs report how many validation and test rows each history can cover. Pooled and fold metrics compare all three forecasts on the same test keys. The experiment exports metrics and predictions to its run directory. The serving model files remain in use.
 
+### Measure one-week forecast uncertainty
+
+```text
+python -m training.cli intervals --experiment-dir runs/lstm-experiment --output-dir runs/forecast-intervals
+```
+
+For each model, the command uses absolute errors from completed earlier folds to set the radius for 80% and 90% intervals. The first fold supplies calibration errors. Later folds are scored on identical rows, and interval bounds are clipped at zero. The reports include empirical coverage, mean width, and the fraction of actuals below and above each interval. These are observed coverage rates on chronological holdouts.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

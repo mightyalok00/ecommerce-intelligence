@@ -132,3 +132,9 @@ In the separate recursive serving evaluation, LSTM led overall at weeks 2–5 an
 The experiment tested four weeks with 12 units, eight weeks with 12 units, and eight weeks with 24 units. Each candidate fit its scaler on training rows and used the common eight-week-history validation cohort for early stopping and MAE selection. Eight weeks with 12 units won the first fold. Eight weeks with 24 units won the other two.
 
 On the same 84,551 held-out product-weeks, the experimental LSTM scored 21.73 MAE and 81.53 RMSE. The current LSTM setup scored 23.03 MAE and 81.95 RMSE, and the four-week moving average scored 22.51 MAE and 80.22 RMSE. Requiring eight weeks of history excludes 2,046 of the original 86,597 test rows. The published LSTM remains in service. See the [validation trials](reports/lstm_experiment_search.csv), [fold coverage](reports/lstm_experiment_windows.csv), and [pooled metrics](reports/lstm_experiment_summary.csv).
+
+## Step 10/24 — Forecast uncertainty
+
+The `intervals` command reuses the LSTM experiment predictions to evaluate 80% and 90% one-week prediction intervals. Each fold uses absolute errors from strictly earlier folds to set its radius. Fold 1 supplies calibration data. Folds 2 and 3 contribute 57,668 shared test rows per model and level.
+
+At the 90% nominal level, actual coverage was 88.47% for experimental LSTM, 88.30% for the current LSTM setup, and 87.99% for the four-week moving average. Their mean interval widths were 62.06, 68.45, and 63.39 units respectively. All models fell below both nominal coverage targets. See [pooled metrics](reports/forecast_interval_summary.csv) and [fold metrics](reports/forecast_interval_fold_metrics.csv).
