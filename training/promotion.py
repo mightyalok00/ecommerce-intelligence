@@ -69,6 +69,45 @@ def evaluate_promotion(reference, predictions):
     }
 
 
+
+def evaluate_with_fallback(reference, predictions):
+    """Evaluate the candidate plus incumbent fallback on every reference row."""
+    keys = [*WEEKLY_KEYS, "fold"]
+    if reference.empty or predictions.empty:
+        raise TrainingInputError("reference and candidate predictions must not be empty")
+
+    for frame, columns in (
+        (reference, ["units_sold", "lstm", MOVING_AVERAGE]),
+        (predictions, ["units_sold", "lstm", MOVING_AVERAGE, EXPERIMENTAL]),
+    ):
+        if frame.duplicated(keys).any():
+            raise TrainingInputError("duplicate forecast keys are not allowed")
+        values = frame[columns].to_numpy(dtype=float)
+        if not np.isfinite(values).all() or (values < 0).any():
+            raise TrainingInputError("forecast values must be finite and nonnegative")
+
+    # Validate shared forecasts and actuals before routing; never fill invalid predictions.
+    paired_scores(reference, predictions)
+    routed = reference.merge(
+        predictions[[*keys, EXPERIMENTAL]],
+        on=keys, how="left", validate="one_to_one", indicator=True,
+    )
+    use_fallback = routed["_merge"].eq("left_only")
+    routed["used_fallback"] = use_fallback
+    routed.loc[use_fallback, EXPERIMENTAL] = routed.loc[use_fallback, "lstm"]
+    routed = routed.drop(columns="_merge")
+
+    record = evaluate_promotion(reference, routed)
+    record.update({
+        "fallback_model": "lstm",
+        "fallback_rows": int(use_fallback.sum()),
+        "candidate_rows": len(predictions),
+        "standalone_coverage": len(predictions) / len(reference),
+        "evaluation_scope": "full_reference_with_incumbent_fallback",
+    })
+    return record, routed
+
+
 def run_promotion(source, output, experiment_file, experiment_manifest, baseline_file, baseline_manifest):
     verify_forecast_run(source, experiment_file, experiment_manifest, "lstm-experiment")
     verify_forecast_run(source, baseline_file, baseline_manifest, "baselines")
@@ -81,9 +120,20 @@ def run_promotion(source, output, experiment_file, experiment_manifest, baseline
     (output / "forecast_promotion_decision.json").write_text(
         json.dumps(record, indent=2, allow_nan=False) + "\n", encoding="utf-8",
     )
+    routed_record, routed = evaluate_with_fallback(reference, candidate)
+    (output / "forecast_promotion_with_fallback.json").write_text(
+        json.dumps(routed_record, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    routed.to_csv(output / "forecast_routed_predictions.csv", index=False)
+    summarize(routed, MODELS).to_csv(
+        output / "forecast_routed_summary.csv", index=False,
+    )
     return {
         "horizon_weeks": 1,
         "decision": record["decision"],
+        "routed_decision": routed_record["decision"],
+        "fallback_rows": routed_record["fallback_rows"],
         "paired_test_rows": record["paired_test_rows"],
         "minimum_mae_improvement": MIN_MAE_IMPROVEMENT,
         "required_coverage": REQUIRED_COVERAGE,

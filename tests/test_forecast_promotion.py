@@ -3,7 +3,7 @@ import unittest
 import pandas as pd
 
 from training.inputs import TrainingInputError
-from training.promotion import evaluate_promotion
+from training.promotion import evaluate_promotion, evaluate_with_fallback
 
 
 class ForecastPromotionTests(unittest.TestCase):
@@ -43,3 +43,34 @@ class ForecastPromotionTests(unittest.TestCase):
         predictions = self.reference.assign(experimental_lstm=11, moving_average_4w=13)
         with self.assertRaisesRegex(TrainingInputError, "must match the reference"):
             evaluate_promotion(self.reference, predictions)
+
+
+    def test_fallback_scores_every_reference_row(self):
+        predictions = self.reference.iloc[:2].assign(experimental_lstm=11)
+        result, routed = evaluate_with_fallback(self.reference, predictions)
+        self.assertEqual(result["fallback_rows"], 1)
+        self.assertEqual(result["candidate_rows"], 2)
+        self.assertAlmostEqual(result["standalone_coverage"], 2 / 3)
+        self.assertEqual(result["uncovered_test_rows"], 0)
+        self.assertEqual(routed["experimental_lstm"].tolist(), [11, 11, 20])
+        self.assertEqual(routed["used_fallback"].tolist(), [False, False, True])
+        self.assertEqual(result["decision"], "awaiting_operational_evidence")
+
+    def test_fallback_cannot_hide_bad_full_reference_error(self):
+        reference = self.reference.assign(lstm=[20, 20, 100])
+        predictions = reference.iloc[:2].assign(experimental_lstm=11)
+        result, _ = evaluate_with_fallback(reference, predictions)
+        status = {gate["gate"]: gate["status"] for gate in result["checks"]}
+        self.assertEqual(status["coverage"], "pass")
+        self.assertEqual(status["rmse"], "fail")
+        self.assertEqual(result["decision"], "hold")
+
+    def test_fallback_rejects_invalid_candidate_values(self):
+        predictions = self.reference.iloc[:2].assign(experimental_lstm=[11, float("nan")])
+        with self.assertRaisesRegex(TrainingInputError, "finite and nonnegative"):
+            evaluate_with_fallback(self.reference, predictions)
+
+    def test_fallback_rejects_duplicate_keys(self):
+        predictions = pd.concat([self.reference.iloc[:1]] * 2).assign(experimental_lstm=11)
+        with self.assertRaisesRegex(TrainingInputError, "duplicate forecast keys"):
+            evaluate_with_fallback(self.reference, predictions)
