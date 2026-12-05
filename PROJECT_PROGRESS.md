@@ -166,3 +166,7 @@ The saved K-Means pipeline reproduced all 4,338 published assignments. Across 10
 ## Step 16/24 — Rolling recommender evaluation
 
 The evaluation fits co-purchase and popularity on purchases before each of three 30-day holdouts. It reports ranking and catalog coverage metrics at five and ten recommendations for returning and cold-start buyers. Returning-buyer Recall@10 was 4.14% for co-purchase and 1.78% for popularity across 3,214 customer-windows. Both scored 3.18% on 966 cold-start customer-windows. The final window reproduced the published metrics for both methods. See the [recommender evaluation](reports/recommender_evaluation.md).
+
+## Step 17/24 — Alternative recommender comparison
+
+A co-purchase candidate with a 30-day recency half-life increased returning-customer Recall@10 from 4.14% to 4.65% and nDCG@10 from 0.0611 to 0.0726 on the same three holdouts. Recommendation catalog coverage rose from 35.82% to 40.14%. All methods shared the same cold-start fallback. The published model remains in service. See the [candidate comparison](reports/recommender_candidates.md).

@@ -1,6 +1,7 @@
 """Evaluate novel-product recommendations on rolling purchase windows."""
 
 from collections import defaultdict
+from functools import partial
 from math import log2
 
 import pandas as pd
@@ -42,7 +43,12 @@ def ranking_metrics(codes, relevant, k):
     }
 
 
-def evaluate_window(model, test):
+def evaluate_window(model, test, extra_rankers=None):
+    rankers = {
+        method: partial(recommend, model, popularity_only=method == "popularity")
+        for method in METHODS
+    }
+    rankers.update(extra_rankers or {})
     items = test.dropna(subset=["CustomerID"]).groupby("CustomerID")["StockCode"].agg(set)
     rows = []
     exposure = defaultdict(set)
@@ -55,8 +61,8 @@ def evaluate_window(model, test):
         if not relevant:
             excluded += 1
             continue
-        for method in METHODS:
-            ranked = recommend(model, customer, TOP_K, popularity_only=method == "popularity")
+        for method, rank in rankers.items():
+            ranked = rank(customer, TOP_K)
             codes = [item["stock_code"] for item in ranked]
             unique = set(codes)
             if (len(codes) > TOP_K or len(unique) != len(codes)
@@ -96,12 +102,15 @@ def summarize(details, coverage, groups):
     )
 
 
-def run_recommender_evaluation(source, output):
+def run_recommender_evaluation(source, output, *, candidate_factory=None, report_prefix="recommender_evaluation"):
     purchases = merchandise_purchases(read_retail(source))
     details, coverage, windows = [], [], []
+    methods = set(METHODS)
     for fold, start, stop, train, test in purchase_windows(purchases):
         model = fit_recommender(train)
-        scores, catalogs, excluded = evaluate_window(model, test)
+        candidates = candidate_factory(model, train, start) if candidate_factory else {}
+        methods.update(candidates)
+        scores, catalogs, excluded = evaluate_window(model, test, candidates)
         details.append(scores.assign(fold=fold))
         coverage.append(catalogs.assign(fold=fold))
         windows.append({
@@ -114,7 +123,7 @@ def run_recommender_evaluation(source, output):
     details = pd.concat(details, ignore_index=True)
     coverage = pd.concat(coverage, ignore_index=True)
     grouping = ["group", "method", "k"]
-    summarize(details, coverage, ["fold", *grouping]).to_csv(output / "recommender_evaluation_folds.csv", index=False)
-    summarize(details, coverage, grouping).to_csv(output / "recommender_evaluation_summary.csv", index=False)
-    pd.DataFrame(windows).to_csv(output / "recommender_evaluation_windows.csv", index=False)
-    return {"windows": windows, "holdout_days": HOLDOUT_DAYS, "ranks": RANKS, "methods": METHODS}
+    summarize(details, coverage, ["fold", *grouping]).to_csv(output / f"{report_prefix}_folds.csv", index=False)
+    summarize(details, coverage, grouping).to_csv(output / f"{report_prefix}_summary.csv", index=False)
+    pd.DataFrame(windows).to_csv(output / f"{report_prefix}_windows.csv", index=False)
+    return {"windows": windows, "holdout_days": HOLDOUT_DAYS, "ranks": RANKS, "methods": sorted(methods)}

@@ -22,6 +22,7 @@ MODEL_DEPENDENCIES = {
     "promotion": (),
     "recommender": ("openpyxl",),
     "evaluate-recommender": ("openpyxl",),
+    "compare-recommenders": ("openpyxl",),
 }
 
 

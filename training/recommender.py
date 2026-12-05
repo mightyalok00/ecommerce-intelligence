@@ -68,7 +68,7 @@ def fit_recommender(lines):
     }
 
 
-def recommend(model, customer_id, k=TOP_K, popularity_only=False):
+def recommend(model, customer_id, k=TOP_K, popularity_only=False, *, history_weights=None):
     """Rank unseen items and fill remaining slots by basket popularity."""
     if k < 1:
         return []
@@ -79,6 +79,9 @@ def recommend(model, customer_id, k=TOP_K, popularity_only=False):
         source_codes = sorted(owned)
         source_indices = [model["product_index"][code] for code in source_codes]
         links = model["similarity"][source_indices]
+        if history_weights is not None:
+            weights = np.array([history_weights[code] for code in source_codes])
+            links = links.multiply(weights[:, None]).tocsr()
         scores = links.max(axis=0).toarray().ravel()
         scores[source_indices] = 0
 

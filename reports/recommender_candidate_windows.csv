@@ -1,0 +1,4 @@
+fold,train_last_purchase,holdout_start,holdout_end_exclusive,identified_buyers,repeat_only_buyers_excluded,anonymous_purchase_lines
+1,2011-09-09T17:52:00,2011-09-11,2011-10-11,1340,60,8531
+2,2011-10-10T17:26:00,2011-10-11,2011-11-10,1451,74,11300
+3,2011-11-09T17:47:00,2011-11-10,2011-12-10,1627,104,22409

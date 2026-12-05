@@ -188,6 +188,12 @@ def evaluate_recommender(source, output):
     return run_recommender_evaluation(source, output)
 
 
+def compare_recommenders(source, output):
+    from .recommender_candidates import run_candidate_evaluation
+
+    return run_candidate_evaluation(source, output)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
     "segment-stability": (segment_stability, ROOT / "data/processed/customer_rfm.csv"),
@@ -202,6 +208,7 @@ COMMANDS = {
     "promotion": (promotion, WEEKLY_INPUT),
     "recommender": (train_recommender, ROOT / "data/Online Retail.xlsx"),
     "evaluate-recommender": (evaluate_recommender, ROOT / "data/Online Retail.xlsx"),
+    "compare-recommenders": (compare_recommenders, ROOT / "data/Online Retail.xlsx"),
 }
 
 
