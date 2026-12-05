@@ -248,3 +248,7 @@ Implemented the isolated OpenRouter free-only text client and mocked contract te
 ## RetailGPT Steps 2–8 implementation
 
 Added shared bounded analytics engine, TF-IDF retrieval, optional read-only MCP, existing-model forecast and report tools, authenticated optional chat endpoint, floating Streamlit dialog and offline tests. No trained artifacts changed. CI, live OpenRouter inference and browser/hosted acceptance checks remain separate.
+
+## RetailGPT free model routing
+
+Added catalog-driven zero-price text model selection for analytics, reasoning and conversation, with bounded cached discovery and fallback to openrouter/free. Added offline routing tests and an opt-in safe live verification command. Live credential configuration and inference are not verified by mocked CI.
