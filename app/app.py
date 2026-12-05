@@ -318,13 +318,13 @@ def monitoring():
     st.subheader("Data and model freshness")
     try:
         weekly = weekly_demand()
-    except (FileNotFoundError, pd.errors.EmptyDataError):
+    except (OSError, ValueError):
         weekly = pd.DataFrame(columns=["StockCode", "week_start", "units_sold"])
     last_week = weekly["week_start"].max()
     last_date = (last_week + pd.Timedelta(days=6)).date() if pd.notna(last_week) else None
     age, status = freshness(last_date, today, DATA_MAX_AGE_DAYS)
     if last_date is None:
-        st.warning("Weekly sales snapshot is missing or empty.")
+        st.warning("Weekly sales snapshot is missing, empty, or invalid.")
     else:
         st.write(f"**Weekly sales snapshot: {status}.** The last complete week ended "
                  f"{last_date:%d %b %Y} ({age:,} days ago).")

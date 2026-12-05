@@ -18,26 +18,44 @@ def weekly_demand():
 
 @lru_cache(maxsize=1)
 def read_weekly_snapshot(path, _modified_ns, _size):
-    return pd.read_csv(path, dtype={"StockCode": str}, parse_dates=["week_start"])
+    weekly = pd.read_csv(path, dtype={"StockCode": str})
+    required = {"StockCode", "week_start", "units_sold"}
+    if weekly.empty or not required.issubset(weekly.columns):
+        raise ValueError("Weekly forecast data is empty or missing required columns.")
+    weekly["week_start"] = pd.to_datetime(weekly["week_start"], format="%Y-%m-%d", errors="coerce")
+    weekly["units_sold"] = pd.to_numeric(weekly["units_sold"], errors="coerce")
+    if (weekly["StockCode"].isna().any() or weekly["week_start"].isna().any()
+            or not np.isfinite(weekly["units_sold"]).all()
+            or weekly.duplicated(["StockCode", "week_start"]).any()):
+        raise ValueError("Weekly forecast data contains invalid rows.")
+    return weekly
+
+
+def forecast_model(method):
+    paths = ((ARTIFACTS / "weekly_random_forest_v1.joblib",)
+             if method == "Random Forest"
+             else (ARTIFACTS / "weekly_lstm_v1.keras", ARTIFACTS / "weekly_lstm_scaler_v1.joblib"))
+    revisions = tuple((stat.st_mtime_ns, stat.st_size) for stat in (path.stat() for path in paths))
+    return read_forecast_model(method, paths, revisions)
 
 
 @lru_cache(maxsize=2)
-def forecast_model(method):
+def read_forecast_model(method, paths, _revisions):
     if method == "Random Forest":
-        forest = load(ARTIFACTS / "weekly_random_forest_v1.joblib")
+        forest = load(paths[0])
         # Forecasts call predict once per horizon. Serial tree evaluation avoids
         # dispatching a new set of parallel jobs for each of these small batches.
         forest.n_jobs = 1
         return forest
     import tensorflow as tf
 
-    model = tf.keras.models.load_model(ARTIFACTS / "weekly_lstm_v1.keras", compile=False)
+    model = tf.keras.models.load_model(paths[0], compile=False)
 
     @tf.function(input_signature=[tf.TensorSpec((None, 4, 1), tf.float32)])
     def predict(inputs):
         return model(inputs, training=False)
 
-    return predict, load(ARTIFACTS / "weekly_lstm_scaler_v1.joblib")
+    return predict, load(paths[1])
 
 def forecast_batch(recent, last_week, method, weeks):
     """Return one column per forecast week for products with four observed weeks."""

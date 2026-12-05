@@ -184,3 +184,9 @@ Demand forecasting explains the selected model's inputs, how longer forecasts us
 The dashboard reports the age of the latest complete sales week, the published training dates, and missing model files. Weekly data is flagged after 14 days and model training dates after 180 days. The shift check compares matching products across four weeks ending at the final LSTM training cutoff and the latest four complete weeks. The published snapshot flagged the 45.2% rise in mean sales across 3,554 products. The 7.0 percentage-point decline in zero-sales share stayed within tolerance.
 
 Session forecasts are matched to recorded sales by product and target week. The dashboard reports missing actuals as pending and shows MAE and bias once actuals arrive. Forecast tracking is limited to the current browser session and runs when Model monitoring is opened. The historical evaluation remains available alongside these checks.
+
+## Step 21/24 — API failure handling
+
+The forecast API validates its weekly input and the model's returned dates and unit values. Readiness uses a product with enough history and returns 503 if data or any required model is unavailable. Liveness still responds during data and model failures. Forecasts return 422 for invalid input or insufficient product history, 404 for unknown products, and 503 for unavailable data or invalid model output. Report deadlines and reported forecast timeouts return 504. API responses omit internal failure details, while server logs retain diagnostics.
+
+Tests cover malformed data, missing artifacts after a successful load, startup recovery, invalid model output, and report cancellation at the deadline. Successful forecast and MySQL report response formats are unchanged.

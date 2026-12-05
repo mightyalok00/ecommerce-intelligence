@@ -1,6 +1,6 @@
 import logging
 import os
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from time import perf_counter
 from typing import Literal
 
@@ -16,6 +16,7 @@ from app.forecasting import MODEL_VERSIONS, forecast, weekly_demand
 app = FastAPI(title="Retail Intelligence Forecast API", version="1.0")
 logger = logging.getLogger(__name__)
 prediction_metrics = PredictionMetrics()
+REPORT_TIMEOUT_SECONDS = 20
 
 
 class ForecastRequest(BaseModel):
@@ -28,7 +29,7 @@ class ForecastRequest(BaseModel):
 
 class WeeklyPrediction(BaseModel):
     week_start: date
-    units_sold: float
+    units_sold: float = Field(ge=0, allow_inf_nan=False)
 
 
 class ForecastResponse(BaseModel):
@@ -60,14 +61,31 @@ async def track_forecast(request: Request, call_next):
         prediction_metrics.record(version, status, (perf_counter() - start) * 1000)
 
 
+def verified_prediction(history, model, weeks):
+    result = forecast(history, model, weeks)
+    last_week = history["week_start"].max().date()
+    predictions = [
+        WeeklyPrediction(week_start=row.week_start.date(), units_sold=row.units_sold)
+        for row in result.itertuples(index=False)
+    ]
+    expected = [last_week + timedelta(weeks=offset) for offset in range(1, weeks + 1)]
+    if [item.week_start for item in predictions] != expected:
+        raise ValueError("Forecast returned an incomplete or misdated horizon.")
+    return last_week, predictions
+
+
 @app.get("/ready")
 def readiness():
     try:
         data = weekly_demand()
-        history = data.loc[data["StockCode"].eq("23166")].sort_values("week_start")
+        counts = data.groupby("StockCode").size()
+        eligible = counts[counts.ge(4)]
+        if eligible.empty:
+            raise ValueError("No product has four forecast observations.")
+        history = data.loc[data["StockCode"].eq(eligible.index[0])].sort_values("week_start")
         for model in MODEL_VERSIONS:
-            forecast(history, model, 1)
-    except (OSError, ImportError, ValueError, RuntimeError):
+            verified_prediction(history, model, 1)
+    except Exception:
         logger.exception("Forecast readiness check failed")
         raise HTTPException(503, "A forecast model or its input data is unavailable.") from None
     return {"status": "ready", "models": MODEL_VERSIONS}
@@ -84,25 +102,30 @@ def predict(request: ForecastRequest, http_request: Request):
     try:
         weekly = weekly_demand()
         history = weekly.loc[weekly["StockCode"].eq(request.stock_code)].sort_values("week_start")
-        if history.empty:
-            raise HTTPException(404, "Stock code is not in the forecast dataset.")
-        if len(history) < 4:
-            raise HTTPException(422, "At least four recorded weeks are required.")
-        result = forecast(history, request.model, request.weeks)
-    except (OSError, ImportError, ValueError):
-        logger.exception("Forecast artifacts or data could not be used")
+    except Exception:
+        logger.exception("Forecast data could not be read")
+        raise HTTPException(503, "Forecast data or model is unavailable.") from None
+
+    if history.empty:
+        raise HTTPException(404, "Stock code is not in the forecast dataset.")
+    if len(history) < 4:
+        raise HTTPException(422, "At least four recorded weeks are required.")
+    try:
+        last_week, predictions = verified_prediction(history, request.model, request.weeks)
+    except TimeoutError:
+        logger.warning("Forecast model timed out", exc_info=True)
+        raise HTTPException(504, "Forecast calculation timed out.") from None
+    except Exception:
+        logger.exception("Forecast model could not provide a valid prediction")
         raise HTTPException(503, "Forecast data or model is unavailable.") from None
 
     return ForecastResponse(
         stock_code=request.stock_code,
         model=request.model,
         model_version=MODEL_VERSIONS[request.model],
-        last_observed_week=history["week_start"].max().date(),
+        last_observed_week=last_week,
         predicted_at=datetime.now(timezone.utc),
-        predictions=[
-            WeeklyPrediction(week_start=row.week_start.date(), units_sold=row.units_sold)
-            for row in result.itertuples(index=False)
-        ],
+        predictions=predictions,
     )
 
 
@@ -115,8 +138,11 @@ async def mysql_report(report: Literal["monthly-sales", "top-products"]):
         "top-products": ("top_products", {"limit": 10}),
     }[report]
     try:
-        with fail_after(20):
+        with fail_after(REPORT_TIMEOUT_SECONDS):
             rows = await run_report(tool, arguments)
+    except TimeoutError:
+        logger.warning("MySQL MCP report timed out", exc_info=True)
+        raise HTTPException(504, "MySQL MCP report timed out.") from None
     except Exception:
         logger.exception("MySQL MCP report failed")
         raise HTTPException(503, "MySQL MCP report is unavailable.") from None
