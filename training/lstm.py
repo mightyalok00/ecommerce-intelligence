@@ -47,19 +47,10 @@ def model_target(frame, scaler):
     return scaler.transform(values).astype("float32")
 
 
-def fit_lstm(
-    train, validation, *, history_columns=HISTORY_COLUMNS, units=LSTM_UNITS,
-    loss="mse", optimizer="adam", dropout=0.0, epochs=None,
-):
+def fit_lstm(train, validation, *, history_columns=HISTORY_COLUMNS, units=LSTM_UNITS):
     """Fit a training-only scaler and the validation-stopped LSTM."""
     from tensorflow import keras
 
-    if loss not in ("mse", "huber"):
-        raise ValueError("unsupported loss")
-    if optimizer not in ("adam", "adamw"):
-        raise ValueError("unsupported optimizer")
-    if not 0 <= dropout < 1 or (epochs is not None and epochs < 1):
-        raise ValueError("invalid dropout or epoch count")
     keras.utils.set_random_seed(SEED)
 
     scaler = StandardScaler()
@@ -68,24 +59,14 @@ def fit_lstm(
     model = keras.Sequential([
         keras.Input(shape=(len(history_columns), 1)),
         keras.layers.LSTM(units),
-        *([keras.layers.Dropout(dropout)] if dropout else []),
         keras.layers.Dense(1),
     ])
-    optimizer_class = (
-        keras.optimizers.AdamW if optimizer == "adamw" else keras.optimizers.Adam
-    )
-    objective = keras.losses.Huber(delta=1.0) if loss == "huber" else "mse"
-    model.compile(
-        optimizer=optimizer_class(learning_rate=LEARNING_RATE), loss=objective,
-    )
-    fit_options = dict(FIT_OPTIONS)
-    if epochs is not None:
-        fit_options["epochs"] = epochs
+    model.compile(optimizer=keras.optimizers.Adam(learning_rate=LEARNING_RATE), loss="mse")
     stop_early = keras.callbacks.EarlyStopping(**EARLY_STOPPING_OPTIONS)
     fit = model.fit(
         model_input(train, scaler, history_columns), model_target(train, scaler),
         validation_data=(model_input(validation, scaler, history_columns), model_target(validation, scaler)),
-        callbacks=[stop_early], verbose=2, **fit_options,
+        callbacks=[stop_early], verbose=2, **FIT_OPTIONS,
     )
     training = pd.DataFrame(fit.history).rename_axis("epoch")
     training.index += 1

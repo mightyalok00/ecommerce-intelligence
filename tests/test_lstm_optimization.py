@@ -9,6 +9,7 @@ import numpy as np
 from training import lstm
 from training.backtest import build_features
 from training.inputs import read_weekly
+from training.lstm_candidate import fit_candidate
 from training.lstm_experiment import history_columns, history_splits
 from training.random_forest import TARGET, errors
 
@@ -40,7 +41,7 @@ class LstmOptimizationTests(unittest.TestCase):
             train = splits[history_weeks][0]
             self.assertLess(train["week_start"].max(),
                             common_validation["week_start"].min())
-            model, scaler, _ = lstm.fit_lstm(
+            model, scaler, _ = fit_candidate(
                 train, common_validation, history_columns=columns,
                 units=units, loss=loss, optimizer=optimizer,
                 dropout=dropout, epochs=6,

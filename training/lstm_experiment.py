@@ -6,6 +6,7 @@ from . import lstm
 from .backtest import WEEK, rolling_windows, split_fold, summarize
 from .baselines import MOVING_AVERAGE, verify_forecast_run
 from .inputs import WEEKLY_KEYS, TrainingInputError, read_forecast_table
+from .lstm_candidate import fit_candidate
 from .random_forest import TARGET, errors
 
 CANDIDATES = ((4, 12), (8, 12), (8, 24))
@@ -65,9 +66,13 @@ def evaluate_fold(prefix, baseline, *, robust=False):
         columns = history_columns(weeks)
         print(f"  Candidate: {weeks} weeks, {units} units", flush=True)
         options = {"history_columns": columns, "units": units}
-        if (loss, optimizer, dropout) != ("mse", "adam", 0.0):
-            options.update(loss=loss, optimizer=optimizer, dropout=dropout)
-        model, scaler, history = lstm.fit_lstm(train, common_validation, **options)
+        if (loss, optimizer, dropout) == ("mse", "adam", 0.0):
+            model, scaler, history = lstm.fit_lstm(train, common_validation, **options)
+        else:
+            model, scaler, history = fit_candidate(
+                train, common_validation, loss=loss, optimizer=optimizer,
+                dropout=dropout, **options,
+            )
         validation_estimate = lstm.predict_lstm(model, scaler, common_validation, columns)
         validation_metrics = errors(common_validation[TARGET], validation_estimate)
         trial = {
