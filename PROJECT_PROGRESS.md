@@ -158,3 +158,7 @@ On the same fixture and host, median feature generation fell from 1,258.57 ms to
 The serving path reuses a TensorFlow graph for LSTM, evaluates Random Forest trees serially to reduce dispatch overhead, and repeats the clipped latest value directly for persistence. Published model artifacts were reused. Before-and-after predictions were compared for single products and 1,000-product batches, including a year boundary. The largest LSTM difference was 0.000122 units, and the 72 published horizon metric rows matched within 0.001 units.
 
 On the Step 12 benchmark fixture and host, eight-week p95 batch latency for 1,000 products fell from 405.73 ms to 44.40 ms for LSTM. Random Forest median batch time fell from 414.04 ms to 282.70 ms, and its p95 rose from 491.38 ms to 516.76 ms. These measurements cover the local forecast function. See the [full comparison](reports/batch_forecast_benchmark.json).
+
+## Step 15/24 — Customer segment stability
+
+The saved K-Means pipeline reproduced all 4,338 published assignments. Across 10 random starts and 10 customer subsamples, both large segments stayed above the 90% overlap threshold. The 34-customer frequent-high-spender segment kept its members in all random-start trials, but fell below the threshold in three subsample trials and shrank to 19 customers in the least stable trial. The published assignments remain in service. See the [segment profiles and stability audit](reports/customer_segment_stability.md).

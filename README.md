@@ -142,6 +142,8 @@ The feature benchmark excludes CSV loading. The training benchmarks use a seeded
 
 The JSON records the exact input hash, host and dependency versions, median and p95 wall time, and sampled peak process memory. Memory includes interpreter and model caches and is sampled every 5 ms. Use the same process setup and fixture to compare results across code revisions.
 
+The [customer segment stability audit](reports/customer_segment_stability.md) describes the published segments and how membership changes across refits.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

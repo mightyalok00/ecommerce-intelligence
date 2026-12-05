@@ -10,6 +10,7 @@ import platform
 COMMON_DEPENDENCIES = ("joblib", "numpy", "pandas", "scikit-learn", "scipy", "threadpoolctl")
 MODEL_DEPENDENCIES = {
     "kmeans": (),
+    "segment-stability": (),
     "random-forest": (),
     "lstm": ("keras", "tensorflow"),
     "backtest": ("keras", "tensorflow"),

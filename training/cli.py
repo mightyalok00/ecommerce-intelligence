@@ -176,8 +176,15 @@ def promotion(source, output, baseline_file, baseline_manifest, experiment_file,
     return run_promotion(source, output, experiment_file, experiment_manifest, baseline_file, baseline_manifest)
 
 
+def segment_stability(source, output, model_file, assignments_file):
+    from .segment_stability import run_segment_stability
+
+    return run_segment_stability(source, output, model_file, assignments_file)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
+    "segment-stability": (segment_stability, ROOT / "data/processed/customer_rfm.csv"),
     "random-forest": (train_random_forest, WEEKLY_INPUT),
     "lstm": (train_lstm, WEEKLY_INPUT),
     "backtest": (backtest, WEEKLY_INPUT),
@@ -262,6 +269,11 @@ def main(argv=None):
         manifest = args.experiment_dir / "run_manifest.json"
         sources.update(experiment_predictions=predictions, experiment_manifest=manifest)
         trainer_options.extend((predictions, manifest))
+    if args.model == "segment-stability":
+        model_file = ROOT / "artifacts/customer_kmeans_v1.joblib"
+        assignments_file = ROOT / "reports/customer_segments.csv"
+        sources.update(published_model=model_file, published_assignments=assignments_file)
+        trainer_options = [model_file, assignments_file]
     for source in sources.values():
         if not source.is_file():
             parser.error(f"input file does not exist: {source}")
