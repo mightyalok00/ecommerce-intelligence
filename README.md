@@ -63,7 +63,7 @@ python -m training.cli recommender --output-dir runs/recommender
 
 Each command uses the repository dataset by default. Pass `--input PATH` to use another dataset with the same schema. The LSTM uses the published Random Forest test predictions by default. Set `--comparison PATH` to the matching `weekly_demand_test_predictions.csv` from a Random Forest run when forecasting on different weekly data.
 
-Choose a new output directory for each run. The command publishes the directory after training and export finish. It contains the existing model filenames and evaluation CSVs. The notebooks remain available for plots and narrative analysis.
+Choose a new output directory for each run. The command publishes the directory after training and export finish. It contains the existing model filenames and evaluation CSVs. The `run_manifest.json` records resolved input paths and SHA-256 hashes, training settings and seeds where applicable, Python and dependency versions, and hashes for the exported model and evaluation files. For LSTM it also records the comparison CSV. The notebooks remain available for plots and narrative analysis.
 
 ## Reproduce from the raw workbook
 

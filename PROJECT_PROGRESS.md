@@ -102,3 +102,7 @@ Run `python -m training.cli --help` to train K-Means, Random Forest, LSTM, or th
 ## Step 3/24 — Training input validation
 
 The training command and notebooks 06–09 use shared readers that check required columns, dates, numeric fields, and unique customer or product-week keys before fitting. The readers accept missing lag history so the existing split can exclude rows with incomplete histories. The workbook reader preserves anonymous purchases and repeated basket lines for the recommender. Input errors identify the file and affected fields.
+
+## Step 4/24 — Training run manifests
+
+Each command publishes a `run_manifest.json` with its model and evaluation files. The manifest records the dataset hash and the LSTM comparison hash, selected training settings, random seeds where used, dependency versions, and output hashes. The command checks the inputs again before publishing the run directory.

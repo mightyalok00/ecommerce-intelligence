@@ -7,6 +7,13 @@ from .random_forest import split_weeks
 
 HISTORY_COLUMNS = ["lag_4", "lag_3", "lag_2", "lag_1"]
 KEYS = ["StockCode", "week_start"]
+SEED = 42
+LSTM_UNITS = 24
+LEARNING_RATE = 0.002
+FIT_OPTIONS = {"batch_size": 512, "epochs": 25, "shuffle": False}
+EARLY_STOPPING_OPTIONS = {
+    "monitor": "val_loss", "patience": 4, "min_delta": 0.0001, "restore_best_weights": True,
+}
 
 
 def prepare_holdout(weekly, comparison):
@@ -44,24 +51,22 @@ def fit_lstm(train, validation):
     """Fit a training-only scaler and the validation-stopped LSTM."""
     from tensorflow import keras
 
-    keras.utils.set_random_seed(42)
+    keras.utils.set_random_seed(SEED)
 
     scaler = StandardScaler()
     scaler.fit(train[HISTORY_COLUMNS].to_numpy().reshape(-1, 1))
 
     model = keras.Sequential([
         keras.Input(shape=(4, 1)),
-        keras.layers.LSTM(24),
+        keras.layers.LSTM(LSTM_UNITS),
         keras.layers.Dense(1),
     ])
-    model.compile(optimizer=keras.optimizers.Adam(learning_rate=0.002), loss="mse")
-    stop_early = keras.callbacks.EarlyStopping(
-        monitor="val_loss", patience=4, min_delta=0.0001, restore_best_weights=True,
-    )
+    model.compile(optimizer=keras.optimizers.Adam(learning_rate=LEARNING_RATE), loss="mse")
+    stop_early = keras.callbacks.EarlyStopping(**EARLY_STOPPING_OPTIONS)
     fit = model.fit(
         model_input(train, scaler), model_target(train, scaler),
         validation_data=(model_input(validation, scaler), model_target(validation, scaler)),
-        batch_size=512, epochs=25, shuffle=False, callbacks=[stop_early], verbose=2,
+        callbacks=[stop_early], verbose=2, **FIT_OPTIONS,
     )
     training = pd.DataFrame(fit.history).rename_axis("epoch")
     training.index += 1

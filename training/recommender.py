@@ -2,6 +2,10 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import csr_matrix, diags
 
+HOLDOUT_DAYS = 30
+MIN_SHARED_BASKETS = 2
+TOP_K = 10
+
 
 def purchase_holdout(retail):
     """Filter merchandise purchases and hold out the last 30 calendar days."""
@@ -14,7 +18,7 @@ def purchase_holdout(retail):
         & retail["StockCode"].str.fullmatch(r"[0-9]{5}[A-Za-z]*", na=False)
     )
     purchases = retail.loc[sale, ["InvoiceNo", "StockCode", "CustomerID", "InvoiceDate", "Description"]]
-    cutoff = purchases["InvoiceDate"].max().normalize() - pd.Timedelta(days=29)
+    cutoff = purchases["InvoiceDate"].max().normalize() - pd.Timedelta(days=HOLDOUT_DAYS - 1)
     train = purchases.loc[purchases["InvoiceDate"] < cutoff]
     test = purchases.loc[purchases["InvoiceDate"] >= cutoff]
     assert train["InvoiceDate"].max() < test["InvoiceDate"].min()
@@ -35,7 +39,7 @@ def fit_recommender(lines):
     support = np.asarray(baskets.sum(axis=0)).ravel()
     pairs = (baskets.T @ baskets).tocsr()
     pairs.setdiag(0)
-    pairs.data[pairs.data < 2] = 0
+    pairs.data[pairs.data < MIN_SHARED_BASKETS] = 0
     pairs.eliminate_zeros()
     weights = diags(1 / np.sqrt(support))
     similarity = (weights @ pairs @ weights).tocsr()
@@ -59,7 +63,7 @@ def fit_recommender(lines):
     }
 
 
-def recommend(model, customer_id, k=10, popularity_only=False):
+def recommend(model, customer_id, k=TOP_K, popularity_only=False):
     """Rank unseen items and fill remaining slots by basket popularity."""
     if k < 1:
         return []
@@ -99,7 +103,7 @@ def recommend(model, customer_id, k=10, popularity_only=False):
 
 def evaluate_recommender(validation_model, test):
     """Compare co-purchase and popularity at ten on novel holdout items."""
-    k = 10
+    k = TOP_K
     test_items = test.dropna(subset=["CustomerID"]).groupby("CustomerID")["StockCode"].agg(set)
     test_rows = []
     for customer, items in test_items.items():

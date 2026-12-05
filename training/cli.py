@@ -4,6 +4,8 @@ import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .manifest import describe_inputs, write_manifest
+
 ROOT = Path(__file__).resolve().parents[1]
 WEEKLY_INPUT = ROOT / "data/processed/weekly_product_demand.csv"
 DEFAULT_COMPARISON = ROOT / "reports/weekly_demand_test_predictions.csv"
@@ -17,18 +19,38 @@ def train_kmeans(source, output):
 
     rfm = read_rfm(source)
     _, scores = score_clusters(rfm[FEATURES])
-    model, segments, profile, _ = fit_segments(rfm, scores)
+    model, segments, profile, selected_count = fit_segments(rfm, scores)
     dump(model, output / "customer_kmeans_v1.joblib")
     scores.to_csv(output / "customer_cluster_scores.csv", index=False)
     segments.to_csv(output / "customer_segments.csv", index=False)
     profile.round(2).to_csv(output / "customer_segment_profiles.csv")
+    (_, transformer), (_, estimator) = model.steps
+    return {
+        "features": FEATURES,
+        "transform": transformer.get_params(),
+        "cluster_candidates": scores["clusters"].tolist(),
+        "selected_clusters": selected_count,
+        "selection_metric": "silhouette",
+        "estimator": estimator.get_params(),
+    }
+
+
+def forecast_splits(train, validation, test):
+    return {
+        label: {
+            "first_week": rows["week_start"].min().date().isoformat(),
+            "last_week": rows["week_start"].max().date().isoformat(),
+            "rows": len(rows),
+        }
+        for label, rows in (("train", train), ("validation", validation), ("test", test))
+    }
 
 
 def train_random_forest(source, output):
     from joblib import dump
 
     from .inputs import read_weekly
-    from .random_forest import fit_and_score, select_depth, split_weeks
+    from .random_forest import FEATURES, TARGET, fit_and_score, select_depth, split_weeks
 
     train, validation, test = split_weeks(read_weekly(source))
     depth, validation_scores = select_depth(train, validation)
@@ -37,19 +59,27 @@ def train_random_forest(source, output):
     validation_scores.to_csv(output / "weekly_demand_validation_metrics.csv", index=False)
     scores.to_csv(output / "weekly_demand_test_metrics.csv", index_label="model")
     predictions.to_csv(output / "weekly_demand_test_predictions.csv", index=False)
+    return {
+        "features": FEATURES,
+        "target": TARGET,
+        "splits": forecast_splits(train, validation, test),
+        "depth_candidates": validation_scores["depth"].dropna().astype(int).tolist(),
+        "selection_metric": "validation_mae",
+        "estimator": model.get_params(),
+    }
 
 
 def train_lstm(source, output, comparison_source):
     from joblib import dump
 
     from .inputs import LSTM_INPUT_FEATURES, read_comparison, read_weekly
-    from .lstm import fit_lstm, prepare_holdout, score_lstm
+    from . import lstm
 
     comparison = read_comparison(comparison_source)
     weekly = read_weekly(source, features=LSTM_INPUT_FEATURES)
-    train, validation, test = prepare_holdout(weekly, comparison)
-    model, scaler, history = fit_lstm(train, validation)
-    predictions, scores = score_lstm(model, scaler, test, comparison)
+    train, validation, test = lstm.prepare_holdout(weekly, comparison)
+    model, scaler, history = lstm.fit_lstm(train, validation)
+    predictions, scores = lstm.score_lstm(model, scaler, test, comparison)
     predictions["lstm_error"] = predictions["lstm"] - predictions["units_sold"]
     weekly_errors = predictions.groupby("week_start")["lstm_error"].agg(["sum", "mean"])
     model.save(output / "weekly_lstm_v1.keras")
@@ -58,6 +88,19 @@ def train_lstm(source, output, comparison_source):
     scores.to_csv(output / "lstm_test_metrics.csv")
     predictions.to_csv(output / "lstm_test_predictions.csv", index=False)
     weekly_errors.to_csv(output / "lstm_weekly_errors.csv")
+    return {
+        "history_columns": lstm.HISTORY_COLUMNS,
+        "splits": forecast_splits(train, validation, test),
+        "seed": lstm.SEED,
+        "lstm_units": lstm.LSTM_UNITS,
+        "optimizer": type(model.optimizer).__name__,
+        "learning_rate": lstm.LEARNING_RATE,
+        "loss": model.loss,
+        "fit": lstm.FIT_OPTIONS,
+        "early_stopping": lstm.EARLY_STOPPING_OPTIONS,
+        "epochs_run": len(history),
+        "scaler": type(scaler).__name__,
+    }
 
 
 def train_recommender(source, output):
@@ -65,21 +108,29 @@ def train_recommender(source, output):
     from joblib import dump
 
     from .inputs import read_retail
-    from .recommender import evaluate_recommender, fit_recommender, purchase_holdout, recommend
+    from . import recommender
 
     retail = read_retail(source)
-    purchases, train, test, _ = purchase_holdout(retail)
-    metrics = evaluate_recommender(fit_recommender(train), test)
-    model = fit_recommender(purchases)
+    purchases, train, test, cutoff = recommender.purchase_holdout(retail)
+    metrics = recommender.evaluate_recommender(recommender.fit_recommender(train), test)
+    model = recommender.fit_recommender(purchases)
     dump(model, output / "product_recommender_v1.joblib")
     metrics.to_csv(output / "recommender_test_metrics.csv")
     rows = (
         {"customer_id": customer, "rank": rank, **item}
         for customer in model["history"]
-        for rank, item in enumerate(recommend(model, customer), start=1)
+        for rank, item in enumerate(recommender.recommend(model, customer), start=1)
     )
     pd.DataFrame(rows).to_csv(output / "customer_recommendations.csv", index=False)
-    pd.DataFrame(recommend(model, None)).to_csv(output / "popular_products.csv", index=False)
+    pd.DataFrame(recommender.recommend(model, None)).to_csv(output / "popular_products.csv", index=False)
+    return {
+        "version": model["version"],
+        "seed": None,
+        "holdout_days": recommender.HOLDOUT_DAYS,
+        "holdout_start": cutoff.date().isoformat(),
+        "minimum_shared_baskets": recommender.MIN_SHARED_BASKETS,
+        "top_k": recommender.TOP_K,
+    }
 
 
 COMMANDS = {
@@ -108,21 +159,30 @@ def main(argv=None):
     output = args.output_dir.absolute()
     if output.exists() or output.is_symlink():
         parser.error(f"output directory already exists: {output}")
-    extra_sources = [args.comparison] if args.model == "lstm" else []
-    for source in (args.input, *extra_sources):
+    sources = {"dataset": args.input}
+    extra_sources = []
+    if args.model == "lstm":
+        sources["comparison"] = args.comparison
+        extra_sources = [args.comparison]
+    for source in sources.values():
         if not source.is_file():
             parser.error(f"input file does not exist: {source}")
 
     from .inputs import TrainingInputError
 
+    inputs = describe_inputs(sources)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".training-", dir=output.parent) as workspace:
         staged = Path(workspace) / "result"
         staged.mkdir()
         try:
-            args.trainer(args.input, staged, *extra_sources)
+            settings = args.trainer(args.input, staged, *extra_sources)
         except TrainingInputError as error:
             parser.error(str(error))
+        for role, current in describe_inputs(sources).items():
+            if current != inputs[role]:
+                parser.error(f"input file changed during training: {current['path']}")
+        write_manifest(staged, args.model, inputs, settings)
         staged.rename(output)
     print(f"Saved {args.model} model and evaluation to {output}")
 
