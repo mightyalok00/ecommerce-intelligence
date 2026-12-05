@@ -1,6 +1,6 @@
 # Ecommerce Intelligence submission audit
 
-Reviewed 4 December 2026 against the capstone rubric. **Estimated score: 95/100.** This is a self-assessment.
+The rubric self-assessment below was recorded on 4 December 2026. See the [final handoff](#final-handoff) for current verification. **Estimated score: 95/100.** This is a self-assessment.
 
 | Rubric area | Score | Evidence and remaining checks |
 | --- | ---: | --- |
@@ -41,3 +41,19 @@ The script regenerated the basket and monthly revenue exports directly from that
 - [Empty-database verification](fresh_database_validation.txt)
 - [GitHub Actions verification](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47337868957)
 - [Live demonstration outline](demo_outline.md)
+
+## Final handoff
+
+Reviewed on 5 December 2026. The [project log](../PROJECT_PROGRESS.md) records all 24 repository steps. The released model files under `artifacts/` match pre-roadmap commit `d30d60d`. The experimental forecast and recommender results are documented in the [forecast promotion decision](forecast_promotion.md) and [recommendation coverage audit](recommender_coverage.md).
+
+| Check | Evidence |
+| --- | --- |
+| Forecast release and automated tests | The [smoke suite](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47519268648) passed the artifact and metric checks, unit tests, a fresh Random Forest forecast from a generated raw workbook, and the standalone FastAPI container. |
+| Combined dashboard and API | The [deployment rehearsal](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47519268655) passed an eight-week forecast and the Model monitoring page. It also verified that removing model files blocks readiness and that restoring the pinned earlier release brings forecasting back. |
+| SQL and model reproduction | The full MySQL and notebook reproduction evidence is recorded [above](#one-command-verification). The current automated workbook check covers a small generated fixture. |
+| Reviewer materials | Use the [submission checklist](submission_checklist.md) to find the report, SQL exercises, model evidence, screenshots, and presentation. The [demo outline](demo_outline.md) provides the walkthrough. |
+
+### Open items
+
+- The hosted Streamlit URL redirected to sign-in. Verify reviewer access from an authorized account. The [local dashboard instructions](../README.md#run-the-dashboard-locally) and [screenshots](demo/) are available for the demo.
+- Present the walkthrough and submit the materials through the required course channel.

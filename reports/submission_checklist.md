@@ -7,7 +7,7 @@
 | Database design and analytical SQL | [ER diagram](database_er_diagram.md), [schema](../sql/schema.sql), [eight SQL exercises](../sql/analytics_queries.sql) |
 | EDA and business findings | [EDA notebook](../notebooks/03_sales_eda.ipynb), [sales charts](sales_eda.png), [capstone results](capstone_report.md#results) |
 | Trained models and evaluation | [Model artifacts](../artifacts/), [customer profiles](customer_segment_profiles.csv), [forecast comparison](lstm_test_metrics.csv), [recommendation scores](recommender_test_metrics.csv) |
-| Public app, backup screenshots, and local run option | [Streamlit app](https://eecommerce-intelligence.streamlit.app/), [demo screenshots](demo/), [local instructions](../README.md#run-the-dashboard-locally) |
+| Hosted app, backup screenshots, and local run option | The [Streamlit app](https://eecommerce-intelligence.streamlit.app/) redirected to sign-in on 5 December 2026. Use the [local instructions](../README.md#run-the-dashboard-locally) and [demo screenshots](demo/) for review. |
 | Optional MySQL MCP extension | [Setup and verification](../mcp_server/README.md), [MCP tools](../mcp_server/mysql_server.py), [FastAPI connection](../api/mysql_reports.py) |
 | Final report | [Methods, architecture, results, limitations, privacy, and next steps](capstone_report.md) |
-| Short live demonstration | [Demo outline](demo_outline.md) and [PowerPoint](../Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx). Present one SQL query, one Random Forest prediction, and one LSTM forecast live. |
+| Short live demonstration | Presentation pending. [Demo outline](demo_outline.md) and [PowerPoint](../Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx). Present one SQL query, one Random Forest prediction, and one LSTM forecast live. |

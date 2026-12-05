@@ -1,4 +1,8 @@
-# Project checkpoint — 3 December 2026
+# Ecommerce Intelligence project progress
+
+All 24 repository steps are documented below. See the [final handoff](reports/capstone_submission_audit.md#final-handoff) for verification and remaining presentation and hosting checks.
+
+## Historical checkpoint — 3 December 2026
 
 - Python 3.12.10 is verified in .venv.
 - The workbook is saved under data. MySQL staging contains 541,909 verified lines and 25,900 distinct invoices.
@@ -6,7 +10,7 @@
 - sql/schema.sql and sql/analytics_queries.sql ran successfully. The five normalized tables exist and are empty. The query pack covers all eight PDF exercises.
 - The import folder preserves the original one-time import files. The SQL references a temporary MySQL path and should not be rerun against populated staging.
 
-## Resume here
+## Plan recorded on 3 December 2026
 
 Build load_data.py and load_normalized.sql. Load customers and products before orders and order_items. Read MySQL credentials locally. Preserve blank customer IDs as NULL, preserve all staging lines, and use the earliest invoice timestamp for the 43 invoices with multiple timestamps. Their timestamps fall on the same day and their customer IDs and countries are consistent.
 
@@ -198,3 +202,7 @@ GitHub Actions now runs a miniature raw-workbook-to-forecast reproduction. Noteb
 ## Step 23/24 — Deployment and rollback rehearsal
 
 The deployment workflow builds separate dashboard/API images for the candidate and a pinned known-good release. It checks both services, the Model monitoring page, API readiness, and an eight-week forecast. It simulates missing model files, verifies readiness returns 503 while liveness stays up, and repeats the checks after restoring the earlier image. Docker and Railway packaging now include the monitoring baseline report. The hosted Streamlit URL redirects to sign-in. The rehearsal uses isolated containers and does not change the hosted deployment.
+
+## Step 24/24 — Final audit and handoff
+
+The [final handoff](reports/capstone_submission_audit.md#final-handoff) maps the recorded work to the release evidence, the submission checklist, the deployment guide, and the demo. The audit confirmed that the published model files match the pre-roadmap commit `d30d60d`. The submission and demo instructions now reflect the hosted dashboard's sign-in requirement and the current dashboard labels. All 24 repository steps are recorded. Hosted access for reviewers and delivery of the presentation remain open.
