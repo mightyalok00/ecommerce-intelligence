@@ -50,6 +50,21 @@ py -3.12 -m venv .venv
 
 Open [the local dashboard](http://localhost:8501/). The repository includes the transaction snapshot, reports, and model files needed for this path.
 
+## Train one model from the command line
+
+From the repository root, with the Python 3.12 dependencies installed:
+
+```text
+python -m training.cli kmeans --output-dir runs/kmeans
+python -m training.cli random-forest --output-dir runs/random-forest
+python -m training.cli lstm --output-dir runs/lstm
+python -m training.cli recommender --output-dir runs/recommender
+```
+
+Each command uses the repository dataset by default. Pass `--input PATH` to use another dataset with the same schema. The LSTM uses the published Random Forest test predictions by default. Set `--comparison PATH` to the matching `weekly_demand_test_predictions.csv` from a Random Forest run when forecasting on different weekly data.
+
+Choose a new output directory for each run. The command publishes the directory after training and export finish. It contains the existing model filenames and evaluation CSVs. The notebooks remain available for plots and narrative analysis.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

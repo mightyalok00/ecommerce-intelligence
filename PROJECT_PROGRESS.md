@@ -94,3 +94,7 @@ The combined Streamlit and FastAPI launcher passed local checks. Public deployme
 Notebooks 06–09 call the Python modules in training/ for K-Means, Random Forest, LSTM, and co-purchase recommendations. The notebooks still generate the original reports and model files. The reproduction script includes the training modules when it copies the notebooks to an isolated workspace.
 
 The extraction preserves silhouette-based cluster selection, the chronological forecast split, the training-only LSTM scaler and shared forecast holdout, and the recommender's basket scoring and popularity fallback. The published model files, evaluation results, and serving code are unchanged. The forecast release check now fingerprints the extracted training source alongside the notebook entry points. Focused tests exercise the training paths on small fixtures alongside the existing smoke tests.
+
+## Step 2/24 — Command-line model training
+
+Run `python -m training.cli --help` to train K-Means, Random Forest, LSTM, or the co-purchase recommender individually with the reusable Step 1 modules. Each run writes model files and evaluation CSVs to a new directory. The LSTM accepts a matching Random Forest holdout CSV from the published reports or a separate run. The README gives examples for all four models.
