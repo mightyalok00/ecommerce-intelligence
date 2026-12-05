@@ -28,3 +28,7 @@ Published recommendation Precision@10 was 4.72%, Recall@10 3.93%; K-Means silhou
 3. If using hosted MySQL, verify the dashboard source explicitly reports MySQL, and compare monthly totals with the saved export; exercise both protected MCP report routes.
 4. Present the published metrics and explain that forecasts estimate historical observed sales, not inventory-aware demand. Do not present experimental metrics as deployed results.
 5. Keep the published model artifacts unchanged unless a replacement passes all promotion gates.
+
+## Final verified CI evidence (5 December 2026)
+
+Commit [dcd9803](https://github.com/mightyalok00/ecommerce-intelligence/commit/dcd9803cabf09805777307a9fd62d900233dcec5) passed all three workflows: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47534576720) (76 tests), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47534576676) (real fixture and both reports), and [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47534576731) (missing-model readiness failure and known-good recovery). No targeted deprecation warnings were found in these completed logs. Five model artifact hashes remained unchanged. The release candidate notes are in [RELEASE_NOTES.md](../RELEASE_NOTES.md); release publication, branch administration and hosted verification are still outstanding.
