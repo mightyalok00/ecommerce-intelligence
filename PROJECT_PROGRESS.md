@@ -244,3 +244,7 @@ Added targeted Python dependency compatibility constraints and a separate test d
 ## RetailGPT Step 1/8
 
 Implemented the isolated OpenRouter free-only text client and mocked contract tests. No published model artifacts or existing endpoints changed. See [client setup](reports/retailgpt.md). Live inference and subsequent chatbot integration remain outstanding; verify CI for this revision.
+
+## RetailGPT Steps 2–8 implementation
+
+Added shared bounded analytics engine, TF-IDF retrieval, optional read-only MCP, existing-model forecast and report tools, authenticated optional chat endpoint, floating Streamlit dialog and offline tests. No trained artifacts changed. CI, live OpenRouter inference and browser/hosted acceptance checks remain separate.

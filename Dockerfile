@@ -7,6 +7,7 @@ COPY app ./app
 COPY api ./api
 COPY mcp_server ./mcp_server
 COPY data/processed/weekly_product_demand.csv ./data/processed/weekly_product_demand.csv
+COPY reports/lstm_test_metrics.csv reports/customer_segment_profiles.csv reports/popular_products.csv reports/customer_recommendations.csv reports/mysql_monthly_net_sales.csv reports/retailgpt.md reports/forecast_engineering.md reports/forecast_promotion.md reports/recommender_evaluation.md reports/customer_segment_stability.md ./reports/
 COPY artifacts/weekly_random_forest_v1.joblib artifacts/weekly_lstm_v1.keras artifacts/weekly_lstm_scaler_v1.joblib ./artifacts/
 CMD ["sh", "-c", "exec python -m uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
 

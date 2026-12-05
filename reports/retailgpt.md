@@ -28,3 +28,11 @@ python -m unittest discover -s tests -p test_openrouter_client.py -v
 The existing smoke workflow discovers these tests automatically. No real API calls or credentials are needed in CI. Live inference requires a configured key and is a separate acceptance check. Chat API, SQL tools, RAG and UI are intentionally deferred to later steps.
 
 Official routing reference: https://openrouter.ai/openrouter/free
+
+## Steps 2–8: assistant integration
+
+The bottom-right Doraemon-style launcher opens a Streamlit dialog on every dashboard page. The shared engine uses deterministic intent routing, public report retrieval with TF-IDF, existing forecasting artifacts, aggregate segmentation and recommendation reports, and explicitly enabled read-only MCP reports. It does not execute arbitrary SQL. Customer-specific recommendations and live MySQL results remain local; raw questions and chat history are not sent to OpenRouter. Only selected public historical evidence is summarized remotely. Local evidence is displayed when the provider fails or is disabled. Source data, charts and CSV downloads remain authoritative; generated summaries can be inaccurate.
+
+Configure OPENROUTER_API_KEY in the Streamlit host's Secrets or server environment. Do not commit it. No key is required to use local analytics. For the optional POST /chat endpoint set a separate random RETAILGPT_API_TOKEN and use Authorization: Bearer <token>. Without that token the endpoint is disabled. The Streamlit dialog calls the shared engine in-process, so no separate API host is required. For live MCP reports explicitly set RETAILGPT_LIVE_REPORTS=1 and RETAIL_MCP_ENABLED=1 on a trusted private server. Do not enable sensitive data features on a public unauthenticated deployment. Session history is bounded to 12 messages and not persisted. No paid fallback is configured. Public shared free quotas can be exhausted; per-session limits are not a global rate limiter.
+
+Run all tests with python -m unittest discover -s tests -v. Mocked tests do not prove live inference, hosted styling or browser behavior. The new modules and integration are subject to the next CI run; live API key validation and hosted secret configuration are separate acceptance checks.

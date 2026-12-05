@@ -1,7 +1,8 @@
 import os
+import sys
+from pathlib import Path
 from datetime import datetime, timezone
 
-import os
 import pandas as pd
 import requests
 import plotly.express as px
@@ -13,6 +14,8 @@ from forecasting import forecast, weekly_demand
 from monitoring import (
     DATA_MAX_AGE_DAYS, MODEL_MAX_AGE_DAYS, freshness, input_shift, record_forecast, score_forecasts,
 )
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 st.set_page_config(page_title="Retail Intelligence", page_icon=":material/monitoring:", layout="wide")
 
@@ -436,5 +439,7 @@ try:
 except FileNotFoundError:
     st.error("A project data or model file is missing. Run the corresponding project notebook first.")
 
+# Optional chat launcher on every existing dashboard page.
+from app.retailgpt_ui import launcher
 
-
+launcher()

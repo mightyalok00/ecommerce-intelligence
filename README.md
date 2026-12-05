@@ -219,3 +219,5 @@ Install test dependencies with `python -m pip install -r requirements-test.txt`,
 ## Optional RetailGPT (development)
 
 Step 1 adds a free-only OpenRouter client with bounded retries and offline contract tests. See [RetailGPT setup and limitations](reports/retailgpt.md). Existing dashboard and API behavior are unchanged; the chatbot UI is not yet implemented.
+
+RetailGPT now includes an optional bottom-right chat launcher, read-only evidence tools, charts/CSV and an authenticated optional chat API. See [configuration and limitations](reports/retailgpt.md).

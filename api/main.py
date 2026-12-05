@@ -10,10 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from anyio import fail_after
 
 from api.metrics import PredictionMetrics
+from api.retailgpt_routes import router as retailgpt_router
 from api.mysql_reports import run_report
 from app.forecasting import MODEL_VERSIONS, forecast, weekly_demand
 
 app = FastAPI(title="Retail Intelligence Forecast API", version="1.0")
+app.include_router(retailgpt_router)
 logger = logging.getLogger(__name__)
 prediction_metrics = PredictionMetrics()
 REPORT_TIMEOUT_SECONDS = 20

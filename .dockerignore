@@ -35,3 +35,10 @@
 
 !reports/forecast_horizon_metrics.csv
 !reports/backtest_windows.csv
+
+!reports/mysql_monthly_net_sales.csv
+!reports/retailgpt.md
+!reports/forecast_engineering.md
+!reports/forecast_promotion.md
+!reports/recommender_evaluation.md
+!reports/customer_segment_stability.md
