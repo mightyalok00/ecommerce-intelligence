@@ -19,6 +19,7 @@ FILES = (
     "notebooks/08_lstm_forecast.ipynb",
     "training/random_forest.py",
     "training/lstm.py",
+    "training/inputs.py",
     "artifacts/weekly_random_forest_v1.joblib",
     "artifacts/weekly_lstm_v1.keras",
     "artifacts/weekly_lstm_scaler_v1.joblib",

@@ -10,12 +10,12 @@ DEFAULT_COMPARISON = ROOT / "reports/weekly_demand_test_predictions.csv"
 
 
 def train_kmeans(source, output):
-    import pandas as pd
     from joblib import dump
 
+    from .inputs import read_rfm
     from .segmentation import FEATURES, fit_segments, score_clusters
 
-    rfm = pd.read_csv(source)
+    rfm = read_rfm(source)
     _, scores = score_clusters(rfm[FEATURES])
     model, segments, profile, _ = fit_segments(rfm, scores)
     dump(model, output / "customer_kmeans_v1.joblib")
@@ -24,15 +24,10 @@ def train_kmeans(source, output):
     profile.round(2).to_csv(output / "customer_segment_profiles.csv")
 
 
-def read_weekly(source):
-    import pandas as pd
-
-    return pd.read_csv(source, dtype={"StockCode": str}, parse_dates=["week_start"])
-
-
 def train_random_forest(source, output):
     from joblib import dump
 
+    from .inputs import read_weekly
     from .random_forest import fit_and_score, select_depth, split_weeks
 
     train, validation, test = split_weeks(read_weekly(source))
@@ -47,10 +42,12 @@ def train_random_forest(source, output):
 def train_lstm(source, output, comparison_source):
     from joblib import dump
 
+    from .inputs import LSTM_INPUT_FEATURES, read_comparison, read_weekly
     from .lstm import fit_lstm, prepare_holdout, score_lstm
 
-    comparison = read_weekly(comparison_source)
-    train, validation, test = prepare_holdout(read_weekly(source), comparison)
+    comparison = read_comparison(comparison_source)
+    weekly = read_weekly(source, features=LSTM_INPUT_FEATURES)
+    train, validation, test = prepare_holdout(weekly, comparison)
     model, scaler, history = fit_lstm(train, validation)
     predictions, scores = score_lstm(model, scaler, test, comparison)
     predictions["lstm_error"] = predictions["lstm"] - predictions["units_sold"]
@@ -67,11 +64,10 @@ def train_recommender(source, output):
     import pandas as pd
     from joblib import dump
 
+    from .inputs import read_retail
     from .recommender import evaluate_recommender, fit_recommender, purchase_holdout, recommend
 
-    retail = pd.read_excel(
-        source, dtype={"InvoiceNo": "string", "StockCode": "string", "CustomerID": "Int64"},
-    )
+    retail = read_retail(source)
     purchases, train, test, _ = purchase_holdout(retail)
     metrics = evaluate_recommender(fit_recommender(train), test)
     model = fit_recommender(purchases)
@@ -117,11 +113,16 @@ def main(argv=None):
         if not source.is_file():
             parser.error(f"input file does not exist: {source}")
 
+    from .inputs import TrainingInputError
+
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".training-", dir=output.parent) as workspace:
         staged = Path(workspace) / "result"
         staged.mkdir()
-        args.trainer(args.input, staged, *extra_sources)
+        try:
+            args.trainer(args.input, staged, *extra_sources)
+        except TrainingInputError as error:
+            parser.error(str(error))
         staged.rename(output)
     print(f"Saved {args.model} model and evaluation to {output}")
 

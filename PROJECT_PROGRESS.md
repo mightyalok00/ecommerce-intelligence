@@ -98,3 +98,7 @@ The extraction preserves silhouette-based cluster selection, the chronological f
 ## Step 2/24 — Command-line model training
 
 Run `python -m training.cli --help` to train K-Means, Random Forest, LSTM, or the co-purchase recommender individually with the reusable Step 1 modules. Each run writes model files and evaluation CSVs to a new directory. The LSTM accepts a matching Random Forest holdout CSV from the published reports or a separate run. The README gives examples for all four models.
+
+## Step 3/24 — Training input validation
+
+The training command and notebooks 06–09 use shared readers that check required columns, dates, numeric fields, and unique customer or product-week keys before fitting. The readers accept missing lag history so the existing split can exclude rows with incomplete histories. The workbook reader preserves anonymous purchases and repeated basket lines for the recommender. Input errors identify the file and affected fields.

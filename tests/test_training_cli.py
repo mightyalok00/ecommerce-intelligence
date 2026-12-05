@@ -10,6 +10,7 @@ import pandas as pd
 
 from test_training import weekly_fixture
 from training import cli
+from training.inputs import read_comparison
 
 
 class TrainingCliTests(unittest.TestCase):
@@ -23,7 +24,7 @@ class TrainingCliTests(unittest.TestCase):
 
             model = load(output / "weekly_random_forest_v1.joblib")
             self.assertEqual(model.n_estimators, 50)
-            predictions = cli.read_weekly(output / "weekly_demand_test_predictions.csv")
+            predictions = read_comparison(output / "weekly_demand_test_predictions.csv")
             self.assertEqual(len(predictions), 8)
             self.assertTrue(predictions["StockCode"].eq("00123").all())
             self.assertEqual(set(predictions), {
