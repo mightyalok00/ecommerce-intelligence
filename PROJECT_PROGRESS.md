@@ -240,3 +240,7 @@ promotion benchmark. Full-history reruns and operational gates remain open.
 ## Release finalization (5 December 2026)
 
 Added targeted Python dependency compatibility constraints and a separate test dependency file, a fixture-based MySQL 8 integration workflow, a credential-free environment template, and corrected release documentation. Existing published model files and their training modules are untouched. See [finalization audit](reports/finalization_audit.md) for the evidence and remaining hosted/administrative checks. New CI results must be checked before treating this change as validated.
+
+## RetailGPT Step 1/8
+
+Implemented the isolated OpenRouter free-only text client and mocked contract tests. No published model artifacts or existing endpoints changed. See [client setup](reports/retailgpt.md). Live inference and subsequent chatbot integration remain outstanding; verify CI for this revision.

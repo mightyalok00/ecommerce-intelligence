@@ -1,0 +1,148 @@
+"""Free-only OpenRouter text client. No network calls at import time."""
+
+import os
+import time
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+
+import httpx
+
+
+ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
+MODEL = "openrouter/free"
+MAX_ATTEMPTS = 3
+MAX_RETRY_DELAY = 5.0
+MAX_MESSAGE_CHARS = 24000
+MAX_MESSAGES = 24
+RETRYABLE = {408, 429, 500, 502, 503, 504}
+
+
+class OpenRouterError(RuntimeError):
+    """Safe error for presentation to callers."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class ChatResult:
+    text: str
+    model: str
+
+
+def _retry_delay(value: str | None, attempt: int) -> float:
+    if value:
+        try:
+            delay = float(value)
+        except ValueError:
+            try:
+                timestamp = parsedate_to_datetime(value)
+                if timestamp.tzinfo is None:
+                    timestamp = timestamp.replace(tzinfo=timezone.utc)
+                delay = (timestamp - datetime.now(timezone.utc)).total_seconds()
+            except (ValueError, TypeError, OverflowError):
+                delay = 2 ** (attempt - 1)
+        return max(0.0, delay)
+    return float(2 ** (attempt - 1))
+
+
+def _validate_messages(messages: Sequence[Mapping[str, str]]) -> list[dict[str, str]]:
+    if not isinstance(messages, (list, tuple)) or not 1 <= len(messages) <= MAX_MESSAGES:
+        raise OpenRouterError("invalid_input", "Provide 1 to 24 text messages.")
+    validated = []
+    for message in messages:
+        if not isinstance(message, Mapping) or set(message) != {"role", "content"}:
+            raise OpenRouterError("invalid_input", "Messages must contain role and content only.")
+        role, content = message["role"], message["content"]
+        if role not in ("system", "user", "assistant") or not isinstance(content, str) or not content.strip():
+            raise OpenRouterError("invalid_input", "Invalid text message or role.")
+        validated.append({"role": role, "content": content})
+    if sum(len(item["content"]) for item in validated) > MAX_MESSAGE_CHARS:
+        raise OpenRouterError("invalid_input", "Conversation exceeds the text limit.")
+    return validated
+
+
+def _parse_response(response: httpx.Response) -> ChatResult:
+    try:
+        data = response.json()
+        if not isinstance(data, dict):
+            raise ValueError
+        if data.get("error"):
+            raise OpenRouterError("provider_error", "The model returned an error.")
+        choice = data["choices"][0]
+        content = choice["message"]["content"]
+        model = data["model"]
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError
+        if not isinstance(model, str) or not model.strip():
+            raise ValueError
+        if choice.get("finish_reason") == "error":
+            raise OpenRouterError("provider_error", "The model returned an error.")
+        return ChatResult(text=content.strip(), model=model)
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError):
+        raise OpenRouterError("invalid_response", "The model returned an invalid text response.") from None
+
+
+class OpenRouterClient:
+    """Synchronous client; invoke off the event loop in async applications."""
+
+    def __init__(self, api_key: str | None = None, *, transport: httpx.BaseTransport | None = None):
+        key = api_key if api_key is not None else os.getenv("OPENROUTER_API_KEY", "")
+        if not isinstance(key, str) or not key.strip():
+            raise OpenRouterError("not_configured", "OpenRouter API key is not configured.")
+        key = key.strip()
+        if any(ord(char) < 33 or ord(char) > 126 for char in key):
+            raise OpenRouterError("not_configured", "OpenRouter API key is invalid.")
+        self._api_key = key
+        self._transport = transport
+
+    def complete(self, messages: Sequence[Mapping[str, str]], *, max_tokens: int = 1024) -> ChatResult:
+        validated = _validate_messages(messages)
+        if type(max_tokens) is not int or not 1 <= max_tokens <= 2048:
+            raise OpenRouterError("invalid_input", "Response token limit must be between 1 and 2048.")
+        payload = {
+            "model": MODEL,
+            "messages": validated,
+            "temperature": 0.1,
+            "max_tokens": max_tokens,
+            "stream": False,
+        }
+        headers = {"Authorization": f"Bearer {self._api_key}", "X-Title": "RetailGPT"}
+        timeout = httpx.Timeout(20.0, connect=5.0, write=10.0, pool=5.0)
+        with httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False,
+                          transport=self._transport) as client:
+            for attempt in range(1, MAX_ATTEMPTS + 1):
+                retry_after = None
+                try:
+                    response = client.post(ENDPOINT, json=payload, headers=headers)
+                except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
+                    error = OpenRouterError("unavailable", "OpenRouter is temporarily unavailable.")
+                except httpx.HTTPError:
+                    raise OpenRouterError("request_failed", "OpenRouter request failed.") from None
+                else:
+                    status = response.status_code
+                    if status == 200:
+                        return _parse_response(response)
+                    if status in (401, 403):
+                        raise OpenRouterError("authentication", "OpenRouter authentication failed.")
+                    if status == 402:
+                        raise OpenRouterError("quota", "OpenRouter quota or account limit reached.")
+                    if status not in RETRYABLE:
+                        raise OpenRouterError("request_failed", "OpenRouter rejected the request.")
+                    retry_after = response.headers.get("Retry-After")
+                    error = OpenRouterError(
+                        "rate_limited" if status == 429 else "unavailable",
+                        "OpenRouter free-model limit reached." if status == 429
+                        else "OpenRouter is temporarily unavailable.",
+                    )
+                if attempt == MAX_ATTEMPTS:
+                    raise error from None
+                delay = _retry_delay(retry_after, attempt)
+                # Do not retry earlier than instructed or wait indefinitely.
+                if delay > MAX_RETRY_DELAY or delay != delay:
+                    raise error from None
+                time.sleep(delay)
+        raise OpenRouterError("unavailable", "OpenRouter is temporarily unavailable.")

@@ -16,3 +16,6 @@ mcp==1.30.0
 # Temporary compatibility bound: ydata-profiling requires matplotlib <=3.10.
 # Revisit when that upstream constraint is relaxed; no warning filters are used.
 pyparsing==3.2.5
+
+# RetailGPT client; also compatible with the existing MCP dependency.
+httpx==0.29.0

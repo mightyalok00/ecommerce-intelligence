@@ -215,3 +215,7 @@ The tests open the dashboard from the saved snapshot, call the forecast endpoint
 ## Release verification and contribution
 
 Install test dependencies with `python -m pip install -r requirements-test.txt`, then run `python -m pip check`, `python scripts/check_forecast_release.py`, and `python -m unittest discover -s tests -v`. For a MySQL integration rehearsal, see the [finalization audit](reports/finalization_audit.md). Use pull requests and require green smoke, deployment and database checks before merging; repository administrators must enable branch protection in GitHub settings. The published artifacts are intentionally frozen. Experimental reports are not production model scores.
+
+## Optional RetailGPT (development)
+
+Step 1 adds a free-only OpenRouter client with bounded retries and offline contract tests. See [RetailGPT setup and limitations](reports/retailgpt.md). Existing dashboard and API behavior are unchanged; the chatbot UI is not yet implemented.
