@@ -6,14 +6,44 @@ candidate="$(git rev-parse HEAD)"
 git cat-file -e "${known_good}^{commit}"
 scratch="$(mktemp -d)"
 suffix="$(basename "$scratch" | tr '.' '-')"
-container="retail-rehearsal-${suffix}"
+container=""
+containers=()
 candidate_image="retail-rehearsal-candidate:${suffix}"
 rollback_image="retail-rehearsal-known-good:${suffix}"
 
+remove_container() {
+    local name="$1" attempt
+    # Explicit removal avoids the asynchronous --rm cleanup race.
+    for attempt in {1..10}; do
+        if ! docker container inspect "$name" >/dev/null 2>&1; then
+            # Distinguish a missing container from an unavailable daemon.
+            docker info >/dev/null 2>&1 || return 1
+            return 0
+        fi
+        docker rm -f "$name" >/dev/null 2>&1 || true
+        sleep 1
+    done
+    if docker container inspect "$name" >/dev/null 2>&1; then
+        echo "Failed to remove rehearsal container: $name" >&2
+        return 1
+    fi
+    docker info >/dev/null 2>&1
+}
+
 cleanup() {
-    docker logs --tail 80 "$container" 2>/dev/null || true
-    docker stop -t 12 "$container" >/dev/null 2>&1 || true
+    local status=$? name
+    trap - EXIT
+    for name in "${containers[@]}"; do
+        if docker container inspect "$name" >/dev/null 2>&1; then
+            docker logs --tail 80 "$name" 2>&1 || true
+        fi
+        if ! remove_container "$name"; then
+            echo "Cleanup failed for $name" >&2
+            if [[ "$status" -eq 0 ]]; then status=1; fi
+        fi
+    done
     rm -rf -- "$scratch"
+    exit "$status"
 }
 trap cleanup EXIT
 
@@ -89,25 +119,29 @@ PY
 }
 
 run_release() {
-    local image="$1" revision="$2"
-    shift 2
-    docker run --rm -d --name "$container" -e PORT=8501 -e RETAIL_MCP_ENABLED=0 "$@" "$image"
+    local phase="$1" image="$2" revision="$3"
+    shift 3
+    container="retail-rehearsal-${suffix}-${phase}"
+    containers+=("$container")
+    docker run -d --name "$container" -e PORT=8501 -e RETAIL_MCP_ENABLED=0 "$@" "$image"
     local deployed_revision
     deployed_revision="$(docker inspect -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$container")"
     [[ "$deployed_revision" == "$revision" ]]
 }
 
 echo "Verify clean candidate $candidate"
-run_release "$candidate_image" "$candidate"
+run_release candidate "$candidate_image" "$candidate"
 probe ready
 docker stop -t 12 "$container"
+remove_container "$container"
 
 echo "Rehearse an unhealthy candidate with model files unavailable"
-run_release "$candidate_image" "$candidate" --mount "type=bind,src=$scratch/empty-artifacts,dst=/service/artifacts,readonly"
+run_release missing "$candidate_image" "$candidate" --mount "type=bind,src=$scratch/empty-artifacts,dst=/service/artifacts,readonly"
 probe missing
 docker stop -t 12 "$container"
+remove_container "$container"
 
 echo "Restore verified release $known_good"
-run_release "$rollback_image" "$known_good"
+run_release rollback "$rollback_image" "$known_good"
 probe ready
 echo "Isolated rollback passed. Restored commit $known_good."
