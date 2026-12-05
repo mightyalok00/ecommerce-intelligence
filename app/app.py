@@ -43,7 +43,7 @@ PAGES = ["Executive overview", "SQL analytics", "Customer segmentation",
 def header(title, description):
     st.html(f'<section class="retail-hero"><h1>{title}</h1><p>{description}</p></section>')
 
-def chart(fig):
+def chart(fig, *, alt=None):
     fig.update_layout(
         height=330, margin=dict(l=8, r=12, t=12, b=12),
         paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
@@ -51,7 +51,7 @@ def chart(fig):
         legend=dict(orientation="h", yanchor="bottom", y=1.02),
     )
     fig.update_yaxes(gridcolor="#E5EEE8")
-    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, alt=alt)
 
 def filtered_lines():
     with st.spinner("Loading transaction data..."):
@@ -180,6 +180,16 @@ def segmentation():
                  color_discrete_sequence=[TEAL, BLUE, CORAL], labels={"Group":"", "customers":"Customers"}))
     st.dataframe(profiles.drop(columns="segment"), hide_index=True)
 
+FORECAST_INPUTS = {
+    "LSTM": "Uses the four most recent recorded weeks in order to estimate next-week sales.",
+    "Random Forest": (
+        "Uses sales last week and four weeks ago, the four-week average, "
+        "and the month and week number being forecast."
+    ),
+    "Last week": "Repeats the most recent weekly sales total across the selected horizon.",
+}
+
+
 def demand():
     header("Demand forecasting", "Compare weekly sales with a saved model or the last-week baseline.")
     weekly = weekly_demand()
@@ -225,15 +235,31 @@ def demand():
     fig.add_scatter(x=joined["week_start"], y=joined["units_sold"], name="Forecast", mode="lines+markers",
                     line=dict(color=CORAL, dash="dash"))
     fig.update_layout(yaxis_title="Weekly units")
-    chart(fig)
-    st.caption("Longer forecasts reuse each estimate as input for the next week. The table below shows test error for the selected horizon.")
-    st.dataframe(future.assign(units_sold=future["units_sold"].round(1)), hide_index=True)
-    st.subheader("One-week test scores" if horizon == 1 else f"Week {horizon} test scores")
+    chart(fig, alt="Recorded weekly sales followed by estimated sales for the selected product")
+    st.dataframe(
+        future.assign(units_sold=future["units_sold"].round(1)).rename(
+            columns={"week_start": "Week starting", "units_sold": "Forecast units"},
+        ), hide_index=True, alt="Estimated sales by week for the selected product",
+    )
+    with st.expander("How this forecast works"):
+        st.write(FORECAST_INPUTS[method])
+        if method != "Last week" and horizon > 1:
+            st.caption("After week one, the model feeds its earlier estimates into later weeks.")
+        st.caption("The forecast estimates recorded sales. The source has no live stock or promotion data.")
+    st.subheader("Historical error at one week" if horizon == 1 else f"Historical error at week {horizon}")
     scores = saved_report("forecast_horizon_metrics.csv")
     scores = scores.loc[scores["horizon"].eq(horizon) & scores["volume_group"].eq("all")]
-    st.dataframe(scores[["model", "samples", "mae", "rmse"]].round(2), hide_index=True)
-    best = scores.loc[scores["mae"].idxmin(), "model"]
-    st.caption(f"Lowest mean absolute error at this horizon: {best}.")
+    selected = scores.loc[scores["model"].eq(method)].iloc[0]
+    st.write(f"**{method}** averaged **{selected['mae']:.2f} units** of absolute error "
+             f"across {selected['samples']:,} test predictions at this horizon.")
+    st.dataframe(
+        scores[["model", "samples", "mae", "rmse"]].sort_values("mae").round(2).rename(columns={
+            "model": "Model", "samples": "Test predictions",
+            "mae": "MAE (units)", "rmse": "RMSE (units)",
+        }), hide_index=True, alt="Historical forecast errors by model at the selected horizon",
+    )
+    st.caption("MAE is the average absolute miss. RMSE gives larger misses more weight. "
+               "These scores summarize many products. Individual forecasts can vary.")
 
 def recommendations():
     header("Product recommendations", "See suggestions and the purchase patterns behind them.")
@@ -243,11 +269,30 @@ def recommendations():
     count = b.slider("Recommendations to show", 1, 10, 5)
     if customer == "New customer":
         rows = saved_report("popular_products.csv", dtype={"stock_code": str})
-        st.caption("Popular merchandise across recorded purchase baskets.")
+        st.caption("New customers see products that appeared most often in recorded purchase baskets.")
     else:
         rows = saved.loc[saved["customer_id"].eq(customer)].sort_values("rank")
-    st.dataframe(rows[["stock_code","description","method","reason"]].head(count),
-                 hide_index=True, column_config={"description": "Product", "reason": "Why it appears"})
+    shown = rows[["stock_code", "description", "method", "reason"]].head(count).copy()
+    linked = shown["method"].eq("co_purchase")
+    fallback = shown["method"].eq("popularity")
+    shown["Past purchase"] = shown["reason"].where(linked).str.extract(
+        r"^Often bought in the same basket as (\S+)$", expand=False,
+    ).fillna("—")
+    shown.loc[linked & shown["Past purchase"].ne("—"), "reason"] = (
+        "Often bought together with this past purchase."
+    )
+    if customer != "New customer":
+        shown.loc[fallback, "reason"] = "A popular product the customer has not bought."
+    shown["method"] = shown["method"].replace({
+        "co_purchase": "Bought together", "popularity": "Popularity fallback",
+    })
+    shown = shown.rename(columns={
+        "stock_code": "Stock code", "description": "Product", "method": "Source", "reason": "Why it appears",
+    })
+    st.dataframe(
+        shown[["Stock code", "Product", "Source", "Past purchase", "Why it appears"]],
+        hide_index=True, alt="Ranked product suggestions with their source and supporting past purchase",
+    )
     st.caption("The source records historical sales and does not include live inventory.")
 
 def monitoring():

@@ -174,3 +174,7 @@ A co-purchase candidate with a 30-day recency half-life increased returning-cust
 ## Step 18/24 — Recommendation coverage and ranking audit
 
 A one-slot reranker widened returning-buyer catalog coverage from 40.14% to 41.46% and reduced top-decile exposure from 43.24% to 35.12% on the matched holdouts. Recall@10 fell from 4.65% to 4.35% and nDCG@10 from 0.0726 to 0.0699, so the reranker remains an experiment. Every scored list filled its slots without duplicates or previously purchased products. Top-five and cold-start metrics matched the recency candidate exactly. The published recommender remains in use. See the [coverage and ranking audit](reports/recommender_coverage.md).
+
+## Step 19/24 — Dashboard forecast and recommendation explanations
+
+Demand forecasting explains the selected model's inputs, how longer forecasts use earlier estimates, and how its historical errors were measured at the selected horizon. Recommendations distinguish items linked to a prior purchase from the popularity fallback and show the supporting stock code where available. Dashboard tests verify the explanation after model and horizon changes and confirm that the recommendation order still matches the published data.
