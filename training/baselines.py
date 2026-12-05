@@ -13,7 +13,7 @@ MOVING_AVERAGE = "moving_average_4w"
 SEASONAL = "seasonal_naive"
 
 
-def verify_backtest(source, predictions, manifest):
+def verify_forecast_run(source, predictions, manifest, expected_model):
     try:
         record = json.loads(manifest.read_text(encoding="utf-8"))
         schema = record["schema_version"]
@@ -22,13 +22,13 @@ def verify_backtest(source, predictions, manifest):
         input_hash = record["inputs"]["dataset"]["sha256"]
         prediction_hash = record["outputs"][predictions.name]["sha256"]
     except (OSError, ValueError, KeyError, TypeError) as error:
-        raise TrainingInputError(f"{manifest}: invalid backtest manifest") from error
-    if (schema, model, horizon) != (1, "backtest", 1):
-        raise TrainingInputError(f"{manifest}: expected a one-week rolling backtest")
+        raise TrainingInputError(f"{manifest}: invalid forecast run manifest") from error
+    if (schema, model, horizon) != (1, expected_model, 1):
+        raise TrainingInputError(f"{manifest}: expected a one-week {expected_model} run")
     if sha256(source) != input_hash:
-        raise TrainingInputError(f"{source}: dataset hash differs from the backtest")
+        raise TrainingInputError(f"{source}: dataset hash differs from the recorded run")
     if sha256(predictions) != prediction_hash:
-        raise TrainingInputError(f"{predictions}: prediction hash differs from the backtest")
+        raise TrainingInputError(f"{predictions}: prediction hash differs from the recorded run")
 
 
 def add_baselines(weekly, predictions, seasonal_lag):
@@ -68,7 +68,7 @@ def comparison_scores(predictions):
 
 
 def run_baselines(source, output, predictions_path, manifest_path, seasonal_lag):
-    verify_backtest(source, predictions_path, manifest_path)
+    verify_forecast_run(source, predictions_path, manifest_path, "backtest")
     weekly = read_weekly(source, features=())
     predictions = read_forecast_table(predictions_path, ("units_sold", *MODELS, "fold"))
     try:

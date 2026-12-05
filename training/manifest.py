@@ -15,6 +15,7 @@ MODEL_DEPENDENCIES = {
     "backtest": ("keras", "tensorflow"),
     "baselines": (),
     "tune-forest": (),
+    "diagnose": (),
     "recommender": ("openpyxl",),
 }
 

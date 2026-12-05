@@ -9,6 +9,7 @@ from .manifest import describe_inputs, write_manifest
 ROOT = Path(__file__).resolve().parents[1]
 WEEKLY_INPUT = ROOT / "data/processed/weekly_product_demand.csv"
 DEFAULT_COMPARISON = ROOT / "reports/weekly_demand_test_predictions.csv"
+DEFAULT_HORIZON_METRICS = ROOT / "reports/forecast_horizon_metrics.csv"
 
 
 def train_kmeans(source, output):
@@ -151,6 +152,12 @@ def tune_forest(source, output, folds):
     return run_forest_tuning(source, output, folds)
 
 
+def diagnose(source, output, baseline_file, baseline_manifest, horizon_file, *tuning_inputs):
+    from .diagnostics import run_diagnostics
+
+    return run_diagnostics(source, output, baseline_file, baseline_manifest, horizon_file, *tuning_inputs)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
     "random-forest": (train_random_forest, WEEKLY_INPUT),
@@ -158,6 +165,7 @@ COMMANDS = {
     "backtest": (backtest, WEEKLY_INPUT),
     "baselines": (baselines, WEEKLY_INPUT),
     "tune-forest": (tune_forest, WEEKLY_INPUT),
+    "diagnose": (diagnose, WEEKLY_INPUT),
     "recommender": (train_recommender, ROOT / "data/Online Retail.xlsx"),
 }
 
@@ -183,6 +191,13 @@ def main(argv=None):
                                  help="completed backtest run containing predictions and its manifest")
             command.add_argument("--seasonal-lag", type=int, default=13,
                                  help="seasonal lag in calendar weeks (default: %(default)s)")
+        if name == "diagnose":
+            command.add_argument("--baseline-dir", type=Path, required=True,
+                                 help="completed baselines run")
+            command.add_argument("--tuning-dir", type=Path,
+                                 help="optional matching Random Forest tuning run")
+            command.add_argument("--horizon-metrics", type=Path, default=DEFAULT_HORIZON_METRICS,
+                                 help="published serving-horizon evaluation (default: %(default)s)")
     args = parser.parse_args(argv)
 
     if args.model in ("backtest", "tune-forest") and args.folds < 1:
@@ -204,6 +219,17 @@ def main(argv=None):
         manifest = args.backtest_dir / "run_manifest.json"
         sources.update(backtest_predictions=predictions, backtest_manifest=manifest)
         trainer_options = [predictions, manifest, args.seasonal_lag]
+    if args.model == "diagnose":
+        baseline_file = args.baseline_dir / "baseline_predictions.csv"
+        baseline_manifest = args.baseline_dir / "run_manifest.json"
+        sources.update(baseline_predictions=baseline_file, baseline_manifest=baseline_manifest,
+                       horizon_metrics=args.horizon_metrics)
+        trainer_options = [baseline_file, baseline_manifest, args.horizon_metrics]
+        if args.tuning_dir is not None:
+            tuning_file = args.tuning_dir / "forest_tuning_predictions.csv"
+            tuning_manifest = args.tuning_dir / "run_manifest.json"
+            sources.update(tuning_predictions=tuning_file, tuning_manifest=tuning_manifest)
+            trainer_options.extend((tuning_file, tuning_manifest))
     for source in sources.values():
         if not source.is_file():
             parser.error(f"input file does not exist: {source}")

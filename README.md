@@ -93,6 +93,16 @@ python -m training.cli tune-forest --folds 3 --output-dir runs/forest-tuning
 
 Each fold evaluates eight combinations of tree depth (8 or 14), minimum samples per leaf (8 or 4), and feature fraction (1.0 or 0.6) with 50 trees and seed 42. It selects the lowest validation MAE, breaking ties by search order, and refits on the combined training and validation weeks. The selected candidate, last-week sales, and the four-week moving average are scored on the same reserved product-weeks. The command exports search scores, test predictions, paired metrics, and a run manifest. The deployed forecast continues to use the published model files.
 
+### Diagnose forecast errors
+
+```text
+python -m training.cli diagnose --baseline-dir runs/weekly-baselines --tuning-dir runs/forest-tuning --output-dir runs/forecast-diagnostics
+```
+
+The one-week report uses saved rolling predictions. It splits product-weeks by whether their prior four-week average was above the median for that target week, and by whether zero sales were recorded in none, some, or all of those four prior weeks. Each cohort uses the same rows for every model. The seasonal comparison includes only rows with seasonal predictions. Omit `--tuning-dir` to compare the original forecasts and baselines.
+
+The weeks 2–8 report uses the published recursive serving evaluation. It has its own forecast origins, volume groups, sample counts, and three model versions. It shows how errors change with horizon and volume. The one-week report contains the zero-sales breakdown because the saved longer-horizon report only retains volume groups. Neither report refits any model.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

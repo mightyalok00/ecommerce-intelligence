@@ -79,4 +79,4 @@ class BaselineTests(unittest.TestCase):
 
             prediction_path.write_text("altered", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "prediction hash differs"):
-                baselines.verify_backtest(source, prediction_path, run / "run_manifest.json")
+                baselines.verify_forecast_run(source, prediction_path, run / "run_manifest.json", "backtest")

@@ -120,3 +120,9 @@ The baselines command reuses the Step 5 predictions and verifies their hashes ag
 ## Step 7/24 — Random Forest tuning
 
 The `tune-forest` command evaluates eight combinations of tree depth, minimum leaf size, and feature fraction on each rolling validation window. It refits the selected candidate before scoring the reserved test weeks. On the same 86,597 product-weeks as Steps 5 and 6, pooled MAE was 24.59 units for the tuned forest, compared with 24.38 for the original forest and 22.90 for the four-week moving average. The final fold selected the original settings and reproduced the original predictions. The published model remains in service. See the [search scores](reports/forest_tuning_search.csv), [selected settings](reports/forest_tuning_windows.csv), and [pooled results](reports/forest_tuning_summary.csv).
+
+## Step 8/24 — Forecast error diagnostics
+
+The `diagnose` command reuses the verified baseline and tuning runs to compare one-week MAE, RMSE, and bias by recent product volume and zero-sales frequency. Cohort labels use only the four weeks before each target. Across 86,597 paired product-weeks, the four-week average led the higher-volume group at 44.05 units MAE. LSTM led the lower-volume group at 2.08 and the group with one to three prior zero-sales weeks at 11.36. LSTM, last-week sales, and the four-week average tied at 0.64 when all four prior weeks had zero sales.
+
+In the separate recursive serving evaluation, LSTM led overall at weeks 2–5 and last-week sales led at weeks 6–8. LSTM led the lower-volume group at every evaluated horizon. The longer-horizon report provides volume groups and sample counts, while the zero-sales groups come from the one-week rolling predictions. See [one-week cohorts](reports/forecast_diagnostic_one_week.csv) and [weeks 2–8](reports/forecast_diagnostic_horizons.csv).

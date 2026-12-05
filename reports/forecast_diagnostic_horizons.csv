@@ -1,0 +1,64 @@
+model,horizon,volume_group,samples,mae,rmse,is_lowest_mae
+LSTM,2,all,26318,27.867627,102.514426,True
+Last week,2,all,26318,30.83175,115.32279,False
+Random Forest,2,all,26318,32.718405,104.491178,False
+LSTM,2,higher,13074,53.690869,143.74621,True
+Last week,2,higher,13074,59.557289,162.111375,False
+Random Forest,2,higher,13074,62.43425,146.572457,False
+LSTM,2,lower,13244,2.375851,22.040325,True
+Last week,2,lower,13244,2.474932,22.02759,False
+Random Forest,2,lower,13244,3.383993,22.112003,False
+LSTM,3,all,22484,29.447783,108.638095,True
+Last week,3,all,22484,31.62649,120.135606,False
+Random Forest,3,all,22484,36.040578,110.354096,False
+LSTM,3,higher,11164,56.801699,152.452353,True
+Last week,3,higher,11164,61.078466,168.932881,False
+Random Forest,3,higher,11164,67.901926,154.900915,False
+LSTM,3,lower,11320,2.470828,22.812238,True
+Last week,3,lower,11320,2.580389,22.829793,False
+Random Forest,3,lower,11320,4.618309,22.904118,False
+LSTM,4,all,18665,30.793636,104.169978,True
+Last week,4,all,18665,32.793678,121.715455,False
+Random Forest,4,all,18665,39.396594,106.689244,False
+LSTM,4,higher,9259,59.643727,146.961423,True
+Last week,4,higher,9259,63.583648,172.00607,False
+Random Forest,4,higher,9259,74.270418,150.529544,False
+LSTM,4,lower,9406,2.394424,16.524373,True
+Last week,4,lower,9406,2.484903,16.555023,False
+Random Forest,4,lower,9406,5.067789,16.801177,False
+LSTM,5,all,14878,32.52967,107.415775,True
+Last week,5,all,14878,32.888493,118.941168,False
+Random Forest,5,all,14878,44.339362,110.743636,False
+LSTM,5,higher,7369,62.983352,151.522482,True
+Last week,5,higher,7369,63.574841,168.004676,False
+Random Forest,5,higher,7369,82.816295,156.221252,False
+LSTM,5,lower,7509,2.643775,18.170573,True
+Last week,5,lower,7509,2.774271,18.19111,False
+Random Forest,5,lower,7509,6.579803,18.697199,False
+Last week,6,all,11116,33.513764,121.117448,True
+LSTM,6,all,11116,35.340288,113.180682,False
+Random Forest,6,all,11116,49.452813,116.395893,False
+Last week,6,higher,5499,64.869431,171.470419,True
+LSTM,6,higher,5499,68.661631,160.135976,False
+Random Forest,6,higher,5499,92.533872,164.609378,False
+LSTM,6,lower,5617,2.718949,15.678262,True
+Last week,6,lower,5617,2.816806,15.692887,False
+Random Forest,6,lower,5617,7.276786,16.863491,False
+Last week,7,all,7384,33.215195,125.529398,True
+LSTM,7,all,7384,37.619218,115.558661,False
+Random Forest,7,all,7384,55.495157,118.422914,False
+Last week,7,higher,3655,64.169904,177.708768,True
+LSTM,7,higher,3655,73.164574,163.478254,False
+Random Forest,7,higher,3655,101.806347,167.328608,False
+LSTM,7,lower,3729,2.77924,15.742165,True
+Last week,7,lower,3729,2.874765,15.774915,False
+Random Forest,7,lower,3729,10.102987,18.067488,False
+Last week,8,all,3673,36.27144,139.681906,True
+LSTM,8,all,3673,41.664072,128.835904,False
+Random Forest,8,all,3673,60.763922,128.959581,False
+Last week,8,higher,1810,70.551381,198.633392,True
+LSTM,8,higher,1810,81.604797,183.163852,False
+Random Forest,8,higher,1810,111.989781,183.041545,False
+LSTM,8,lower,1863,2.859611,11.42797,True
+Last week,8,lower,1863,2.96672,11.585872,False
+Random Forest,8,lower,1863,10.995374,15.393933,False
