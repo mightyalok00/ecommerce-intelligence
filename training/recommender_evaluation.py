@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from functools import partial
-from math import log2
+from math import ceil, log2
 
 import pandas as pd
 
@@ -43,7 +43,7 @@ def ranking_metrics(codes, relevant, k):
     }
 
 
-def evaluate_window(model, test, extra_rankers=None):
+def evaluate_window(model, test, extra_rankers=None, *, audit_exposure=False):
     rankers = {
         method: partial(recommend, model, popularity_only=method == "popularity")
         for method in METHODS
@@ -54,6 +54,7 @@ def evaluate_window(model, test, extra_rankers=None):
     exposure = defaultdict(set)
     excluded = 0
     catalog = set(model["products"])
+    head = set(model["popular"][:ceil(len(catalog) / 10)]) if audit_exposure else set()
     for customer, purchases in items.items():
         history = set(model["history"].get(str(customer), ()))
         group = "returning" if history else "cold_start"
@@ -69,13 +70,18 @@ def evaluate_window(model, test, extra_rankers=None):
                     or unique & history or not unique <= catalog):
                 raise ValueError("recommendations must be unique, unseen products from the training catalog")
             for k in RANKS:
+                chosen = codes[:k]
+                audit = {
+                    "listed_slots": len(chosen), "requested_slots": k,
+                    "top_decile_slots": sum(code in head for code in chosen),
+                } if audit_exposure else {}
                 rows.append({
                     "group": group, "method": method, "k": k,
                     "targets": len(relevant), "targets_in_catalog": len(relevant & catalog),
-                    **ranking_metrics(codes, relevant, k),
+                    **ranking_metrics(codes, relevant, k), **audit,
                 })
                 for cohort in ("all", group):
-                    exposure[(cohort, method, k)].update(codes[:k])
+                    exposure[(cohort, method, k)].update(chosen)
     if not rows:
         raise TrainingInputError("holdout has no identified customers with novel-item targets")
     details = pd.DataFrame(rows)
@@ -89,20 +95,28 @@ def evaluate_window(model, test, extra_rankers=None):
 
 
 def summarize(details, coverage, groups):
+    audit_totals = {
+        name: (name, "sum")
+        for name in ("listed_slots", "requested_slots", "top_decile_slots") if name in details
+    }
     scores = details.groupby(groups, as_index=False).agg(
         customer_windows=("targets", "size"), targets=("targets", "sum"),
         targets_in_catalog=("targets_in_catalog", "sum"),
-        **{name: (name, "mean") for name in METRICS},
+        **{name: (name, "mean") for name in METRICS}, **audit_totals,
     )
     coverage = coverage.groupby(groups, as_index=False)[["recommended_products", "catalog_products"]].sum()
     scores = scores.merge(coverage, on=groups, validate="one_to_one")
+    if audit_totals:
+        scores["fill_rate"] = scores.listed_slots / scores.requested_slots
+        scores["top_decile_share"] = scores.top_decile_slots / scores.listed_slots.where(scores.listed_slots.gt(0))
     return scores.assign(
         target_catalog_coverage=scores["targets_in_catalog"] / scores["targets"],
         recommendation_catalog_coverage=scores["recommended_products"] / scores["catalog_products"],
     )
 
 
-def run_recommender_evaluation(source, output, *, candidate_factory=None, report_prefix="recommender_evaluation"):
+def run_recommender_evaluation(source, output, *, candidate_factory=None,
+                               report_prefix="recommender_evaluation", audit_exposure=False):
     purchases = merchandise_purchases(read_retail(source))
     details, coverage, windows = [], [], []
     methods = set(METHODS)
@@ -110,7 +124,7 @@ def run_recommender_evaluation(source, output, *, candidate_factory=None, report
         model = fit_recommender(train)
         candidates = candidate_factory(model, train, start) if candidate_factory else {}
         methods.update(candidates)
-        scores, catalogs, excluded = evaluate_window(model, test, candidates)
+        scores, catalogs, excluded = evaluate_window(model, test, candidates, audit_exposure=audit_exposure)
         details.append(scores.assign(fold=fold))
         coverage.append(catalogs.assign(fold=fold))
         windows.append({

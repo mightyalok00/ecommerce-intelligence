@@ -194,6 +194,12 @@ def compare_recommenders(source, output):
     return run_candidate_evaluation(source, output)
 
 
+def audit_recommender_coverage(source, output):
+    from .recommender_coverage import run_coverage_evaluation
+
+    return run_coverage_evaluation(source, output)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
     "segment-stability": (segment_stability, ROOT / "data/processed/customer_rfm.csv"),
@@ -209,6 +215,7 @@ COMMANDS = {
     "recommender": (train_recommender, ROOT / "data/Online Retail.xlsx"),
     "evaluate-recommender": (evaluate_recommender, ROOT / "data/Online Retail.xlsx"),
     "compare-recommenders": (compare_recommenders, ROOT / "data/Online Retail.xlsx"),
+    "recommendation-coverage": (audit_recommender_coverage, ROOT / "data/Online Retail.xlsx"),
 }
 
 

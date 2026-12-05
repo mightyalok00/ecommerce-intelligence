@@ -170,3 +170,7 @@ The evaluation fits co-purchase and popularity on purchases before each of three
 ## Step 17/24 — Alternative recommender comparison
 
 A co-purchase candidate with a 30-day recency half-life increased returning-customer Recall@10 from 4.14% to 4.65% and nDCG@10 from 0.0611 to 0.0726 on the same three holdouts. Recommendation catalog coverage rose from 35.82% to 40.14%. All methods shared the same cold-start fallback. The published model remains in service. See the [candidate comparison](reports/recommender_candidates.md).
+
+## Step 18/24 — Recommendation coverage and ranking audit
+
+A one-slot reranker widened returning-buyer catalog coverage from 40.14% to 41.46% and reduced top-decile exposure from 43.24% to 35.12% on the matched holdouts. Recall@10 fell from 4.65% to 4.35% and nDCG@10 from 0.0726 to 0.0699, so the reranker remains an experiment. Every scored list filled its slots without duplicates or previously purchased products. Top-five and cold-start metrics matched the recency candidate exactly. The published recommender remains in use. See the [coverage and ranking audit](reports/recommender_coverage.md).
