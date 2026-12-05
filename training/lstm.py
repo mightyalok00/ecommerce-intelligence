@@ -38,34 +38,34 @@ def prepare_holdout(weekly, comparison):
     return train, validation, test
 
 
-def model_input(frame, scaler):
-    values = frame[HISTORY_COLUMNS].to_numpy().reshape(-1, 1)
-    return scaler.transform(values).reshape(-1, 4, 1).astype("float32")
+def model_input(frame, scaler, history_columns=HISTORY_COLUMNS):
+    values = frame[history_columns].to_numpy().reshape(-1, 1)
+    return scaler.transform(values).reshape(-1, len(history_columns), 1).astype("float32")
 
 def model_target(frame, scaler):
     values = frame[["units_sold"]].to_numpy()
     return scaler.transform(values).astype("float32")
 
 
-def fit_lstm(train, validation):
+def fit_lstm(train, validation, *, history_columns=HISTORY_COLUMNS, units=LSTM_UNITS):
     """Fit a training-only scaler and the validation-stopped LSTM."""
     from tensorflow import keras
 
     keras.utils.set_random_seed(SEED)
 
     scaler = StandardScaler()
-    scaler.fit(train[HISTORY_COLUMNS].to_numpy().reshape(-1, 1))
+    scaler.fit(train[history_columns].to_numpy().reshape(-1, 1))
 
     model = keras.Sequential([
-        keras.Input(shape=(4, 1)),
-        keras.layers.LSTM(LSTM_UNITS),
+        keras.Input(shape=(len(history_columns), 1)),
+        keras.layers.LSTM(units),
         keras.layers.Dense(1),
     ])
     model.compile(optimizer=keras.optimizers.Adam(learning_rate=LEARNING_RATE), loss="mse")
     stop_early = keras.callbacks.EarlyStopping(**EARLY_STOPPING_OPTIONS)
     fit = model.fit(
-        model_input(train, scaler), model_target(train, scaler),
-        validation_data=(model_input(validation, scaler), model_target(validation, scaler)),
+        model_input(train, scaler, history_columns), model_target(train, scaler),
+        validation_data=(model_input(validation, scaler, history_columns), model_target(validation, scaler)),
         callbacks=[stop_early], verbose=2, **FIT_OPTIONS,
     )
     training = pd.DataFrame(fit.history).rename_axis("epoch")
@@ -73,11 +73,16 @@ def fit_lstm(train, validation):
     return model, scaler, training
 
 
+def predict_lstm(model, scaler, frame, history_columns=HISTORY_COLUMNS):
+    scaled = model.predict(model_input(frame, scaler, history_columns),
+                           batch_size=FIT_OPTIONS["batch_size"], verbose=0)
+    return scaler.inverse_transform(scaled).ravel().clip(min=0)
+
+
 def score_lstm(model, scaler, test, comparison):
     """Join LSTM predictions to the reference holdout and score all models."""
-    scaled_predictions = model.predict(model_input(test, scaler), batch_size=512, verbose=0)
     forecast = test[KEYS].copy()
-    forecast["lstm"] = scaler.inverse_transform(scaled_predictions).ravel().clip(min=0)
+    forecast["lstm"] = predict_lstm(model, scaler, test)
     comparison = comparison.merge(forecast, on=KEYS, validate="one_to_one")
     assert len(comparison) == len(test) and np.isfinite(comparison["lstm"]).all()
 

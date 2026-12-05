@@ -158,6 +158,12 @@ def diagnose(source, output, baseline_file, baseline_manifest, horizon_file, *tu
     return run_diagnostics(source, output, baseline_file, baseline_manifest, horizon_file, *tuning_inputs)
 
 
+def lstm_experiment(source, output, baseline_file, baseline_manifest):
+    from .lstm_experiment import run_lstm_experiment
+
+    return run_lstm_experiment(source, output, baseline_file, baseline_manifest)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
     "random-forest": (train_random_forest, WEEKLY_INPUT),
@@ -166,6 +172,7 @@ COMMANDS = {
     "baselines": (baselines, WEEKLY_INPUT),
     "tune-forest": (tune_forest, WEEKLY_INPUT),
     "diagnose": (diagnose, WEEKLY_INPUT),
+    "lstm-experiment": (lstm_experiment, WEEKLY_INPUT),
     "recommender": (train_recommender, ROOT / "data/Online Retail.xlsx"),
 }
 
@@ -191,9 +198,10 @@ def main(argv=None):
                                  help="completed backtest run containing predictions and its manifest")
             command.add_argument("--seasonal-lag", type=int, default=13,
                                  help="seasonal lag in calendar weeks (default: %(default)s)")
-        if name == "diagnose":
+        if name in ("diagnose", "lstm-experiment"):
             command.add_argument("--baseline-dir", type=Path, required=True,
                                  help="completed baselines run")
+        if name == "diagnose":
             command.add_argument("--tuning-dir", type=Path,
                                  help="optional matching Random Forest tuning run")
             command.add_argument("--horizon-metrics", type=Path, default=DEFAULT_HORIZON_METRICS,
@@ -219,12 +227,14 @@ def main(argv=None):
         manifest = args.backtest_dir / "run_manifest.json"
         sources.update(backtest_predictions=predictions, backtest_manifest=manifest)
         trainer_options = [predictions, manifest, args.seasonal_lag]
-    if args.model == "diagnose":
+    if args.model in ("diagnose", "lstm-experiment"):
         baseline_file = args.baseline_dir / "baseline_predictions.csv"
         baseline_manifest = args.baseline_dir / "run_manifest.json"
-        sources.update(baseline_predictions=baseline_file, baseline_manifest=baseline_manifest,
-                       horizon_metrics=args.horizon_metrics)
-        trainer_options = [baseline_file, baseline_manifest, args.horizon_metrics]
+        sources.update(baseline_predictions=baseline_file, baseline_manifest=baseline_manifest)
+        trainer_options = [baseline_file, baseline_manifest]
+    if args.model == "diagnose":
+        sources["horizon_metrics"] = args.horizon_metrics
+        trainer_options.append(args.horizon_metrics)
         if args.tuning_dir is not None:
             tuning_file = args.tuning_dir / "forest_tuning_predictions.csv"
             tuning_manifest = args.tuning_dir / "run_manifest.json"

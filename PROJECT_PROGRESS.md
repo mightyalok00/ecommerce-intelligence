@@ -126,3 +126,9 @@ The `tune-forest` command evaluates eight combinations of tree depth, minimum le
 The `diagnose` command reuses the verified baseline and tuning runs to compare one-week MAE, RMSE, and bias by recent product volume and zero-sales frequency. Cohort labels use only the four weeks before each target. Across 86,597 paired product-weeks, the four-week average led the higher-volume group at 44.05 units MAE. LSTM led the lower-volume group at 2.08 and the group with one to three prior zero-sales weeks at 11.36. LSTM, last-week sales, and the four-week average tied at 0.64 when all four prior weeks had zero sales.
 
 In the separate recursive serving evaluation, LSTM led overall at weeks 2–5 and last-week sales led at weeks 6–8. LSTM led the lower-volume group at every evaluated horizon. The longer-horizon report provides volume groups and sample counts, while the zero-sales groups come from the one-week rolling predictions. See [one-week cohorts](reports/forecast_diagnostic_one_week.csv) and [weeks 2–8](reports/forecast_diagnostic_horizons.csv).
+
+## Step 9/24 — LSTM history and size experiment
+
+The experiment tested four weeks with 12 units, eight weeks with 12 units, and eight weeks with 24 units. Each candidate fit its scaler on training rows and used the common eight-week-history validation cohort for early stopping and MAE selection. Eight weeks with 12 units won the first fold. Eight weeks with 24 units won the other two.
+
+On the same 84,551 held-out product-weeks, the experimental LSTM scored 21.73 MAE and 81.53 RMSE. The current LSTM setup scored 23.03 MAE and 81.95 RMSE, and the four-week moving average scored 22.51 MAE and 80.22 RMSE. Requiring eight weeks of history excludes 2,046 of the original 86,597 test rows. The published LSTM remains in service. See the [validation trials](reports/lstm_experiment_search.csv), [fold coverage](reports/lstm_experiment_windows.csv), and [pooled metrics](reports/lstm_experiment_summary.csv).

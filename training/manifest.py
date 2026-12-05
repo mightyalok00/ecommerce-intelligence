@@ -16,6 +16,7 @@ MODEL_DEPENDENCIES = {
     "baselines": (),
     "tune-forest": (),
     "diagnose": (),
+    "lstm-experiment": ("keras", "tensorflow"),
     "recommender": ("openpyxl",),
 }
 

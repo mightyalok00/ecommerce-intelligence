@@ -103,6 +103,16 @@ The one-week report uses saved rolling predictions. It splits product-weeks by w
 
 The weeks 2–8 report uses the published recursive serving evaluation. It has its own forecast origins, volume groups, sample counts, and three model versions. It shows how errors change with horizon and volume. The one-week report contains the zero-sales breakdown because the saved longer-horizon report only retains volume groups. Neither report refits any model.
 
+### Compare LSTM histories and sizes
+
+```text
+python -m training.cli lstm-experiment --baseline-dir runs/weekly-baselines --output-dir runs/lstm-experiment
+```
+
+The rolling experiment fits three candidates (four weeks with 12 units, eight weeks with 12 units, and eight weeks with 24 units). Every scaler fits only its candidate's training rows. Candidates share the same validation rows with eight consecutive weeks of history. Each fold selects by validation MAE after early stopping, then scores the winner once on the common test rows. The comparison uses saved rolling predictions from the current four-week, 24-unit LSTM and the four-week moving average.
+
+The search and window CSVs report how many validation and test rows each history can cover. Pooled and fold metrics compare all three forecasts on the same test keys. The experiment exports metrics and predictions to its run directory. The serving model files remain in use.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.
