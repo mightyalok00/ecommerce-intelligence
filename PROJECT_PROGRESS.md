@@ -162,3 +162,7 @@ On the Step 12 benchmark fixture and host, eight-week p95 batch latency for 1,00
 ## Step 15/24 — Customer segment stability
 
 The saved K-Means pipeline reproduced all 4,338 published assignments. Across 10 random starts and 10 customer subsamples, both large segments stayed above the 90% overlap threshold. The 34-customer frequent-high-spender segment kept its members in all random-start trials, but fell below the threshold in three subsample trials and shrank to 19 customers in the least stable trial. The published assignments remain in service. See the [segment profiles and stability audit](reports/customer_segment_stability.md).
+
+## Step 16/24 — Rolling recommender evaluation
+
+The evaluation fits co-purchase and popularity on purchases before each of three 30-day holdouts. It reports ranking and catalog coverage metrics at five and ten recommendations for returning and cold-start buyers. Returning-buyer Recall@10 was 4.14% for co-purchase and 1.78% for popularity across 3,214 customer-windows. Both scored 3.18% on 966 cold-start customer-windows. The final window reproduced the published metrics for both methods. See the [recommender evaluation](reports/recommender_evaluation.md).

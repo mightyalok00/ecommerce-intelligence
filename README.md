@@ -144,6 +144,8 @@ The JSON records the exact input hash, host and dependency versions, median and 
 
 The [customer segment stability audit](reports/customer_segment_stability.md) describes the published segments and how membership changes across refits.
 
+The [rolling recommender evaluation](reports/recommender_evaluation.md) reports results for returning and cold-start customers.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

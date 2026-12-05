@@ -1,0 +1,120 @@
+"""Evaluate novel-product recommendations on rolling purchase windows."""
+
+from collections import defaultdict
+from math import log2
+
+import pandas as pd
+
+from .inputs import TrainingInputError, read_retail
+from .recommender import HOLDOUT_DAYS, TOP_K, fit_recommender, merchandise_purchases, recommend
+
+WINDOWS = 3
+RANKS = (5, TOP_K)
+METHODS = ("co_purchase", "popularity")
+METRICS = ("precision", "recall", "hit_rate", "ndcg")
+
+
+def purchase_windows(purchases, windows=WINDOWS):
+    if purchases.empty:
+        raise TrainingInputError("no eligible merchandise purchases")
+    end = purchases["InvoiceDate"].max().normalize() + pd.Timedelta(days=1)
+    span = pd.Timedelta(days=HOLDOUT_DAYS)
+    dates = purchases["InvoiceDate"]
+    for fold in range(1, windows + 1):
+        start = end - span * (windows + 1 - fold)
+        stop = start + span
+        train = purchases.loc[dates.lt(start)]
+        test = purchases.loc[dates.ge(start) & dates.lt(stop)]
+        if train.empty or test.empty:
+            raise TrainingInputError(f"fold {fold} needs purchases before and within its holdout")
+        if set(train["InvoiceNo"]).intersection(test["InvoiceNo"]):
+            raise TrainingInputError(f"fold {fold} splits an invoice across training and holdout")
+        yield fold, start, stop, train, test
+
+
+def ranking_metrics(codes, relevant, k):
+    ranks = [rank for rank, code in enumerate(codes[:k], start=1) if code in relevant]
+    dcg = sum(1 / log2(rank + 1) for rank in ranks)
+    ideal = sum(1 / log2(rank + 1) for rank in range(1, min(k, len(relevant)) + 1))
+    return {
+        "precision": len(ranks) / k, "recall": len(ranks) / len(relevant),
+        "hit_rate": float(bool(ranks)), "ndcg": dcg / ideal,
+    }
+
+
+def evaluate_window(model, test):
+    items = test.dropna(subset=["CustomerID"]).groupby("CustomerID")["StockCode"].agg(set)
+    rows = []
+    exposure = defaultdict(set)
+    excluded = 0
+    catalog = set(model["products"])
+    for customer, purchases in items.items():
+        history = set(model["history"].get(str(customer), ()))
+        group = "returning" if history else "cold_start"
+        relevant = purchases - history
+        if not relevant:
+            excluded += 1
+            continue
+        for method in METHODS:
+            ranked = recommend(model, customer, TOP_K, popularity_only=method == "popularity")
+            codes = [item["stock_code"] for item in ranked]
+            unique = set(codes)
+            if (len(codes) > TOP_K or len(unique) != len(codes)
+                    or unique & history or not unique <= catalog):
+                raise ValueError("recommendations must be unique, unseen products from the training catalog")
+            for k in RANKS:
+                rows.append({
+                    "group": group, "method": method, "k": k,
+                    "targets": len(relevant), "targets_in_catalog": len(relevant & catalog),
+                    **ranking_metrics(codes, relevant, k),
+                })
+                for cohort in ("all", group):
+                    exposure[(cohort, method, k)].update(codes[:k])
+    if not rows:
+        raise TrainingInputError("holdout has no identified customers with novel-item targets")
+    details = pd.DataFrame(rows)
+    details = pd.concat([details, details.assign(group="all")], ignore_index=True)
+    coverage = pd.DataFrame([
+        {"group": group, "method": method, "k": k, "recommended_products": len(codes),
+         "catalog_products": len(catalog)}
+        for (group, method, k), codes in exposure.items()
+    ])
+    return details, coverage, excluded
+
+
+def summarize(details, coverage, groups):
+    scores = details.groupby(groups, as_index=False).agg(
+        customer_windows=("targets", "size"), targets=("targets", "sum"),
+        targets_in_catalog=("targets_in_catalog", "sum"),
+        **{name: (name, "mean") for name in METRICS},
+    )
+    coverage = coverage.groupby(groups, as_index=False)[["recommended_products", "catalog_products"]].sum()
+    scores = scores.merge(coverage, on=groups, validate="one_to_one")
+    return scores.assign(
+        target_catalog_coverage=scores["targets_in_catalog"] / scores["targets"],
+        recommendation_catalog_coverage=scores["recommended_products"] / scores["catalog_products"],
+    )
+
+
+def run_recommender_evaluation(source, output):
+    purchases = merchandise_purchases(read_retail(source))
+    details, coverage, windows = [], [], []
+    for fold, start, stop, train, test in purchase_windows(purchases):
+        model = fit_recommender(train)
+        scores, catalogs, excluded = evaluate_window(model, test)
+        details.append(scores.assign(fold=fold))
+        coverage.append(catalogs.assign(fold=fold))
+        windows.append({
+            "fold": fold, "train_last_purchase": train["InvoiceDate"].max().isoformat(),
+            "holdout_start": start.date().isoformat(),
+            "holdout_end_exclusive": stop.date().isoformat(),
+            "identified_buyers": test["CustomerID"].nunique(), "repeat_only_buyers_excluded": excluded,
+            "anonymous_purchase_lines": int(test["CustomerID"].isna().sum()),
+        })
+    details = pd.concat(details, ignore_index=True)
+    coverage = pd.concat(coverage, ignore_index=True)
+    grouping = ["group", "method", "k"]
+    summarize(details, coverage, ["fold", *grouping]).to_csv(output / "recommender_evaluation_folds.csv", index=False)
+    summarize(details, coverage, grouping).to_csv(output / "recommender_evaluation_summary.csv", index=False)
+    pd.DataFrame(windows).to_csv(output / "recommender_evaluation_windows.csv", index=False)
+    return {"windows": windows, "holdout_days": HOLDOUT_DAYS, "ranks": RANKS, "methods": METHODS}

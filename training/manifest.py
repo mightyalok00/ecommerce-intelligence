@@ -21,6 +21,7 @@ MODEL_DEPENDENCIES = {
     "intervals": (),
     "promotion": (),
     "recommender": ("openpyxl",),
+    "evaluate-recommender": ("openpyxl",),
 }
 
 

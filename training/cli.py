@@ -182,6 +182,12 @@ def segment_stability(source, output, model_file, assignments_file):
     return run_segment_stability(source, output, model_file, assignments_file)
 
 
+def evaluate_recommender(source, output):
+    from .recommender_evaluation import run_recommender_evaluation
+
+    return run_recommender_evaluation(source, output)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
     "segment-stability": (segment_stability, ROOT / "data/processed/customer_rfm.csv"),
@@ -195,6 +201,7 @@ COMMANDS = {
     "intervals": (intervals, WEEKLY_INPUT),
     "promotion": (promotion, WEEKLY_INPUT),
     "recommender": (train_recommender, ROOT / "data/Online Retail.xlsx"),
+    "evaluate-recommender": (evaluate_recommender, ROOT / "data/Online Retail.xlsx"),
 }
 
 

@@ -7,8 +7,8 @@ MIN_SHARED_BASKETS = 2
 TOP_K = 10
 
 
-def purchase_holdout(retail):
-    """Filter merchandise purchases and hold out the last 30 calendar days."""
+def merchandise_purchases(retail):
+    """Keep positive merchandise purchases, including anonymous baskets."""
     retail = retail.copy()
     retail["InvoiceDate"] = pd.to_datetime(retail["InvoiceDate"])
     sale = (
@@ -17,7 +17,12 @@ def purchase_holdout(retail):
         & retail["UnitPrice"].gt(0)
         & retail["StockCode"].str.fullmatch(r"[0-9]{5}[A-Za-z]*", na=False)
     )
-    purchases = retail.loc[sale, ["InvoiceNo", "StockCode", "CustomerID", "InvoiceDate", "Description"]]
+    return retail.loc[sale, ["InvoiceNo", "StockCode", "CustomerID", "InvoiceDate", "Description"]]
+
+
+def purchase_holdout(retail):
+    """Filter merchandise purchases and hold out the last 30 calendar days."""
+    purchases = merchandise_purchases(retail)
     cutoff = purchases["InvoiceDate"].max().normalize() - pd.Timedelta(days=HOLDOUT_DAYS - 1)
     train = purchases.loc[purchases["InvoiceDate"] < cutoff]
     test = purchases.loc[purchases["InvoiceDate"] >= cutoff]
