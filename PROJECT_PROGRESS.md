@@ -206,3 +206,33 @@ The deployment workflow builds separate dashboard/API images for the candidate a
 ## Step 24/24 — Final audit and handoff
 
 The [final handoff](reports/capstone_submission_audit.md#final-handoff) maps the recorded work to the release evidence, the submission checklist, the deployment guide, and the demo. The audit confirmed that the published model files match the pre-roadmap commit `d30d60d`. The submission and demo instructions now reflect the hosted dashboard's sign-in requirement and the current dashboard labels. All 24 repository steps are recorded. Hosted access for reviewers and delivery of the presentation remain open.
+
+
+## Model optimization Step 1/12 — Experimental LSTM (in progress)
+
+Added a separate retrospective promotion evaluation that routes missing candidate
+product-weeks to the incumbent LSTM. It verifies shared keys and forecasts, rejects
+invalid values and duplicate keys, and recomputes promotion gates over the entire
+reference population. The original standalone decision is retained.
+
+The promotion CLI now additionally exports `forecast_promotion_with_fallback.json`,
+`forecast_routed_predictions.csv`, and `forecast_routed_summary.csv`. The fallback
+report is an offline evaluation, not a change to live inference. Focused unit tests
+cover complete routing, RMSE failure, invalid values and duplicate keys.
+
+Pending: rerun on verified experiment inputs, compare new loss/optimizer settings
+on validation windows, train a fixed candidate, verify all served horizons and
+runtime/API compatibility. Existing published model artifacts remain unchanged.
+No new model metrics or production promotion are claimed.
+
+
+### Step 1 continuation
+
+The LSTM trainer now accepts explicit loss, optimizer, dropout and epoch-limit
+settings while preserving the original defaults. Rolling experiments include
+Huber/AdamW and regularized MSE/AdamW candidates, selected on common validation
+rows with RMSE as a tie-breaker. A bounded CI test trains three candidates on
+64 real retail products selected by pre-validation sales volume, and emits
+validation metrics and matched held-out scores for the incumbent configuration
+and the validation-selected candidate. This sample check is not a production
+promotion benchmark. Full-history reruns and operational gates remain open.
