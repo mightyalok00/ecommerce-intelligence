@@ -69,7 +69,7 @@ def evaluate_fold(weekly):
     return predictions, metrics.reset_index(), window
 
 
-def summarize(predictions):
+def summarize(predictions, models=MODELS):
     """Pool prediction errors across folds, weighting every product-week equally."""
     actual = predictions["units_sold"]
     return pd.DataFrame([
@@ -79,7 +79,7 @@ def summarize(predictions):
             **random_forest.errors(actual, predictions[name]),
             "mean_error": (predictions[name] - actual).mean(),
         }
-        for name in MODELS
+        for name in models
     ])
 
 

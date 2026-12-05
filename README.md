@@ -75,6 +75,16 @@ The backtest refits Random Forest and LSTM for each expanding window. Each fold 
 
 The output includes window dates, predictions, per-fold metrics, pooled metrics, and a run manifest. Pooled MAE and RMSE are calculated from the individual predictions, so every product-week counts equally. The command uses a new run directory and leaves the published release files in place.
 
+### Compare simple forecast baselines
+
+```text
+python -m training.cli baselines --backtest-dir runs/weekly-backtest --output-dir runs/weekly-baselines
+```
+
+The command reuses the completed backtest predictions after verifying their hashes and the weekly dataset hash. The moving average uses the four preceding weeks. Seasonal naïve predicts the units sold exactly 13 calendar weeks earlier for the same product by default. Thirteen weeks is a quarterly proxy for this 52-week dataset. Use `--seasonal-lag` to choose a different interval.
+
+The summary and per-fold files include an all-test-rows comparison and, when available, a seasonal-overlap comparison with all five models scored on the same rows. The coverage file counts the rows available for that seasonal comparison. On the published dataset, `--seasonal-lag 52` produces zero seasonal matches. See the [published comparison](reports/baseline_summary.csv) and [seasonal coverage](reports/baseline_coverage.csv).
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

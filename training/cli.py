@@ -139,11 +139,18 @@ def backtest(source, output, folds):
     return run_backtest(source, output, folds)
 
 
+def baselines(source, output, predictions, manifest, seasonal_lag):
+    from .baselines import run_baselines
+
+    return run_baselines(source, output, predictions, manifest, seasonal_lag)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
     "random-forest": (train_random_forest, WEEKLY_INPUT),
     "lstm": (train_lstm, WEEKLY_INPUT),
     "backtest": (backtest, WEEKLY_INPUT),
+    "baselines": (baselines, WEEKLY_INPUT),
     "recommender": (train_recommender, ROOT / "data/Online Retail.xlsx"),
 }
 
@@ -164,10 +171,17 @@ def main(argv=None):
         if name == "backtest":
             command.add_argument("--folds", type=int, default=3,
                                  help="number of rolling test windows (default: %(default)s)")
+        if name == "baselines":
+            command.add_argument("--backtest-dir", type=Path, required=True,
+                                 help="completed backtest run containing predictions and its manifest")
+            command.add_argument("--seasonal-lag", type=int, default=13,
+                                 help="seasonal lag in calendar weeks (default: %(default)s)")
     args = parser.parse_args(argv)
 
     if args.model == "backtest" and args.folds < 1:
         parser.error("--folds must be at least 1")
+    if args.model == "baselines" and args.seasonal_lag < 1:
+        parser.error("--seasonal-lag must be at least 1")
     output = args.output_dir.absolute()
     if output.exists() or output.is_symlink():
         parser.error(f"output directory already exists: {output}")
@@ -178,6 +192,11 @@ def main(argv=None):
         trainer_options = [args.comparison]
     if args.model == "backtest":
         trainer_options = [args.folds]
+    if args.model == "baselines":
+        predictions = args.backtest_dir / "backtest_predictions.csv"
+        manifest = args.backtest_dir / "run_manifest.json"
+        sources.update(backtest_predictions=predictions, backtest_manifest=manifest)
+        trainer_options = [predictions, manifest, args.seasonal_lag]
     for source in sources.values():
         if not source.is_file():
             parser.error(f"input file does not exist: {source}")
