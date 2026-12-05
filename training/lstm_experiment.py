@@ -10,6 +10,14 @@ from .random_forest import TARGET, errors
 
 CANDIDATES = ((4, 12), (8, 12), (8, 24))
 HISTORY_LENGTHS = sorted({weeks for weeks, _ in CANDIDATES})
+ROBUST_CANDIDATES = (
+    (4, 24, "huber", "adamw", 0.1),
+    (8, 24, "huber", "adamw", 0.1),
+    (8, 24, "mse", "adamw", 0.1),
+)
+LEGACY_CANDIDATES = tuple(
+    (weeks, units, "mse", "adam", 0.0) for weeks, units in CANDIDATES
+)
 EXPERIMENTAL = "experimental_lstm"
 MODELS = ("lstm", MOVING_AVERAGE, EXPERIMENTAL)
 
@@ -38,7 +46,7 @@ def history_splits(prefix):
     return splits
 
 
-def evaluate_fold(prefix, baseline):
+def evaluate_fold(prefix, baseline, *, robust=False):
     splits = history_splits(prefix)
     reference_test = splits[min(HISTORY_LENGTHS)][2]
     matched = baseline.merge(
@@ -51,16 +59,23 @@ def evaluate_fold(prefix, baseline):
     _, common_validation, common_test = splits[max(HISTORY_LENGTHS)]
     trials = []
     best = None
-    for weeks, units in CANDIDATES:
+    configurations = LEGACY_CANDIDATES + (ROBUST_CANDIDATES if robust else ())
+    for weeks, units, loss, optimizer, dropout in configurations:
         train, eligible_validation, eligible_test = splits[weeks]
         columns = history_columns(weeks)
         print(f"  Candidate: {weeks} weeks, {units} units", flush=True)
-        model, scaler, history = lstm.fit_lstm(train, common_validation, history_columns=columns, units=units)
+        options = {"history_columns": columns, "units": units}
+        if (loss, optimizer, dropout) != ("mse", "adam", 0.0):
+            options.update(loss=loss, optimizer=optimizer, dropout=dropout)
+        model, scaler, history = lstm.fit_lstm(train, common_validation, **options)
         validation_estimate = lstm.predict_lstm(model, scaler, common_validation, columns)
         validation_metrics = errors(common_validation[TARGET], validation_estimate)
         trial = {
             "history_weeks": weeks,
             "units": units,
+            "loss": loss,
+            "optimizer": optimizer,
+            "dropout": dropout,
             "train_rows": len(train),
             "eligible_validation_rows": len(eligible_validation),
             "eligible_test_rows": len(eligible_test),
@@ -71,7 +86,9 @@ def evaluate_fold(prefix, baseline):
             "epochs_run": len(history),
         }
         trials.append(trial)
-        if best is None or trial["validation_mae"] < best["validation_mae"]:
+        if best is None or (
+            trial["validation_mae"], trial["validation_rmse"]
+        ) < (best["validation_mae"], best["validation_rmse"]):
             best = trial
             selected_model, selected_scaler = model, scaler
 
@@ -104,7 +121,7 @@ def run_lstm_experiment(source, output, baseline_file, baseline_manifest):
         print(f"LSTM experiment fold {fold}/{len(folds)} through {cutoff.date()}", flush=True)
         comparisons = baseline.loc[baseline["fold"].eq(fold), [*WEEKLY_KEYS, TARGET, "lstm", MOVING_AVERAGE]]
         try:
-            predictions, search, window = evaluate_fold(prefix, comparisons)
+            predictions, search, window = evaluate_fold(prefix, comparisons, robust=True)
         except TrainingInputError as error:
             raise TrainingInputError(f"{source}: fold {fold}: {error}") from error
         outputs.append(predictions.assign(fold=fold))
@@ -124,7 +141,8 @@ def run_lstm_experiment(source, output, baseline_file, baseline_manifest):
         "seed": lstm.SEED,
         "validation_selection_metric": "mae",
         "scoring_history_weeks": max(HISTORY_LENGTHS),
-        "candidates": CANDIDATES,
+        "candidates": LEGACY_CANDIDATES + ROBUST_CANDIDATES,
+        "candidate_fields": ["history_weeks", "units", "loss", "optimizer", "dropout"],
         "fit": lstm.FIT_OPTIONS,
         "early_stopping": lstm.EARLY_STOPPING_OPTIONS,
         "windows": windows,

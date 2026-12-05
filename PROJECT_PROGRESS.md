@@ -224,3 +224,15 @@ Pending: rerun on verified experiment inputs, compare new loss/optimizer setting
 on validation windows, train a fixed candidate, verify all served horizons and
 runtime/API compatibility. Existing published model artifacts remain unchanged.
 No new model metrics or production promotion are claimed.
+
+
+### Step 1 continuation
+
+The LSTM trainer now accepts explicit loss, optimizer, dropout and epoch-limit
+settings while preserving the original defaults. Rolling experiments include
+Huber/AdamW and regularized MSE/AdamW candidates, selected on common validation
+rows with RMSE as a tie-breaker. A bounded CI test trains three candidates on
+64 real retail products selected by pre-validation sales volume, and emits
+validation metrics and matched held-out scores for the incumbent configuration
+and the validation-selected candidate. This sample check is not a production
+promotion benchmark. Full-history reruns and operational gates remain open.
