@@ -23,6 +23,8 @@ The dataset covers **1 December 2010 to 9 December 2011**. December 2011 is part
 
 ## Try the live demo
 
+Hosted reviewer access is not verified. If the link redirects to sign-in, use the local setup and the checked-in [demo screenshots](reports/demo/). The hosted demo is documented as snapshot-backed, not as a live MySQL deployment.
+
 1. In **Executive Overview**, select **France**. Open **SQL Analytics** to see monthly net sales and purchase orders.
 2. In **Demand Forecasting**, choose product `23166` and set the horizon to one week. Switch between **Random Forest** and **LSTM**, then check **Model Monitoring** for their prediction timestamps.
 3. In **Recommendations**, select customer `17850` to see suggested products and why they appear.
@@ -109,7 +111,7 @@ The weeks 2–8 report uses the published recursive serving evaluation. It has i
 python -m training.cli lstm-experiment --baseline-dir runs/weekly-baselines --output-dir runs/lstm-experiment
 ```
 
-The rolling experiment fits three candidates (four weeks with 12 units, eight weeks with 12 units, and eight weeks with 24 units). Every scaler fits only its candidate's training rows. Candidates share the same validation rows with eight consecutive weeks of history. Each fold selects by validation MAE after early stopping, then scores the winner once on the common test rows. The comparison uses saved rolling predictions from the current four-week, 24-unit LSTM and the four-week moving average.
+The original reported experiment fit three candidates (four weeks with 12 units, eight weeks with 12 units, and eight weeks with 24 units). The current CLI also tries three isolated AdamW candidates with Huber/MSE and dropout. Every scaler fits only its candidate's training rows. Candidates share the same validation rows with eight consecutive weeks of history. Each fold selects by validation MAE after early stopping, then scores the winner once on the common test rows. The comparison uses saved rolling predictions from the current four-week, 24-unit LSTM and the four-week moving average.
 
 The search and window CSVs report how many validation and test rows each history can cover. Pooled and fold metrics compare all three forecasts on the same test keys. The experiment exports metrics and predictions to its run directory. The serving model files remain in use.
 
@@ -155,8 +157,7 @@ Run `python scripts/check_small_reproduction.py` from a checkout with the Python
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts
-eproduce.py
+.\.venv\Scripts\python.exe scripts\reproduce.py
 ```
 
 The command prompts for your MySQL password if `MYSQL_PASSWORD` is unset. It uses `MYSQL_HOST`, `MYSQL_PORT`, and `MYSQL_USER` if set, with defaults of `127.0.0.1`, `3306`, and `root`. Use an account that can create a database, tables, and views and load data into that database.
@@ -210,3 +211,7 @@ See the [fresh-clone audit and reproduced model scores](reports/capstone_submiss
 ```
 
 The tests open the dashboard from the saved snapshot, call the forecast endpoint for all three models, check invalid inputs and MCP report routing, and recalculate MAE and RMSE from saved holdout predictions. GitHub Actions runs the same checks without MySQL credentials.
+
+## Release verification and contribution
+
+Install test dependencies with `python -m pip install -r requirements-test.txt`, then run `python -m pip check`, `python scripts/check_forecast_release.py`, and `python -m unittest discover -s tests -v`. For a MySQL integration rehearsal, see the [finalization audit](reports/finalization_audit.md). Use pull requests and require green smoke, deployment and database checks before merging; repository administrators must enable branch protection in GitHub settings. The published artifacts are intentionally frozen. Experimental reports are not production model scores.

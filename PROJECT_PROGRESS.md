@@ -236,3 +236,7 @@ rows with RMSE as a tie-breaker. A bounded CI test trains three candidates on
 validation metrics and matched held-out scores for the incumbent configuration
 and the validation-selected candidate. This sample check is not a production
 promotion benchmark. Full-history reruns and operational gates remain open.
+
+## Release finalization (5 December 2026)
+
+Added targeted Python dependency compatibility constraints and a separate test dependency file, a fixture-based MySQL 8 integration workflow, a credential-free environment template, and corrected release documentation. Existing published model files and their training modules are untouched. See [finalization audit](reports/finalization_audit.md) for the evidence and remaining hosted/administrative checks. New CI results must be checked before treating this change as validated.

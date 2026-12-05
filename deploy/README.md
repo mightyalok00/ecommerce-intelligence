@@ -1,6 +1,6 @@
-# Public deployment
+# Deployment
 
-The [public Streamlit app](https://eecommerce-intelligence.streamlit.app/) uses the saved transaction snapshot and runs forecasts in Streamlit. For deployments that also run FastAPI, the Docker image starts both services. The host exposes Streamlit through `PORT`, and FastAPI listens on the container loopback address.
+The [hosted Streamlit app](https://eecommerce-intelligence.streamlit.app/) uses the saved transaction snapshot and runs forecasts in Streamlit. For deployments that also run FastAPI, the Docker image starts both services. The host exposes Streamlit through `PORT`, and FastAPI listens on the container loopback address.
 
 ## Deploy from the local project
 
@@ -40,4 +40,4 @@ To repeat this from a clean Git checkout on a Linux Docker host:
 bash deploy/rehearse_rollback.sh 797e04b54a531f5d587a513274f8cd09e1a488e6
 ```
 
-For a hosted release, record the current image digest or source revision before deploying. If readiness fails, use the host's deployment controls to restore that revision with its original configuration. Confirm Streamlit health, API readiness, and a forecast before reopening traffic. Keep the optional MySQL report settings separate from the rollback. Hosted checks require access to the deployment workspace or an authenticated app session.
+For a hosted release, record the current image digest or source revision before deploying. If readiness fails, use the host's deployment controls to restore that revision with its original configuration. Confirm Streamlit health, API readiness, and a forecast before reopening traffic. Keep the optional MySQL report settings separate from the rollback. Hosted checks require access to the deployment workspace or an authenticated app session. See the [release verification checklist](../reports/finalization_audit.md). A successful isolated Docker or MySQL CI rehearsal does not prove hosted availability.

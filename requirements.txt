@@ -12,3 +12,7 @@ plotly==7.2.0
 fastapi==0.165.1
 uvicorn==0.55.0
 mcp==1.30.0
+
+# Temporary compatibility bound: ydata-profiling requires matplotlib <=3.10.
+# Revisit when that upstream constraint is relaxed; no warning filters are used.
+pyparsing==3.2.5
