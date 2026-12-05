@@ -152,3 +152,9 @@ The [benchmark script](scripts/benchmark_forecasting.py) recorded the host, depe
 Notebook 05 and the rolling backtest share a vectorized lag calculation. The four-week average sums four prior observations within each product. The backtest still excludes rows with gaps in the required history. Exact feature checks passed on all 175,154 published rows, and Notebook 05 regenerated the published CSV byte-for-byte after line-ending normalization.
 
 On the same fixture and host, median feature generation fell from 1,258.57 ms to 65.52 ms (19.2×). Sampled peak process RSS rose from 218.31 to 220.69 MiB. The measurement covers feature generation with the input already loaded. See the [before-and-after benchmark](reports/demand_feature_benchmark.json).
+
+## Step 14/24 — Faster batch forecasts
+
+The serving path reuses a TensorFlow graph for LSTM, evaluates Random Forest trees serially to reduce dispatch overhead, and repeats the clipped latest value directly for persistence. Published model artifacts were reused. Before-and-after predictions were compared for single products and 1,000-product batches, including a year boundary. The largest LSTM difference was 0.000122 units, and the 72 published horizon metric rows matched within 0.001 units.
+
+On the Step 12 benchmark fixture and host, eight-week p95 batch latency for 1,000 products fell from 405.73 ms to 44.40 ms for LSTM. Random Forest median batch time fell from 414.04 ms to 282.70 ms, and its p95 rose from 491.38 ms to 516.76 ms. These measurements cover the local forecast function. See the [full comparison](reports/batch_forecast_benchmark.json).

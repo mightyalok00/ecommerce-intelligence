@@ -17,21 +17,34 @@ def weekly_demand():
 @lru_cache(maxsize=2)
 def forecast_model(method):
     if method == "Random Forest":
-        return load(ARTIFACTS / "weekly_random_forest_v1.joblib")
-    from tensorflow import keras
-    return (
-        keras.models.load_model(ARTIFACTS / "weekly_lstm_v1.keras", compile=False),
-        load(ARTIFACTS / "weekly_lstm_scaler_v1.joblib"),
-    )
+        forest = load(ARTIFACTS / "weekly_random_forest_v1.joblib")
+        # Forecasts call predict once per horizon. Serial tree evaluation avoids
+        # dispatching a new set of parallel jobs for each of these small batches.
+        forest.n_jobs = 1
+        return forest
+    import tensorflow as tf
+
+    model = tf.keras.models.load_model(ARTIFACTS / "weekly_lstm_v1.keras", compile=False)
+
+    @tf.function(input_signature=[tf.TensorSpec((None, 4, 1), tf.float32)])
+    def predict(inputs):
+        return model(inputs, training=False)
+
+    return predict, load(ARTIFACTS / "weekly_lstm_scaler_v1.joblib")
 
 def forecast_batch(recent, last_week, method, weeks):
     """Return one column per forecast week for products with four observed weeks."""
     recent = np.asarray(recent, dtype=float)
-    fitted = forecast_model(method) if method != "Last week" else None
+    if weeks < 1:
+        raise ValueError("At least one forecast week is needed.")
+    if method == "Last week":
+        return np.repeat(np.maximum(0, recent[:, -1:]), weeks, axis=1)
+
+    fitted = forecast_model(method)
     predictions = []
     for step in range(1, weeks + 1):
-        week = last_week + pd.Timedelta(weeks=step)
         if method == "Random Forest":
+            week = last_week + pd.Timedelta(weeks=step)
             features = pd.DataFrame({
                 "lag_1": recent[:, -1],
                 "lag_4": recent[:, 0],
@@ -41,16 +54,16 @@ def forecast_batch(recent, last_week, method, weeks):
             })
             values = fitted.predict(features)
         elif method == "LSTM":
-            model, scaler = fitted
+            predict, scaler = fitted
             scaled = scaler.transform(recent.reshape(-1, 1))
             inputs = scaled.reshape(len(recent), 4, 1).astype("float32")
-            scaled_predictions = model(inputs, training=False).numpy()
-            values = scaler.inverse_transform(scaled_predictions)[:, 0]
+            values = scaler.inverse_transform(predict(inputs).numpy())[:, 0]
         else:
             values = recent[:, -1]
         values = np.maximum(0, values)
         predictions.append(values)
-        recent = np.column_stack((recent[:, 1:], values))
+        if step < weeks:
+            recent = np.column_stack((recent[:, 1:], values))
     return np.column_stack(predictions)
 
 
