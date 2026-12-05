@@ -10,10 +10,17 @@ ARTIFACTS = ROOT / "artifacts"
 MODEL_VERSIONS = {"LSTM": "weekly_lstm_v1", "Random Forest": "weekly_random_forest_v1",
                   "Last week": "last_week_v1"}
 
-@lru_cache(maxsize=1)
 def weekly_demand():
-    return pd.read_csv(ROOT / "data" / "processed" / "weekly_product_demand.csv",
-                       dtype={"StockCode": str}, parse_dates=["week_start"])
+    path = ROOT / "data" / "processed" / "weekly_product_demand.csv"
+    stat = path.stat()
+    return read_weekly_snapshot(path, stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=1)
+def read_weekly_snapshot(path, _modified_ns, _size):
+    return pd.read_csv(path, dtype={"StockCode": str}, parse_dates=["week_start"])
+
+
 @lru_cache(maxsize=2)
 def forecast_model(method):
     if method == "Random Forest":

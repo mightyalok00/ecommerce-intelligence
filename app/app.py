@@ -8,8 +8,11 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from data_sources import saved_report, transactions
+from data_sources import ARTIFACTS, saved_report, transactions
 from forecasting import forecast, weekly_demand
+from monitoring import (
+    DATA_MAX_AGE_DAYS, MODEL_MAX_AGE_DAYS, freshness, input_shift, record_forecast, score_forecasts,
+)
 
 st.set_page_config(page_title="Retail Intelligence", page_icon=":material/monitoring:", layout="wide")
 
@@ -227,6 +230,8 @@ def demand():
 
     latest = st.session_state.setdefault("latest_forecasts", {})
     latest[method] = predicted_at.astimezone(timezone.utc).strftime("%d %b %Y %H:%M:%S")
+    origin = future["week_start"].min() - pd.Timedelta(weeks=1)
+    record_forecast(st.session_state.setdefault("forecast_log", {}), product, method, origin, future)
     recent = history.tail(16)
     fig = go.Figure()
     fig.add_scatter(x=recent["week_start"], y=recent["units_sold"], name="Recorded", mode="lines+markers",
@@ -295,17 +300,86 @@ def recommendations():
     )
     st.caption("The source records historical sales and does not include live inventory.")
 
+MODEL_FILES = {
+    "K-Means": ("customer_kmeans_v1.joblib",),
+    "Random Forest": ("weekly_random_forest_v1.joblib",),
+    "LSTM": ("weekly_lstm_v1.keras", "weekly_lstm_scaler_v1.joblib"),
+    "Co-purchase": ("product_recommender_v1.joblib",),
+}
+
+
 def monitoring():
     header("Model monitoring", "Review model versions, saved evaluation scores, and forecast dates.")
     forecast_scores = saved_report("lstm_test_metrics.csv")
     rec = saved_report("recommender_test_metrics.csv").query("group == 'all'")
     clusters = saved_report("customer_cluster_scores.csv")
     registry = saved_report("model_training_dates.csv")
+    today = datetime.now(timezone.utc).date()
+    st.subheader("Data and model freshness")
+    try:
+        weekly = weekly_demand()
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        weekly = pd.DataFrame(columns=["StockCode", "week_start", "units_sold"])
+    last_week = weekly["week_start"].max()
+    last_date = (last_week + pd.Timedelta(days=6)).date() if pd.notna(last_week) else None
+    age, status = freshness(last_date, today, DATA_MAX_AGE_DAYS)
+    if last_date is None:
+        st.warning("Weekly sales snapshot is missing or empty.")
+    else:
+        st.write(f"**Weekly sales snapshot: {status}.** The last complete week ended "
+                 f"{last_date:%d %b %Y} ({age:,} days ago).")
+    st.caption(f"Weekly sales are flagged after {DATA_MAX_AGE_DAYS} days. "
+               f"Model training dates are flagged after {MODEL_MAX_AGE_DAYS} days. "
+               "The project uses a historical sales snapshot.")
+
+    model_ages = []
+    for name, value in zip(registry["Model"], registry["Training date"]):
+        date = pd.to_datetime(value, errors="coerce")
+        age, status = freshness(date.date() if pd.notna(date) else None, today, MODEL_MAX_AGE_DAYS)
+        if name == "Last week":
+            status = "No training required"
+        elif any(not (ARTIFACTS / filename).is_file() for filename in MODEL_FILES.get(name, ())):
+            status = "Artifact missing"
+        model_ages.append((age, status))
+    registry[["Days since training", "Status"]] = pd.DataFrame(model_ages, index=registry.index)
     latest = st.session_state.get("latest_forecasts", {})
     registry["Latest prediction (UTC)"] = registry["Model"].map(latest).fillna("No forecast in this session")
-    st.dataframe(registry, hide_index=True)
-    st.caption("Forecast timestamps update after a successful prediction in this browser session. Saved segment and recommendation results do not run a new prediction.")
+    st.dataframe(registry, hide_index=True, alt="Model versions, training dates and freshness status")
 
+    st.subheader("Sales input shifts")
+    windows = saved_report("backtest_windows.csv", parse_dates=["train_end"])
+    shift = input_shift(weekly, windows["train_end"].max())
+    if shift is None:
+        st.info("Input shift needs two separate four-week histories for the same products.")
+    else:
+        st.caption(f"Matched {shift['products']:,} products across four-week histories ending "
+                   f"{shift['baseline_end']:%d %b %Y} and {shift['recent_end']:%d %b %Y}. "
+                   "The earlier window ends at the final LSTM training cutoff.")
+        for label, before, after, flagged in (
+            ("Weekly units per product", f"{shift['baseline_mean']:.2f}", f"{shift['recent_mean']:.2f}",
+             shift["volume_alert"]),
+            ("Zero-sales weeks", f"{shift['baseline_zero']:.1%}", f"{shift['recent_zero']:.1%}",
+             shift["zero_alert"]),
+        ):
+            state = "Shift flagged" if flagged else "Within threshold"
+            st.write(f"**{label}** · {before} → {after} · {state}")
+        st.caption("Thresholds are a 25% relative change in mean sales or a 10 percentage-point change "
+                   "in zero-sales share. A shift does not measure forecast accuracy.")
+
+    st.subheader("Session forecasts vs recorded sales")
+    log = st.session_state.get("forecast_log", {})
+    measured, pending = score_forecasts(log, weekly)
+    if measured.empty:
+        st.info("No saved forecasts in this session have matching recorded sales yet.")
+    else:
+        st.dataframe(
+            measured.round(2).rename(columns={"predictions": "Matched predictions", "mae": "MAE (units)",
+                                               "bias": "Bias (units)"}),
+            hide_index=True, alt="Errors for session forecasts with recorded sales",
+        )
+    st.caption(f"{pending:,} session forecasts are waiting for recorded sales. Forecasts are kept in this browser session.")
+
+    st.subheader("Historical evaluation")
     predictions = saved_report("lstm_test_predictions.csv", parse_dates=["week_start"])
     first, last = predictions["week_start"].min(), predictions["week_start"].max()
     st.caption(f"Forecast evaluation weeks: {first:%d %b %Y} to {last:%d %b %Y}.")
@@ -314,12 +388,14 @@ def monitoring():
         st.subheader("Forecast errors")
         scores = forecast_scores.melt(id_vars="model", value_vars=["mae","rmse"], var_name="Metric")
         chart(px.bar(scores, x="model", y="value", color="Metric", barmode="group",
-                     labels={"model":"", "value":"Units"}, color_discrete_sequence=[TEAL, BLUE]))
+                     labels={"model":"", "value":"Units"}, color_discrete_sequence=[TEAL, BLUE]),
+              alt="Historical forecast errors in units, grouped by model")
     with right:
         st.subheader("Recommendation scores")
         rec_scores = rec.melt(id_vars="method", value_vars=["precision_at_10","recall_at_10"], var_name="Metric")
         chart(px.bar(rec_scores, x="method", y="value", color="Metric", barmode="group",
-                     labels={"method":"", "value":"Score"}, color_discrete_sequence=[TEAL, CORAL]))
+                     labels={"method":"", "value":"Score"}, color_discrete_sequence=[TEAL, CORAL]),
+              alt="Historical precision and recall by recommendation method")
     best = clusters.loc[clusters["silhouette"].idxmax()]
     st.metric("Best K-Means silhouette", f"{best['silhouette']:.3f}", help=f"{int(best['clusters'])} clusters.")
 

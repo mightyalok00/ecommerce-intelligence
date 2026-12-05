@@ -178,3 +178,9 @@ A one-slot reranker widened returning-buyer catalog coverage from 40.14% to 41.4
 ## Step 19/24 — Dashboard forecast and recommendation explanations
 
 Demand forecasting explains the selected model's inputs, how longer forecasts use earlier estimates, and how its historical errors were measured at the selected horizon. Recommendations distinguish items linked to a prior purchase from the popularity fallback and show the supporting stock code where available. Dashboard tests verify the explanation after model and horizon changes and confirm that the recommendation order still matches the published data.
+
+## Step 20/24 — Model monitoring
+
+The dashboard reports the age of the latest complete sales week, the published training dates, and missing model files. Weekly data is flagged after 14 days and model training dates after 180 days. The shift check compares matching products across four weeks ending at the final LSTM training cutoff and the latest four complete weeks. The published snapshot flagged the 45.2% rise in mean sales across 3,554 products. The 7.0 percentage-point decline in zero-sales share stayed within tolerance.
+
+Session forecasts are matched to recorded sales by product and target week. The dashboard reports missing actuals as pending and shows MAE and bias once actuals arrive. Forecast tracking is limited to the current browser session and runs when Model monitoring is opened. The historical evaluation remains available alongside these checks.
