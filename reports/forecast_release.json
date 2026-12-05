@@ -21,7 +21,8 @@
   "sha256": {
     "data/Online Retail.xlsx": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
     "data/processed/weekly_product_demand.csv": "28011092d27ec7ff4e2eecef8ff1a8dba34643fa234b39450856a7dd31ec64c1",
-    "notebooks/05_weekly_demand.ipynb": "6d3cd05c4a7cd1801c16db458e65f97d50ec76b27c34ed321f5c0f4c14f0dcea",
+    "notebooks/05_weekly_demand.ipynb": "bda3a69d1156afc43d053380f2311d9dcb33d2f0239c6c08bb2448f4cfbee40b",
+    "training/demand_features.py": "43e4b5ea386fa65774a72251bf8b2fb6953fca2e96ea03e3f864bd64bd8d538f",
     "notebooks/07_demand_forecast.ipynb": "c2a39225404d7d6ee839f133ba850f1edd79faf842c8b84e6dacfb9e22cb62e0",
     "notebooks/08_lstm_forecast.ipynb": "fdb6facd4cdbcaa5d3da2edb817f57a55eff4404769f7497812b39d44d2647e1",
     "training/random_forest.py": "06d84f6da16582a926365852a1119aaed7db3b9c270dce064a34ae7a7c8dd84a",

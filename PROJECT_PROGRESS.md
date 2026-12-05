@@ -146,3 +146,9 @@ The [promotion policy](reports/forecast_promotion.md) defines paired accuracy, c
 ## Step 12/24 — Forecast benchmarks
 
 The [benchmark script](scripts/benchmark_forecasting.py) recorded the host, dependency versions, fixture hash, median and p95 latency, and sampled process memory. The 175,154-row feature workload took 1,258.57 ms median with 218.31 MiB sampled peak RSS. On the 128-product training sample, median Random Forest time was 361.75 ms and median LSTM time was 5.16 s. The published models were measured on warm one- and eight-week forecasts for one and 1,000 products. For an eight-week batch, p95 was 405.73 ms for LSTM and 491.38 ms for Random Forest. The measurements cover the Python forecast path. See the [benchmark baseline](reports/forecast_benchmark_baseline.json).
+
+## Step 13/24 — Faster weekly demand features
+
+Notebook 05 and the rolling backtest share a vectorized lag calculation. The four-week average sums four prior observations within each product. The backtest still excludes rows with gaps in the required history. Exact feature checks passed on all 175,154 published rows, and Notebook 05 regenerated the published CSV byte-for-byte after line-ending normalization.
+
+On the same fixture and host, median feature generation fell from 1,258.57 ms to 65.52 ms (19.2×). Sampled peak process RSS rose from 218.31 to 220.69 MiB. The measurement covers feature generation with the input already loaded. See the [before-and-after benchmark](reports/demand_feature_benchmark.json).

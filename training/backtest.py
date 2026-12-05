@@ -3,9 +3,9 @@
 import pandas as pd
 
 from . import lstm, random_forest
+from .demand_features import HISTORY_WEEKS, weekly_features
 from .inputs import TrainingInputError, read_weekly
 
-HISTORY_WEEKS = len(lstm.HISTORY_COLUMNS)
 MODELS = ("last_week", "random_forest", "lstm")
 WEEK = pd.Timedelta(weeks=1)
 
@@ -28,19 +28,7 @@ def rolling_cutoffs(weeks, folds):
 
 def build_features(weekly):
     """Derive each row's features using only recorded sales before its week."""
-    weekly = weekly.sort_values(["StockCode", "week_start"]).copy()
-    products = weekly.groupby("StockCode", sort=False)
-    units = products["units_sold"]
-    elapsed = weekly["week_start"] - products["week_start"].shift(HISTORY_WEEKS)
-    complete_history = elapsed.eq(HISTORY_WEEKS * WEEK)
-    weekly["lag_1"] = units.shift(1).where(complete_history)
-    weekly["lag_4"] = units.shift(HISTORY_WEEKS).where(complete_history)
-    weekly["previous_4_mean"] = units.transform(
-        lambda values: values.shift(1).rolling(HISTORY_WEEKS).mean(),
-    ).where(complete_history)
-    weekly["month"] = weekly["week_start"].dt.month
-    weekly["iso_week"] = weekly["week_start"].dt.isocalendar().week
-    return weekly
+    return weekly_features(weekly, require_contiguous_history=True)
 
 
 def split_fold(weekly):

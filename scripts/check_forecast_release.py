@@ -15,6 +15,7 @@ FILES = (
     "data/Online Retail.xlsx",
     "data/processed/weekly_product_demand.csv",
     "notebooks/05_weekly_demand.ipynb",
+    "training/demand_features.py",
     "notebooks/07_demand_forecast.ipynb",
     "notebooks/08_lstm_forecast.ipynb",
     "training/random_forest.py",

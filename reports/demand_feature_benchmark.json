@@ -1,0 +1,49 @@
+{
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cores": 16,
+    "physical_cores": 10,
+    "ram_mib": 24284
+  },
+  "environment": {
+    "python": "3.12.10",
+    "dependencies": {
+      "numpy": "2.3.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "tensorflow": "2.22.0",
+      "keras": "3.16.0",
+      "psutil": "7.2.2"
+    },
+    "tensorflow_threads": {
+      "TF_NUM_INTRAOP_THREADS": "4",
+      "TF_NUM_INTEROP_THREADS": "2"
+    }
+  },
+  "fixture": {
+    "rows": 175154,
+    "products": 3897,
+    "sha256": "aa067e8a6a4fbf332d49d5a714da933be81abed2786d9201fd21fcc9d54189c1",
+    "sampling_seed": 42
+  },
+  "before_commit": "2c291c61f1d8dd97eaf7daf5fc88940ddc5deb24",
+  "before": {
+    "repetitions": 20,
+    "warmups": 3,
+    "median_ms": 1258.5669499994765,
+    "p95_ms": 1614.0214250001009,
+    "rss_before_mib": 194.9609375,
+    "sampled_peak_rss_mib": 218.3125
+  },
+  "after": {
+    "repetitions": 20,
+    "warmups": 3,
+    "median_ms": 65.51734999993641,
+    "p95_ms": 67.75760999998965,
+    "rss_before_mib": 195.1796875,
+    "sampled_peak_rss_mib": 220.69140625
+  },
+  "median_speedup": 19.209674231340216,
+  "peak_rss_change_mib": 2.37890625
+}
