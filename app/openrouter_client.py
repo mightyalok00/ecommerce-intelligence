@@ -56,6 +56,8 @@ def _retry_delay(value: str | None, attempt: int) -> float:
                 delay = (timestamp - datetime.now(timezone.utc)).total_seconds()
             except (ValueError, TypeError, OverflowError):
                 delay = 2 ** (attempt - 1)
+        if delay != delay:
+            return float("inf")
         return max(0.0, delay)
     return float(2 ** (attempt - 1))
 
@@ -123,7 +125,10 @@ def eligible_models(data):
             continue
         if not all(_zero_price(value) for value in pricing.values()):
             continue
-        if "text" not in (arch.get("input_modalities") or []) or "text" not in (arch.get("output_modalities") or []):
+        inputs, outputs = arch.get("input_modalities"), arch.get("output_modalities")
+        if not isinstance(inputs, list) or not isinstance(outputs, list):
+            continue
+        if "text" not in inputs or "text" not in outputs:
             continue
         models.append(model)
     return tuple(sorted(set(models)))
@@ -199,12 +204,19 @@ class OpenRouterClient:
                 else:
                     status = response.status_code
                     if status == 200:
-                        return _parse_response(response)
+                        result = _parse_response(response)
+                        if self._api_key in result.text or self._api_key in result.model:
+                            raise OpenRouterError("invalid_response", "The model returned unsafe content.")
+                        return result
                     if status in (401, 403):
                         raise OpenRouterError("authentication", "OpenRouter authentication failed.")
                     if status in (404, 503) and payload["model"] != MODEL and attempt < MAX_ATTEMPTS:
                         # Free model disappeared or its provider is unavailable.
                         payload["model"] = MODEL
+                        delay = _retry_delay(response.headers.get("Retry-After"), attempt)
+                        if delay > MAX_RETRY_DELAY:
+                            raise OpenRouterError("unavailable", "OpenRouter is temporarily unavailable.")
+                        time.sleep(delay)
                         continue
                     if status == 402:
                         raise OpenRouterError("quota", "OpenRouter quota or account limit reached.")

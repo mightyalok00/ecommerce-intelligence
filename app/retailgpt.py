@@ -174,6 +174,8 @@ def respond(question, *, api_key=None, use_llm=True):
             "monthly_sales": "analytics", "top_products": "analytics",
             "segments": "analytics",
         }.get(intent(question), "conversation"))
+        if SECRET.search(generated.text) or SECRET.search(generated.model):
+            raise OpenRouterError("invalid_response", "Unsafe model response.")
         result.answer = generated.text + "\n\nEvidence: " + result.answer
         result.provider = generated.model
     except OpenRouterError:

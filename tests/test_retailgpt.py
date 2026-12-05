@@ -64,6 +64,13 @@ class RetailGPTTests(unittest.TestCase):
         self.assertEqual(respond("password: secretvalue").source, "Input validation")
         self.assertEqual(respond("x" * 1001).source, "Input validation")
 
+    def test_provider_secret_output_rejected(self):
+        with patch("app.retailgpt.OpenRouterClient") as provider:
+            provider.return_value.complete.return_value = ChatResult("password: example-secret", "mock:free")
+            result = respond("Compare model MAE", api_key="fake")
+        self.assertNotIn("example-secret", result.answer)
+        self.assertEqual(result.provider, "Local evidence")
+
     def test_forecast_horizon(self):
         self.assertEqual(respond("Predict 23166 for 9 weeks").source, "Forecast input validation")
 

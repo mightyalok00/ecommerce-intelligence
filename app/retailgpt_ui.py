@@ -22,7 +22,8 @@ def configured_key():
 
 
 def show_reply(item):
-    st.markdown(item["answer"], unsafe_allow_html=False)
+    # Provider text is not trusted HTML or Markdown (including remote image links).
+    st.text(item["answer"])
     st.caption(f"Source: {item['source']} · {item['provider']}")
     rows = item.get("rows", [])
     if not rows:

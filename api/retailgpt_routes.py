@@ -24,6 +24,6 @@ def chat(request: ChatRequest, authorization: Annotated[str | None, Header()] = 
     if not token:
         raise HTTPException(503, "Chat API is disabled.")
     expected = "Bearer " + token
-    if not authorization or not secrets.compare_digest(authorization, expected):
+    if not authorization or not secrets.compare_digest(authorization.encode("utf-8"), expected.encode("utf-8")):
         raise HTTPException(401, "Authentication required.")
     return asdict(respond(request.question, use_llm=request.use_llm))

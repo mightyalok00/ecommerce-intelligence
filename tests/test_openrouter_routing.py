@@ -1,5 +1,6 @@
 import json
 import unittest
+from unittest.mock import patch
 
 import httpx
 
@@ -25,6 +26,33 @@ class FreeRoutingTests(unittest.TestCase):
             missing, extra, None,
         ]}), ("qwen/test:free",))
 
+    def test_malformed_modalities(self):
+        invalid = entry("qwen/broken:free")
+        invalid["architecture"]["input_modalities"] = 7
+        self.assertEqual(eligible_models({"data": [invalid]}), ())
+
+    def test_provider_key_echo_is_rejected(self):
+        from app.openrouter_client import OpenRouterError
+        def handler(request):
+            return httpx.Response(200, json={"model": "example/test:free",
+                "choices": [{"message": {"content": "fake-key"}}]})
+        client = OpenRouterClient("fake-key", transport=httpx.MockTransport(handler))
+        with self.assertRaises(OpenRouterError) as error:
+            client.complete([{"role": "user", "content": "test"}])
+        self.assertNotIn("fake-key", str(error.exception))
+
+    @patch("app.openrouter_client.time.sleep")
+    def test_fallback_honors_long_retry_after(self, sleep):
+        from app.openrouter_client import OpenRouterError
+        def handler(request):
+            if str(request.url) == CATALOG:
+                return httpx.Response(200, json={"data": [entry("qwen/test:free")]})
+            return httpx.Response(503, headers={"Retry-After": "60"})
+        client = OpenRouterClient("fake-key", transport=httpx.MockTransport(handler))
+        with self.assertRaises(OpenRouterError):
+            client.complete([{"role": "user", "content": "test"}], task="analytics")
+        sleep.assert_not_called()
+
     def test_preferences(self):
         models = ("qwen/test:free", "deepseek/test:free", "google/test:free")
         self.assertEqual(select_model(models, "analytics"), models[0])
@@ -32,7 +60,8 @@ class FreeRoutingTests(unittest.TestCase):
         self.assertEqual(select_model(models, "conversation"), models[2])
         self.assertEqual(select_model((), "analytics"), MODEL)
 
-    def test_catalog_and_fallback(self):
+    @patch("app.openrouter_client.time.sleep")
+    def test_catalog_and_fallback(self, sleep):
         calls = []
 
         def handler(request):
