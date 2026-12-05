@@ -28,3 +28,16 @@ RETAIL_FORECAST_API_URL = "https://your-forecast-api.example"
 ```
 
 Open Demand Forecasting on the public app and check that the forecast source says FastAPI. Check /metrics after running a forecast. The report endpoints are disabled unless enabled explicitly.
+## Rehearse a deployment and rollback
+
+The [deployment workflow](../.github/workflows/deployment.yml) tests on an isolated GitHub runner. It builds the combined dashboard and API image from the candidate commit and a separate image from verified commit `797e04b`. That earlier release predates the additional monitoring report and has a known-good dashboard and API. The workflow checks HTTP health, API readiness, an eight-week forecast, and the Model monitoring page.
+
+It then starts the candidate with an empty read-only model directory. API liveness must still respond and readiness must return 503. It replaces that container with the pinned release, verifies the image revision, and repeats the healthy-release checks. Services stay on the isolated container and runner.
+
+To repeat this from a clean Git checkout on a Linux Docker host:
+
+```sh
+bash deploy/rehearse_rollback.sh 797e04b54a531f5d587a513274f8cd09e1a488e6
+```
+
+For a hosted release, record the current image digest or source revision before deploying. If readiness fails, use the host's deployment controls to restore that revision with its original configuration. Confirm Streamlit health, API readiness, and a forecast before reopening traffic. Keep the optional MySQL report settings separate from the rollback. Hosted checks require access to the deployment workspace or an authenticated app session.

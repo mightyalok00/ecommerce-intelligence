@@ -194,3 +194,7 @@ Tests cover malformed data, missing artifacts after a successful load, startup r
 ## Step 22/24 — Clean-checkout reproduction check
 
 GitHub Actions now runs a miniature raw-workbook-to-forecast reproduction. Notebook 05 prepares 128 product-weeks from a generated 32-week workbook. The CLI trains a fresh Random Forest in a temporary directory and records its input and output hashes. The check starts FastAPI on loopback and matches an HTTP prediction against the newly trained artifact. Readiness loads the published LSTM alongside the fresh forest. The existing smoke checks still cover the dashboard, the published forecasts, and the standalone container.
+
+## Step 23/24 — Deployment and rollback rehearsal
+
+The deployment workflow builds separate dashboard/API images for the candidate and a pinned known-good release. It checks both services, the Model monitoring page, API readiness, and an eight-week forecast. It simulates missing model files, verifies readiness returns 503 while liveness stays up, and repeats the checks after restoring the earlier image. Docker and Railway packaging now include the monitoring baseline report. The hosted Streamlit URL redirects to sign-in. The rehearsal uses isolated containers and does not change the hosted deployment.

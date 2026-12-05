@@ -34,3 +34,4 @@
 !mcp_server/mysql_server.py
 
 !reports/forecast_horizon_metrics.csv
+!reports/backtest_windows.csv
