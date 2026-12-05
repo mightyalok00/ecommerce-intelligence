@@ -43,13 +43,17 @@ def build_features(weekly):
     return weekly
 
 
-def evaluate_fold(weekly):
+def split_fold(weekly):
     try:
-        train, validation, test = random_forest.split_weeks(weekly)
+        return random_forest.split_weeks(weekly)
     except AssertionError as error:
         raise TrainingInputError(
             "training, validation, and test each need product-weeks with four weeks of history"
         ) from error
+
+
+def evaluate_fold(weekly):
+    train, validation, test = split_fold(weekly)
     depth, _ = random_forest.select_depth(train, validation)
     _, forest_predictions, _ = random_forest.fit_and_score(train, validation, test, depth)
     lstm_train, lstm_validation, lstm_test = lstm.prepare_holdout(weekly, forest_predictions)
@@ -83,7 +87,7 @@ def summarize(predictions, models=MODELS):
     ])
 
 
-def run_backtest(source, output, folds):
+def rolling_windows(source, folds):
     weekly = read_weekly(source, features=())
     weeks = pd.DatetimeIndex(weekly["week_start"].unique()).sort_values()
     try:
@@ -91,11 +95,14 @@ def run_backtest(source, output, folds):
     except TrainingInputError as error:
         raise TrainingInputError(f"{source}: {error}") from error
     weekly = build_features(weekly)
-
-    predictions, metrics, windows = [], [], []
     for fold, cutoff in enumerate(cutoffs, start=1):
+        yield fold, cutoff, weekly.loc[weekly["week_start"].le(cutoff)]
+
+
+def run_backtest(source, output, folds):
+    predictions, metrics, windows = [], [], []
+    for fold, cutoff, prefix in rolling_windows(source, folds):
         print(f"Backtest fold {fold}/{folds} through {cutoff.date()}", flush=True)
-        prefix = weekly.loc[weekly["week_start"].le(cutoff)]
         try:
             estimates, scores, window = evaluate_fold(prefix)
         except TrainingInputError as error:

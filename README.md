@@ -85,6 +85,14 @@ The command reuses the completed backtest predictions after verifying their hash
 
 The summary and per-fold files include an all-test-rows comparison and, when available, a seasonal-overlap comparison with all five models scored on the same rows. The coverage file counts the rows available for that seasonal comparison. On the published dataset, `--seasonal-lag 52` produces zero seasonal matches. See the [published comparison](reports/baseline_summary.csv) and [seasonal coverage](reports/baseline_coverage.csv).
 
+### Tune Random Forest on rolling validation windows
+
+```text
+python -m training.cli tune-forest --folds 3 --output-dir runs/forest-tuning
+```
+
+Each fold evaluates eight combinations of tree depth (8 or 14), minimum samples per leaf (8 or 4), and feature fraction (1.0 or 0.6) with 50 trees and seed 42. It selects the lowest validation MAE, breaking ties by search order, and refits on the combined training and validation weeks. The selected candidate, last-week sales, and the four-week moving average are scored on the same reserved product-weeks. The command exports search scores, test predictions, paired metrics, and a run manifest. The deployed forecast continues to use the published model files.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

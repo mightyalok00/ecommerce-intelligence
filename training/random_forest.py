@@ -5,6 +5,8 @@ from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 FEATURES = ["lag_1", "lag_4", "previous_4_mean", "month", "iso_week"]
 TARGET = "units_sold"
 HOLDOUT_WEEKS = 8
+FOREST_TREES = 50
+FOREST_SEED = 42
 
 
 def split_weeks(weekly, required_features=FEATURES):
@@ -29,14 +31,18 @@ def errors(actual, predicted):
     }
 
 
+def make_forest(max_depth, *, min_samples_leaf=8, max_features=1.0):
+    return RandomForestRegressor(
+        n_estimators=FOREST_TREES, max_depth=max_depth, min_samples_leaf=min_samples_leaf,
+        max_features=max_features, n_jobs=4, random_state=FOREST_SEED,
+    )
+
+
 def select_depth(train, validation):
     """Choose forest depth by validation MAE."""
     results = [{"model": "last_week", **errors(validation[TARGET], validation["lag_1"])}]
     for depth in (8, 14):
-        forest = RandomForestRegressor(
-            n_estimators=50, max_depth=depth, min_samples_leaf=8,
-            n_jobs=4, random_state=42,
-        )
+        forest = make_forest(depth)
         forest.fit(train[FEATURES], train[TARGET])
         predicted = forest.predict(validation[FEATURES])
         results.append({"model": f"forest_depth_{depth}", "depth": depth,
@@ -48,13 +54,10 @@ def select_depth(train, validation):
     return depth, validation_scores
 
 
-def fit_and_score(train, validation, test, depth):
+def fit_and_score(train, validation, test, depth, *, min_samples_leaf=8, max_features=1.0):
     """Refit on train and validation and score the test weeks."""
     training_rows = pd.concat([train, validation])
-    forest = RandomForestRegressor(
-        n_estimators=50, max_depth=depth, min_samples_leaf=8,
-        n_jobs=4, random_state=42,
-    )
+    forest = make_forest(depth, min_samples_leaf=min_samples_leaf, max_features=max_features)
     forest.fit(training_rows[FEATURES], training_rows[TARGET])
 
     predictions = test[["StockCode", "week_start", TARGET]].copy()

@@ -145,12 +145,19 @@ def baselines(source, output, predictions, manifest, seasonal_lag):
     return run_baselines(source, output, predictions, manifest, seasonal_lag)
 
 
+def tune_forest(source, output, folds):
+    from .tuning import run_forest_tuning
+
+    return run_forest_tuning(source, output, folds)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
     "random-forest": (train_random_forest, WEEKLY_INPUT),
     "lstm": (train_lstm, WEEKLY_INPUT),
     "backtest": (backtest, WEEKLY_INPUT),
     "baselines": (baselines, WEEKLY_INPUT),
+    "tune-forest": (tune_forest, WEEKLY_INPUT),
     "recommender": (train_recommender, ROOT / "data/Online Retail.xlsx"),
 }
 
@@ -168,7 +175,7 @@ def main(argv=None):
         if name == "lstm":
             command.add_argument("--comparison", type=Path, default=DEFAULT_COMPARISON,
                                  help="matching Random Forest test predictions (default: %(default)s)")
-        if name == "backtest":
+        if name in ("backtest", "tune-forest"):
             command.add_argument("--folds", type=int, default=3,
                                  help="number of rolling test windows (default: %(default)s)")
         if name == "baselines":
@@ -178,7 +185,7 @@ def main(argv=None):
                                  help="seasonal lag in calendar weeks (default: %(default)s)")
     args = parser.parse_args(argv)
 
-    if args.model == "backtest" and args.folds < 1:
+    if args.model in ("backtest", "tune-forest") and args.folds < 1:
         parser.error("--folds must be at least 1")
     if args.model == "baselines" and args.seasonal_lag < 1:
         parser.error("--seasonal-lag must be at least 1")
@@ -190,7 +197,7 @@ def main(argv=None):
     if args.model == "lstm":
         sources["comparison"] = args.comparison
         trainer_options = [args.comparison]
-    if args.model == "backtest":
+    if args.model in ("backtest", "tune-forest"):
         trainer_options = [args.folds]
     if args.model == "baselines":
         predictions = args.backtest_dir / "backtest_predictions.csv"
