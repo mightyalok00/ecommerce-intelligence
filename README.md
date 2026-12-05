@@ -146,6 +146,10 @@ The [customer segment stability audit](reports/customer_segment_stability.md) de
 
 The [rolling recommender evaluation](reports/recommender_evaluation.md) reports results for returning and cold-start customers.
 
+## Check a small reproduction
+
+Run `python scripts/check_small_reproduction.py` from a checkout with the Python dependencies installed. It generates a small Excel workbook in a temporary directory, executes the weekly demand notebook, trains a fresh Random Forest, and verifies a forecast over HTTP against that exact artifact. Readiness also loads the published LSTM and scaler. The check uses loopback and does not require a database or a running service. GitHub Actions runs it alongside the published-model smoke checks.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

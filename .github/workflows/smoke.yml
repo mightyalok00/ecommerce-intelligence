@@ -22,6 +22,9 @@ jobs:
       - run: python scripts/check_forecast_release.py
       - run: python -m unittest discover -s tests -v
 
+      - name: Reproduce a forecast from raw sample data
+        run: python scripts/check_small_reproduction.py
+
       - name: Verify the standalone FastAPI container
         run: |
           docker build --target forecast-api -t retail-forecast .

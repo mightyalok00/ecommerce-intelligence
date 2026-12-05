@@ -190,3 +190,7 @@ Session forecasts are matched to recorded sales by product and target week. The 
 The forecast API validates its weekly input and the model's returned dates and unit values. Readiness uses a product with enough history and returns 503 if data or any required model is unavailable. Liveness still responds during data and model failures. Forecasts return 422 for invalid input or insufficient product history, 404 for unknown products, and 503 for unavailable data or invalid model output. Report deadlines and reported forecast timeouts return 504. API responses omit internal failure details, while server logs retain diagnostics.
 
 Tests cover malformed data, missing artifacts after a successful load, startup recovery, invalid model output, and report cancellation at the deadline. Successful forecast and MySQL report response formats are unchanged.
+
+## Step 22/24 — Clean-checkout reproduction check
+
+GitHub Actions now runs a miniature raw-workbook-to-forecast reproduction. Notebook 05 prepares 128 product-weeks from a generated 32-week workbook. The CLI trains a fresh Random Forest in a temporary directory and records its input and output hashes. The check starts FastAPI on loopback and matches an HTTP prediction against the newly trained artifact. Readiness loads the published LSTM alongside the fresh forest. The existing smoke checks still cover the dashboard, the published forecasts, and the standalone container.
