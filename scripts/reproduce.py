@@ -124,6 +124,7 @@ def main():
     workspace = Path(tempfile.mkdtemp(prefix="ecommerce-repro-"))
     print(f"Verification workspace: {workspace}\nIsolated MySQL schema: {schema}", flush=True)
     shutil.copytree(ROOT / "notebooks", workspace / "notebooks", ignore=shutil.ignore_patterns(".ipynb_checkpoints"))
+    shutil.copytree(ROOT / "training", workspace / "training", ignore=shutil.ignore_patterns("__pycache__"))
     (workspace / "data").mkdir()
     shutil.copy2(ROOT / "data/Online Retail.xlsx", workspace / "data")
     reports = workspace / "reports"

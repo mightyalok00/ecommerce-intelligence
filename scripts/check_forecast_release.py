@@ -17,6 +17,8 @@ FILES = (
     "notebooks/05_weekly_demand.ipynb",
     "notebooks/07_demand_forecast.ipynb",
     "notebooks/08_lstm_forecast.ipynb",
+    "training/random_forest.py",
+    "training/lstm.py",
     "artifacts/weekly_random_forest_v1.joblib",
     "artifacts/weekly_lstm_v1.keras",
     "artifacts/weekly_lstm_scaler_v1.joblib",
@@ -28,7 +30,7 @@ MANIFEST = ROOT / "reports/forecast_release.json"
 def file_hash(name):
     path = ROOT / name
     content = path.read_bytes()
-    if path.suffix in {".csv", ".ipynb"}:
+    if path.suffix in {".csv", ".ipynb", ".py"}:
         content = content.replace(b"\r\n", b"\n")
     return hashlib.sha256(content).hexdigest()
 

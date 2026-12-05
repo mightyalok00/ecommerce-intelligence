@@ -1,0 +1,87 @@
+import numpy as np
+import pandas as pd
+from sklearn.metrics import mean_absolute_error, root_mean_squared_error
+from sklearn.preprocessing import StandardScaler
+
+from .random_forest import split_weeks
+
+HISTORY_COLUMNS = ["lag_4", "lag_3", "lag_2", "lag_1"]
+KEYS = ["StockCode", "week_start"]
+
+
+def prepare_holdout(weekly, comparison):
+    """Build four-week histories and verify the forest test keys and actuals."""
+    weekly = weekly.sort_values(["StockCode", "week_start"])
+    assert not weekly.duplicated(KEYS).any()
+    sales_by_product = weekly.groupby("StockCode")["units_sold"]
+    for lag in (2, 3):
+        weekly[f"lag_{lag}"] = sales_by_product.shift(lag)
+
+    train, validation, test = split_weeks(weekly, HISTORY_COLUMNS)
+    eligible = pd.concat([train, validation, test])
+    week_four = weekly.groupby("StockCode")["week_start"].shift(4)
+    assert (eligible["week_start"] - week_four.loc[eligible.index]).eq(pd.Timedelta(weeks=4)).all()
+
+    matched = test[KEYS + ["units_sold"]].merge(
+        comparison[KEYS + ["units_sold"]], on=KEYS, how="outer", validate="one_to_one",
+        suffixes=("_lstm", "_saved"), indicator=True,
+    )
+    assert matched["_merge"].eq("both").all()
+    assert matched["units_sold_lstm"].eq(matched["units_sold_saved"]).all()
+    return train, validation, test
+
+
+def model_input(frame, scaler):
+    values = frame[HISTORY_COLUMNS].to_numpy().reshape(-1, 1)
+    return scaler.transform(values).reshape(-1, 4, 1).astype("float32")
+
+def model_target(frame, scaler):
+    values = frame[["units_sold"]].to_numpy()
+    return scaler.transform(values).astype("float32")
+
+
+def fit_lstm(train, validation):
+    """Fit a training-only scaler and the validation-stopped LSTM."""
+    from tensorflow import keras
+
+    keras.utils.set_random_seed(42)
+
+    scaler = StandardScaler()
+    scaler.fit(train[HISTORY_COLUMNS].to_numpy().reshape(-1, 1))
+
+    model = keras.Sequential([
+        keras.Input(shape=(4, 1)),
+        keras.layers.LSTM(24),
+        keras.layers.Dense(1),
+    ])
+    model.compile(optimizer=keras.optimizers.Adam(learning_rate=0.002), loss="mse")
+    stop_early = keras.callbacks.EarlyStopping(
+        monitor="val_loss", patience=4, min_delta=0.0001, restore_best_weights=True,
+    )
+    fit = model.fit(
+        model_input(train, scaler), model_target(train, scaler),
+        validation_data=(model_input(validation, scaler), model_target(validation, scaler)),
+        batch_size=512, epochs=25, shuffle=False, callbacks=[stop_early], verbose=2,
+    )
+    training = pd.DataFrame(fit.history).rename_axis("epoch")
+    training.index += 1
+    return model, scaler, training
+
+
+def score_lstm(model, scaler, test, comparison):
+    """Join LSTM predictions to the reference holdout and score all models."""
+    scaled_predictions = model.predict(model_input(test, scaler), batch_size=512, verbose=0)
+    forecast = test[KEYS].copy()
+    forecast["lstm"] = scaler.inverse_transform(scaled_predictions).ravel().clip(min=0)
+    comparison = comparison.merge(forecast, on=KEYS, validate="one_to_one")
+    assert len(comparison) == len(test) and np.isfinite(comparison["lstm"]).all()
+
+    actual = comparison["units_sold"]
+    metrics = pd.DataFrame([
+        {"model": name,
+         "mae": mean_absolute_error(actual, comparison[name]),
+         "rmse": root_mean_squared_error(actual, comparison[name]),
+         "mean_error": (comparison[name] - actual).mean()}
+        for name in ("last_week", "random_forest", "lstm")
+    ]).set_index("model")
+    return comparison, metrics
