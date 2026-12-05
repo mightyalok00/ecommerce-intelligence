@@ -12,6 +12,7 @@ MODEL_DEPENDENCIES = {
     "kmeans": (),
     "random-forest": (),
     "lstm": ("keras", "tensorflow"),
+    "backtest": ("keras", "tensorflow"),
     "recommender": ("openpyxl",),
 }
 

@@ -65,6 +65,16 @@ Each command uses the repository dataset by default. Pass `--input PATH` to use 
 
 Choose a new output directory for each run. The command publishes the directory after training and export finish. It contains the existing model filenames and evaluation CSVs. The `run_manifest.json` records resolved input paths and SHA-256 hashes, training settings and seeds where applicable, Python and dependency versions, and hashes for the exported model and evaluation files. For LSTM it also records the comparison CSV. The notebooks remain available for plots and narrative analysis.
 
+## Backtest weekly forecasts
+
+```text
+python -m training.cli backtest --folds 3 --output-dir runs/weekly-backtest
+```
+
+The backtest refits Random Forest and LSTM for each expanding window. Each fold uses eight validation weeks before eight test weeks. The test windows do not overlap. All three methods use the same eligible product-weeks and predict one week ahead using the sales observed through the previous week. For a custom CSV, pass `--input PATH` with `StockCode`, `week_start`, and `units_sold`. Lag features are recalculated from earlier sales.
+
+The output includes window dates, predictions, per-fold metrics, pooled metrics, and a run manifest. Pooled MAE and RMSE are calculated from the individual predictions, so every product-week counts equally. The command uses a new run directory and leaves the published release files in place.
+
 ## Reproduce from the raw workbook
 
 With MySQL 8 running and the Python dependencies installed, run this from the project folder.

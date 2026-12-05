@@ -4,13 +4,14 @@ from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 
 FEATURES = ["lag_1", "lag_4", "previous_4_mean", "month", "iso_week"]
 TARGET = "units_sold"
+HOLDOUT_WEEKS = 8
 
 
 def split_weeks(weekly, required_features=FEATURES):
     """Reserve eight weeks each for validation and testing."""
     last_weeks = sorted(weekly["week_start"].unique())
-    validation_start = last_weeks[-16]
-    test_start = last_weeks[-8]
+    validation_start = last_weeks[-2 * HOLDOUT_WEEKS]
+    test_start = last_weeks[-HOLDOUT_WEEKS]
     eligible = weekly.dropna(subset=required_features).copy()
     train = eligible.loc[eligible["week_start"] < validation_start]
     validation = eligible.loc[eligible["week_start"].ge(validation_start) & eligible["week_start"].lt(test_start)]

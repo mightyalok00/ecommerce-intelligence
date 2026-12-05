@@ -106,3 +106,9 @@ The training command and notebooks 06–09 use shared readers that check require
 ## Step 4/24 — Training run manifests
 
 Each command publishes a `run_manifest.json` with its model and evaluation files. The manifest records the dataset hash and the LSTM comparison hash, selected training settings, random seeds where used, dependency versions, and output hashes. The command checks the inputs again before publishing the run directory.
+
+## Step 5/24 — Rolling forecast backtests
+
+The backtest command refits the Random Forest and LSTM across three expanding windows by default and compares both with last-week sales on identical one-week-ahead targets. It recalculates forecast features from earlier sales, reserves validation weeks for model selection, and exports split dates, predictions, fold metrics, pooled metrics, and a manifest to a new run directory.
+
+The published weekly dataset backtest scored each method on 86,597 product-weeks from 20 June to 28 November 2011. Pooled one-week MAE was 26.52 units for last-week sales, 24.38 for Random Forest, and 23.48 for LSTM. See [window dates](reports/backtest_windows.csv), [fold metrics](reports/backtest_fold_metrics.csv), and [pooled metrics](reports/backtest_summary.csv).

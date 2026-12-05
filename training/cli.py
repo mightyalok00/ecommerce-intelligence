@@ -133,10 +133,17 @@ def train_recommender(source, output):
     }
 
 
+def backtest(source, output, folds):
+    from .backtest import run_backtest
+
+    return run_backtest(source, output, folds)
+
+
 COMMANDS = {
     "kmeans": (train_kmeans, ROOT / "data/processed/customer_rfm.csv"),
     "random-forest": (train_random_forest, WEEKLY_INPUT),
     "lstm": (train_lstm, WEEKLY_INPUT),
+    "backtest": (backtest, WEEKLY_INPUT),
     "recommender": (train_recommender, ROOT / "data/Online Retail.xlsx"),
 }
 
@@ -150,20 +157,27 @@ def main(argv=None):
         command.add_argument("--input", type=Path, default=default_source,
                              help="input dataset (default: %(default)s)")
         command.add_argument("--output-dir", type=Path, required=True,
-                             help="new directory for model files and evaluation CSVs")
+                             help="new directory for training or evaluation outputs")
         if name == "lstm":
             command.add_argument("--comparison", type=Path, default=DEFAULT_COMPARISON,
                                  help="matching Random Forest test predictions (default: %(default)s)")
+        if name == "backtest":
+            command.add_argument("--folds", type=int, default=3,
+                                 help="number of rolling test windows (default: %(default)s)")
     args = parser.parse_args(argv)
 
+    if args.model == "backtest" and args.folds < 1:
+        parser.error("--folds must be at least 1")
     output = args.output_dir.absolute()
     if output.exists() or output.is_symlink():
         parser.error(f"output directory already exists: {output}")
     sources = {"dataset": args.input}
-    extra_sources = []
+    trainer_options = []
     if args.model == "lstm":
         sources["comparison"] = args.comparison
-        extra_sources = [args.comparison]
+        trainer_options = [args.comparison]
+    if args.model == "backtest":
+        trainer_options = [args.folds]
     for source in sources.values():
         if not source.is_file():
             parser.error(f"input file does not exist: {source}")
@@ -176,7 +190,7 @@ def main(argv=None):
         staged = Path(workspace) / "result"
         staged.mkdir()
         try:
-            settings = args.trainer(args.input, staged, *extra_sources)
+            settings = args.trainer(args.input, staged, *trainer_options)
         except TrainingInputError as error:
             parser.error(str(error))
         for role, current in describe_inputs(sources).items():
@@ -184,7 +198,7 @@ def main(argv=None):
                 parser.error(f"input file changed during training: {current['path']}")
         write_manifest(staged, args.model, inputs, settings)
         staged.rename(output)
-    print(f"Saved {args.model} model and evaluation to {output}")
+    print(f"Saved {args.model} results to {output}")
 
 
 if __name__ == "__main__":
