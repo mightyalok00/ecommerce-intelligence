@@ -29,6 +29,8 @@ The existing smoke workflow discovers these tests automatically. No real API cal
 
 Official routing reference: https://openrouter.ai/openrouter/free
 
+When a catalog-selected model is rate-limited, RetailGPT prefers an untried verified free model from a different model family. Requests stay within the existing three-attempt budget and honor the provider's retry timing. RetailGPT shows the local report and a rate-limit message if it cannot get a free response.
+
 ## Steps 2–8: assistant integration
 
 The bottom-right Doraemon-style launcher opens a Streamlit dialog on every dashboard page. The shared engine uses deterministic intent routing, public report retrieval with TF-IDF, existing forecasting artifacts, aggregate segmentation and recommendation reports, and explicitly enabled read-only MCP reports. It does not execute arbitrary SQL. Customer-specific recommendations and live MySQL results remain local; raw questions and chat history are not sent to OpenRouter. Only selected public historical evidence is summarized remotely. Local evidence is displayed when the provider fails or is disabled. Source data, charts and CSV downloads remain authoritative; generated summaries can be inaccurate.

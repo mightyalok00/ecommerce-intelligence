@@ -17,9 +17,9 @@ MODEL = "openrouter/free"
 CATALOG = "https://openrouter.ai/api/v1/models"
 CATALOG_TTL = 300
 FAMILIES = {
-    "analytics": ("qwen/", "deepseek/", "openai/", "google/"),
-    "reasoning": ("deepseek/", "qwen/", "openai/", "google/"),
-    "conversation": ("google/", "qwen/", "openai/", "deepseek/"),
+    "analytics": ("qwen/", "deepseek/", "openai/", "google/", "nvidia/", "baidu/", "liquid/"),
+    "reasoning": ("deepseek/", "qwen/", "openai/", "google/", "nvidia/", "baidu/", "liquid/"),
+    "conversation": ("google/", "qwen/", "openai/", "deepseek/", "nvidia/", "baidu/", "liquid/"),
 }
 _catalog_lock = Lock()
 _catalog_cache = (0.0, ())
@@ -189,11 +189,13 @@ class OpenRouterClient:
         timeout = httpx.Timeout(20.0, connect=5.0, write=10.0, pool=5.0)
         with httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False,
                           transport=self._transport) as client:
+            models = ()
             if task in FAMILIES:
-                payload["model"] = select_model(
-                    discover_models(client, cache=self._transport is None), task
-                )
+                models = discover_models(client, cache=self._transport is None)
+                payload["model"] = select_model(models, task)
+            attempted_models = set()
             for attempt in range(1, MAX_ATTEMPTS + 1):
+                attempted_models.add(payload["model"])
                 retry_after = None
                 try:
                     response = client.post(ENDPOINT, json=payload, headers=headers)
@@ -234,5 +236,16 @@ class OpenRouterClient:
                 # Do not retry earlier than instructed or wait indefinitely.
                 if delay > MAX_RETRY_DELAY or delay != delay:
                     raise error from None
+                if error.code == "rate_limited" and models:
+                    remaining = [model for model in models if model not in attempted_models]
+                    current_family = payload["model"].partition("/")[0]
+                    other_families = [
+                        model for model in remaining if model.partition("/")[0] != current_family
+                    ]
+                    candidates = other_families or remaining
+                    if not candidates:
+                        raise error from None
+                    preferred = select_model(candidates, task)
+                    payload["model"] = candidates[0] if preferred == MODEL else preferred
                 time.sleep(delay)
         raise OpenRouterError("unavailable", "OpenRouter is temporarily unavailable.")

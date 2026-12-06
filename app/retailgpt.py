@@ -157,6 +157,11 @@ def respond(question, *, api_key=None, use_llm=True):
             raise OpenRouterError("invalid_response", "Unsafe model response.")
         result.answer = decode_selection(generated.text, units) + "\n\nEvidence: " + result.answer
         result.provider = generated.model
-    except (OpenRouterError, ValueError, TypeError):
+    except OpenRouterError as error:
+        if error.code == "rate_limited":
+            result.answer += "\n\nOpenRouter free models are rate-limited; showing local evidence."
+        else:
+            result.answer += "\n\nOpenRouter unavailable or not configured; showing local evidence."
+    except (ValueError, TypeError):
         result.answer += "\n\nOpenRouter unavailable or not configured; showing local evidence."
     return result

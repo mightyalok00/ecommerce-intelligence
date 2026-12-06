@@ -80,6 +80,29 @@ class FreeRoutingTests(unittest.TestCase):
         self.assertEqual(client.complete([{"role": "user", "content": "test"}], task="analytics").text, "OK")
         self.assertEqual(calls, ["qwen/test:free", MODEL])
 
+    @patch("app.openrouter_client.time.sleep")
+    def test_rate_limit_rotates_to_different_catalog_family(self, sleep):
+        calls = []
+
+        def handler(request):
+            if str(request.url) == CATALOG:
+                return httpx.Response(200, json={"data": [
+                    entry("google/gemma:free"), entry("google/other:free"),
+                    entry("nvidia/alternate:free"), entry("qwen/paid:free", "0.01"),
+                ]})
+            model = json.loads(request.content)["model"]
+            calls.append(model)
+            if len(calls) == 1:
+                return httpx.Response(429, headers={"Retry-After": "2"})
+            return httpx.Response(200, json={"model": model,
+                "choices": [{"message": {"content": "OK"}}]})
+
+        client = OpenRouterClient("fake-key", transport=httpx.MockTransport(handler))
+        result = client.complete([{"role": "user", "content": "test"}], task="analytics")
+        self.assertEqual(result.model, "nvidia/alternate:free")
+        self.assertEqual(calls, ["google/gemma:free", "nvidia/alternate:free"])
+        sleep.assert_called_once_with(2)
+
     def test_catalog_error_uses_router(self):
         def handler(request):
             if str(request.url) == CATALOG:

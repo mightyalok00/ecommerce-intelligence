@@ -60,6 +60,13 @@ class RetailGPTTests(unittest.TestCase):
         self.assertEqual(len(result.rows), 3)
         self.assertIn("local evidence", result.answer)
 
+    def test_rate_limit_preserves_local_evidence(self):
+        with patch("app.retailgpt.OpenRouterClient", side_effect=OpenRouterError("rate_limited", "safe")):
+            result = respond("Compare model MAE")
+        self.assertEqual(result.provider, "Local evidence")
+        self.assertEqual(len(result.rows), 3)
+        self.assertIn("free models are rate-limited", result.answer)
+
     def test_secret_and_length(self):
         self.assertEqual(respond("password: secretvalue").source, "Input validation")
         self.assertEqual(respond("x" * 1001).source, "Input validation")
