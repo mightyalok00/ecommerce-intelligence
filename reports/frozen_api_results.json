@@ -1,0 +1,186 @@
+{
+  "transport": "in-process ASGI",
+  "results": [
+    {
+      "model": "Last week",
+      "weeks": 1,
+      "concurrency": 1,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 6.004473499999108,
+      "p95_ms": 6.75425699999721,
+      "requests_per_second": 161.90742402259937
+    },
+    {
+      "model": "Last week",
+      "weeks": 1,
+      "concurrency": 5,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 28.960434500000076,
+      "p95_ms": 30.193529000001718,
+      "requests_per_second": 164.96862445234186
+    },
+    {
+      "model": "Last week",
+      "weeks": 1,
+      "concurrency": 10,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 58.40616100000062,
+      "p95_ms": 59.884050999997385,
+      "requests_per_second": 166.11554236317906
+    },
+    {
+      "model": "Last week",
+      "weeks": 8,
+      "concurrency": 1,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 6.0039130000006935,
+      "p95_ms": 6.395998999991548,
+      "requests_per_second": 164.79631817779585
+    },
+    {
+      "model": "Last week",
+      "weeks": 8,
+      "concurrency": 5,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 29.459457499996233,
+      "p95_ms": 30.579793999990557,
+      "requests_per_second": 165.33911026714156
+    },
+    {
+      "model": "Last week",
+      "weeks": 8,
+      "concurrency": 10,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 58.13072050000301,
+      "p95_ms": 59.77224500000489,
+      "requests_per_second": 167.01731673954694
+    },
+    {
+      "model": "Random Forest",
+      "weeks": 1,
+      "concurrency": 1,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 8.207089499997267,
+      "p95_ms": 8.51901400000088,
+      "requests_per_second": 120.96713563649831
+    },
+    {
+      "model": "Random Forest",
+      "weeks": 1,
+      "concurrency": 5,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 41.57729450000147,
+      "p95_ms": 42.35954300000344,
+      "requests_per_second": 117.98309039605894
+    },
+    {
+      "model": "Random Forest",
+      "weeks": 1,
+      "concurrency": 10,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 80.39319600000283,
+      "p95_ms": 83.05992599999001,
+      "requests_per_second": 119.4161828798706
+    },
+    {
+      "model": "Random Forest",
+      "weeks": 8,
+      "concurrency": 1,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 20.71866949999901,
+      "p95_ms": 21.000452999999197,
+      "requests_per_second": 48.21196920664813
+    },
+    {
+      "model": "Random Forest",
+      "weeks": 8,
+      "concurrency": 5,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 120.08497200000079,
+      "p95_ms": 122.62891199999615,
+      "requests_per_second": 41.21464153657534
+    },
+    {
+      "model": "Random Forest",
+      "weeks": 8,
+      "concurrency": 10,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 240.12935899999377,
+      "p95_ms": 242.2506200000072,
+      "requests_per_second": 41.38192870788421
+    },
+    {
+      "model": "LSTM",
+      "weeks": 1,
+      "concurrency": 1,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 6.710913000006258,
+      "p95_ms": 7.021180000009508,
+      "requests_per_second": 147.8071901714077
+    },
+    {
+      "model": "LSTM",
+      "weeks": 1,
+      "concurrency": 5,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 32.18083100000513,
+      "p95_ms": 33.60722400000782,
+      "requests_per_second": 149.84932725069802
+    },
+    {
+      "model": "LSTM",
+      "weeks": 1,
+      "concurrency": 10,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 63.910958499988624,
+      "p95_ms": 72.08891399997697,
+      "requests_per_second": 146.0641133137243
+    },
+    {
+      "model": "LSTM",
+      "weeks": 8,
+      "concurrency": 1,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 9.513482499997394,
+      "p95_ms": 9.793843000011293,
+      "requests_per_second": 104.53467445466674
+    },
+    {
+      "model": "LSTM",
+      "weeks": 8,
+      "concurrency": 5,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 46.963131500007194,
+      "p95_ms": 48.66704500000196,
+      "requests_per_second": 103.41355957351776
+    },
+    {
+      "model": "LSTM",
+      "weeks": 8,
+      "concurrency": 10,
+      "requests": 30,
+      "successful": 30,
+      "p50_ms": 91.77484050000828,
+      "p95_ms": 98.08185500000377,
+      "requests_per_second": 103.70415441988014
+    }
+  ],
+  "artifact_hashes_unchanged": true
+}

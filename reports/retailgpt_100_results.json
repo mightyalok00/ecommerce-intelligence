@@ -1,0 +1,991 @@
+{
+  "metrics": {
+    "questions": 100,
+    "hit_at_1": 0.81,
+    "hit_at_2": 0.83,
+    "hit_at_5": 0.87,
+    "mrr_at_5": 0.8311666666666666,
+    "median_ms": 0.25504450000113366
+  },
+  "cases": [
+    {
+      "question": "Which forecasting approach wins at six weeks?",
+      "source": "forecast_engineering.md",
+      "rank": null,
+      "latency_ms": 0.43607700000336536,
+      "returned_sources": []
+    },
+    {
+      "question": "How much absolute error does the neural forecast have at week three?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.3473440000050232,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "retailgpt.md",
+        "forecast_engineering.md",
+        "recommender_evaluation.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Why are later forecast origins fewer?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.33203099999923325,
+      "returned_sources": [
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "Which observations initialize the recursive predictions?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.29378300000360014,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "recommender_evaluation.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "How are product volume groups defined?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.2794010000002345,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "Which algorithm has the lowest one-week error?",
+      "source": "forecast_engineering.md",
+      "rank": 3,
+      "latency_ms": 0.2827260000088927,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "retailgpt.md",
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "What is the eight-week error of the forest?",
+      "source": "forecast_engineering.md",
+      "rank": 5,
+      "latency_ms": 0.27439400000162095,
+      "returned_sources": [
+        "recommender_evaluation.md",
+        "forecast_promotion.md",
+        "customer_segment_stability.md",
+        "forecast_promotion.md",
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "How do stockouts distort recorded demand?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.2591500000050928,
+      "returned_sources": [
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "What does the readiness endpoint check?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.2550650000046062,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "When do forecast counters reset?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.3088950000034174,
+      "returned_sources": [
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "What does the release manifest fingerprint?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.26993699999877663,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Which horizon uses the previous week as lowest-error estimate?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.26658199999474164,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "retailgpt.md",
+        "forecast_promotion.md",
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "How does the forecast reuse earlier estimates?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.25939100000016424,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "What is the last-week MAE at horizon seven?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.2739829999995891,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "forecast_promotion.md",
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "Which saved model wins at five weeks?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.25493500000095537,
+      "returned_sources": [
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "What happens when an artifact cannot load?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.25190000000918644,
+      "returned_sources": [
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "What does the metrics endpoint summarize?",
+      "source": "forecast_engineering.md",
+      "rank": 4,
+      "latency_ms": 0.25051800000142066,
+      "returned_sources": [
+        "recommender_evaluation.md",
+        "forecast_promotion.md",
+        "customer_segment_stability.md",
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "How can I compare methods across equal horizons?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.2680340000011938,
+      "returned_sources": [
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "How much must the LSTM improve over the release baseline?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.2613240000073347,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "forecast_engineering.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "What is needed to connect the hosted dashboard to an API?",
+      "source": "forecast_engineering.md",
+      "rank": 1,
+      "latency_ms": 0.26245499999788535,
+      "returned_sources": [
+        "forecast_engineering.md",
+        "retailgpt.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Why was the experimental forecast held back?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.263125999993008,
+      "returned_sources": [
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "What is the incumbent-relative improvement gate?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.2572880000002442,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "What coverage must a candidate achieve?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.2517599999976028,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "What if the new algorithm requires longer histories?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.255324999997697,
+      "returned_sources": [
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Which latency budget applies to a candidate?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.2670420000043805,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "forecast_engineering.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "How many timed repetitions are required for promotion?",
+      "source": "forecast_promotion.md",
+      "rank": null,
+      "latency_ms": 0.2651300000025003,
+      "returned_sources": []
+    },
+    {
+      "question": "What is the permitted candidate p95 ratio?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.26657100001159506,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "What are the paired-row counts in the promotion review?",
+      "source": "forecast_promotion.md",
+      "rank": 2,
+      "latency_ms": 0.26166399999283385,
+      "returned_sources": [
+        "recommender_evaluation.md",
+        "forecast_promotion.md",
+        "forecast_engineering.md",
+        "forecast_promotion.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "What RMSE did the experimental approach attain?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.26471900000046844,
+      "returned_sources": [
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Why are fold-specific winners not deployable?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.25696699999855355,
+      "returned_sources": [
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "What is the moving average RMSE comparator?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.2557759999888276,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Which bundle information is needed for rollback?",
+      "source": "forecast_promotion.md",
+      "rank": null,
+      "latency_ms": 0.2579490000016449,
+      "returned_sources": []
+    },
+    {
+      "question": "How should a candidate support horizons two through eight?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.26993699999877663,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "How is candidate coverage calculated?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.2507380000054127,
+      "returned_sources": [
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "What must happen before reserved test evaluation?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.2524410000006583,
+      "returned_sources": [
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Which model remains in service after the hold decision?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.25492400000359794,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "retailgpt.md",
+        "forecast_engineering.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "What hardware setup is required for fair runtime comparison?",
+      "source": "forecast_promotion.md",
+      "rank": null,
+      "latency_ms": 0.27054699999951026,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "What forecasts must agree within numerical tolerance?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.25436299999626044,
+      "returned_sources": [
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "How are missing candidate rows handled?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.24900500000057946,
+      "returned_sources": [
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Can the offline promotion command change the release?",
+      "source": "forecast_promotion.md",
+      "rank": 1,
+      "latency_ms": 0.25489499999764575,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "forecast_engineering.md",
+        "forecast_promotion.md",
+        "forecast_promotion.md",
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "How were the three purchase windows constructed?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.26897600000097555,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "How is a returning buyer identified?",
+      "source": "recommender_evaluation.md",
+      "rank": null,
+      "latency_ms": 0.25084799999319785,
+      "returned_sources": []
+    },
+    {
+      "question": "Who counts as a cold-start customer?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.24819399999387315,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "Can anonymous baskets contribute to training counts?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.24962599999867052,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "Why are anonymous holdout lines excluded?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.2533920000047374,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "What counts as a novel item?",
+      "source": "recommender_evaluation.md",
+      "rank": null,
+      "latency_ms": 0.24643099999366314,
+      "returned_sources": []
+    },
+    {
+      "question": "What happens to products first seen during holdout?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.2511080000004995,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "How are customer-window observations averaged?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.25716700000089077,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "Why does normalized discounted cumulative gain reward ranking?",
+      "source": "recommender_evaluation.md",
+      "rank": null,
+      "latency_ms": 0.2550239999976611,
+      "returned_sources": []
+    },
+    {
+      "question": "What is target catalog coverage?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.24595099999658032,
+      "returned_sources": [
+        "recommender_evaluation.md",
+        "recommender_evaluation.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "How is recommendation catalog coverage pooled?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.24791399999912755,
+      "returned_sources": [
+        "recommender_evaluation.md",
+        "recommender_evaluation.md",
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "How many returning customer-windows were scored?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.2601319999939733,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "How many cold-start customer-windows were scored?",
+      "source": "recommender_evaluation.md",
+      "rank": null,
+      "latency_ms": 0.25340199999845936,
+      "returned_sources": []
+    },
+    {
+      "question": "What recall did co-purchase achieve for returning buyers?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.253962999991586,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "How does the popularity baseline compare for returning buyers?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.2536829999968404,
+      "returned_sources": [
+        "recommender_evaluation.md",
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "Why do cold-start methods tie?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.2571779999982482,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "What cold-start nDCG was measured?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.25339199999052653,
+      "returned_sources": [
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "Did the last window reproduce the published precision?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.25759800000457744,
+      "returned_sources": [
+        "recommender_evaluation.md",
+        "customer_segment_stability.md",
+        "recommender_evaluation.md",
+        "forecast_engineering.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Does this evaluation measure real conversion?",
+      "source": "recommender_evaluation.md",
+      "rank": null,
+      "latency_ms": 0.25153900000418616,
+      "returned_sources": [
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Did the published ranking artifact change?",
+      "source": "recommender_evaluation.md",
+      "rank": 1,
+      "latency_ms": 0.2634570000026315,
+      "returned_sources": [
+        "recommender_evaluation.md",
+        "customer_segment_stability.md",
+        "forecast_promotion.md",
+        "customer_segment_stability.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "How many assignments were reproduced by K-Means?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.25429299999757404,
+      "returned_sources": [
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "How many random starts were assessed?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.2522410000125319,
+      "returned_sources": [
+        "customer_segment_stability.md",
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "How many customers were sampled per trial?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.25053699999944,
+      "returned_sources": [
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "Were omitted customers scored after refitting?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.26542000000517874,
+      "returned_sources": [
+        "customer_segment_stability.md",
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "How were cluster labels aligned?",
+      "source": "customer_segment_stability.md",
+      "rank": null,
+      "latency_ms": 0.24947600000757575,
+      "returned_sources": []
+    },
+    {
+      "question": "Which segment has the lowest membership stability?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.2524699999923996,
+      "returned_sources": [
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "How many less recent buyers were identified?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.24969599999735692,
+      "returned_sources": [
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "What is the median spend of recent repeat buyers?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.26940600000102677,
+      "returned_sources": [
+        "customer_segment_stability.md",
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "What is the high-spender group size?",
+      "source": "customer_segment_stability.md",
+      "rank": null,
+      "latency_ms": 0.25234000000295964,
+      "returned_sources": [
+        "recommender_evaluation.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "What is the Jaccard flag threshold?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.24851399999192836,
+      "returned_sources": [
+        "customer_segment_stability.md",
+        "recommender_evaluation.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "How is Jaccard membership overlap defined?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.25211899999533216,
+      "returned_sources": [
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "Which groups cleared the overlap threshold every time?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.2664510000016662,
+      "returned_sources": [
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "How many high-spender sample trials fell below threshold?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.2558749999934662,
+      "returned_sources": [
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "How many original high spenders remained in the smallest refit?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.25909999999385036,
+      "returned_sources": [
+        "customer_segment_stability.md",
+        "customer_segment_stability.md",
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "What was the range of agreement across random starts?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.25465299999893887,
+      "returned_sources": [
+        "customer_segment_stability.md",
+        "customer_segment_stability.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "What was the range of agreement across sample trials?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.2652400000044963,
+      "returned_sources": [
+        "customer_segment_stability.md",
+        "customer_segment_stability.md",
+        "forecast_promotion.md",
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "Why can aggregate agreement conceal instability?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.2498970000033296,
+      "returned_sources": [
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "Does the audit demonstrate stability over later periods?",
+      "source": "customer_segment_stability.md",
+      "rank": 1,
+      "latency_ms": 0.2533709999994471,
+      "returned_sources": [
+        "customer_segment_stability.md"
+      ]
+    },
+    {
+      "question": "Which inputs are hashed by the stability command?",
+      "source": "customer_segment_stability.md",
+      "rank": 3,
+      "latency_ms": 0.2503970000020672,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "forecast_promotion.md",
+        "customer_segment_stability.md",
+        "customer_segment_stability.md",
+        "recommender_evaluation.md"
+      ]
+    },
+    {
+      "question": "What was the lowest overlap for the frequent high-spend group?",
+      "source": "customer_segment_stability.md",
+      "rank": 2,
+      "latency_ms": 0.26836400000718186,
+      "returned_sources": [
+        "forecast_promotion.md",
+        "customer_segment_stability.md",
+        "customer_segment_stability.md",
+        "forecast_engineering.md",
+        "forecast_promotion.md"
+      ]
+    },
+    {
+      "question": "Which provider endpoint is permitted for optional summaries?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.25247099999603506,
+      "returned_sources": [
+        "retailgpt.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Can the client fall back to paid routing?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.25122899999985293,
+      "returned_sources": [
+        "retailgpt.md",
+        "retailgpt.md",
+        "retailgpt.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Where should the OpenRouter key be configured?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.26312699999664346,
+      "returned_sources": [
+        "retailgpt.md",
+        "retailgpt.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Are environment template files automatically loaded?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.25867900001230737,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "How many retries are allowed?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.252199999991376,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "What is the largest individual retry delay?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.2516600000035396,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "What happens when Retry-After exceeds the budget?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.26231500000051255,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Are malformed provider responses retried?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.25242999998909,
+      "returned_sources": [
+        "retailgpt.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Do phase timeouts guarantee an end-to-end deadline?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.2517390000065234,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Are provider credentials exposed in public errors?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.249847000006298,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Does the provider client store conversation history?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.2598319999975729,
+      "returned_sources": [
+        "retailgpt.md",
+        "retailgpt.md",
+        "retailgpt.md",
+        "retailgpt.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Do offline contract tests need real credentials?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.2534620000034238,
+      "returned_sources": [
+        "retailgpt.md",
+        "retailgpt.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "What happens if free models are rate limited?",
+      "source": "retailgpt.md",
+      "rank": null,
+      "latency_ms": 0.24973600000066654,
+      "returned_sources": [
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "Where does the dashboard chat launcher appear?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.24960599999701572,
+      "returned_sources": [
+        "retailgpt.md",
+        "retailgpt.md",
+        "retailgpt.md",
+        "forecast_engineering.md"
+      ]
+    },
+    {
+      "question": "Can RetailGPT execute arbitrary SQL?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.2567769999899383,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "Are customer-specific recommendations sent to the remote provider?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.2580590000036409,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "What happens when remote summaries are disabled?",
+      "source": "retailgpt.md",
+      "rank": null,
+      "latency_ms": 0.24834399999917878,
+      "returned_sources": []
+    },
+    {
+      "question": "Which token protects the optional chat endpoint?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.2485239999998612,
+      "returned_sources": [
+        "retailgpt.md",
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "What happens to chat if its token is missing?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.262605000003191,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    },
+    {
+      "question": "What settings enable live read-only MCP reports?",
+      "source": "retailgpt.md",
+      "rank": 1,
+      "latency_ms": 0.25333199999977296,
+      "returned_sources": [
+        "retailgpt.md"
+      ]
+    }
+  ]
+}
