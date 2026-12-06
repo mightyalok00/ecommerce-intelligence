@@ -38,6 +38,27 @@ class MultiObjectiveTests(unittest.TestCase):
         self.assertLess(result["calibration_end"],result["assessment_start"])
         self.assertFalse(independent_gate({"historical_gate":True},fresh_data_verified=True)["promote"])
 
+    def test_volume_router_uses_selection_cutoff_on_paired_assessment_rows(self):
+        days = pd.date_range("2020-01-06", periods=8, freq="7D")
+        frame = pd.DataFrame([
+            {"target": day, "origin": day - pd.Timedelta(weeks=1), "actual": 10,
+             "baseline": 13, "forest": 13, "lstm": 10 if low else 14,
+             "moving_average": 14 if low else 10, "zero_weeks": 0,
+             "volume": 1 if low else (9 if day < days[2] else 20)}
+            for day in days
+            for low in (True, False)
+            for _ in range(125)
+        ])
+        scored = evaluate_horizon(frame, 1)
+        route = scored["metrics"]["volume_baseline_router"]
+        self.assertEqual(route["selection_median_units"], 5)
+        self.assertEqual(route["assessment_lstm_rows"], 375)
+        self.assertEqual(route["assessment_moving_average_rows"], 375)
+        self.assertEqual(route["mae"], 0)
+        self.assertEqual(route["rmse"], 0)
+        self.assertTrue(route["historical_gate"])
+        self.assertFalse(independent_gate(route)["promote"])
+
     def test_sparse_horizon(self):
         frame = pd.DataFrame({"target":pd.date_range("2020-01-01",periods=2)})
         self.assertEqual(evaluate_horizon(frame,8)["status"],"insufficient_dates")

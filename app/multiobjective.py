@@ -118,6 +118,21 @@ def evaluate_horizon(frame, horizon):
         for name in ("baseline", "forest", "lstm", "moving_average")
     }
     comparators = {name: scores(test.actual, values) for name, values in predictions.items()}
+    # The cutoff comes from selection-period volumes. Assessment sales only score the route.
+    lower_volume = test.volume.to_numpy() <= policy["threshold"]
+    routed = np.where(lower_volume, predictions["lstm"], predictions["moving_average"])
+    predictions["volume_baseline_router"] = routed
+    route_scores = scores(test.actual, routed)
+    outputs["volume_baseline_router"] = {
+        **route_scores,
+        "selection_median_units": policy["threshold"],
+        "assessment_lstm_rows": int(lower_volume.sum()),
+        "assessment_moving_average_rows": int((~lower_volume).sum()),
+        "historical_gate": bool(
+            promotion_gate(route_scores, comparators["lstm"], comparators["baseline"])
+            and promotion_gate(route_scores, comparators["lstm"], comparators["moving_average"])
+        ),
+    }
     for name, offset in (("dynamic", 0.0), ("corrected", bias)):
         cp = np.maximum(0, predict(cal, policy)+offset)
         tp = np.maximum(0, predict(test, policy)+offset)

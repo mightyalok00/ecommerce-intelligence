@@ -34,3 +34,14 @@ Cohorts use the four weeks through the forecast origin. The volume split is the 
 The completed comparison favors the four-week average as the first strategy to test on fresh data. Freeze its four-week window before seeing new outcomes. Use the incumbent for any request without the necessary history and report each fallback. Compare the full route with the incumbent and last-week forecast on common product-weeks at horizons 1 through 8. Keep the corrected blend as a historical shadow comparison. Any future blended candidate should also pass the existing moving-average comparison.
 
 The repo's outcome data ends on 28 November 2011. Independent validation needs newly supplied weekly sales with product codes, week start dates, and units sold, plus enough preceding history and forecast origins to observe all eight horizons. Before considering release, report MAE, RMSE, coverage and fallback use by horizon. Apply the incumbent accuracy and coverage requirements, clean-container API compatibility and rollback checks, and matched p95 latency budget from the [release gates](forecast_promotion.md). The production route and artifacts stay in service while fresh validation is pending.
+
+### Volume-based forecast candidate
+
+On each horizon, the candidate uses LSTM when mean sales over the four weeks through the forecast origin are at or below the selection-period median (3.875 units in this snapshot). Above that cutoff, it uses the four-week moving average. The cutoff is estimated before scoring the assessment rows. This design was motivated by previously inspected cohort results.
+
+| Horizon | Paired rows | Router MAE / RMSE | Four-week average MAE / RMSE |
+| --- | ---: | ---: | ---: |
+| 1 week | 11,506 | 24.354 / 73.421 | 24.356 / 73.421 |
+| 2 weeks | 3,834 | 23.712 / 73.151 | 23.713 / 73.151 |
+
+The router lowered MAE by under 0.002 units at each horizon. Its unrounded RMSE was slightly higher than the moving average at both horizons, so it failed the historical gate. The moving average remains the simpler candidate for independent evaluation. This comparison does not change the serving route or model artifacts.
