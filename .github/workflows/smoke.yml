@@ -31,6 +31,9 @@ jobs:
       - name: Evaluate frozen adaptive intelligence candidates
         run: python -m scripts.evaluate_adaptive_engine
 
+      - name: Benchmark constrained multi-horizon optimization
+        run: python -m scripts.evaluate_multiobjective
+
       - name: Reproduce a forecast from raw sample data
         run: python scripts/check_small_reproduction.py
 

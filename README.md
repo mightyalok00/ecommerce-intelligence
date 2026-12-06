@@ -225,3 +225,7 @@ RetailGPT now includes an optional bottom-right chat launcher, read-only evidenc
 ## Adaptive hybrid intelligence (experimental)
 
 The dashboard includes opt-in shadow previews without retraining. See [evaluation and promotion limits](reports/adaptive_engine.md). Run `python -m scripts.evaluate_adaptive_engine` for retrospective results.
+
+## Multi-objective optimization
+
+Frozen inference only. SLSQP minimizes selection MAE subject to best individual selection RMSE, with feasible single-model fallback. Per-horizon volume groups use pooled weights below 200 rows. Median residual correction is a separate shadow candidate. Calibration and assessment origins cannot precede previous phase final targets. Final eight historical target weeks are already inspected; longer horizons may lack enough disjoint origins and are explicitly skipped, not assigned invented intervals. Recommendation evaluation accepts only purchases after the frozen artifact cutoff; no such new outcomes are supplied. The existing recommendation reports remain retrospective. No automatic promotion. Run `python -m scripts.evaluate_multiobjective` for measured historical metrics. No new paid dependencies, no base-model training.

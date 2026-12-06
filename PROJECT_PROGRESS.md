@@ -260,3 +260,7 @@ Added normalized input, secret-safe history, bounded cached hybrid retrieval wit
 ## Adaptive hybrid intelligence shadow engine
 
 Added frozen-model volume routing, one-week convex ensemble, residual calibration, recommendation rank blend, segment distance flags and chronological retrospective evaluation. Candidates remain shadow-only pending fresh independent outcomes. Production API, RetailGPT and artifacts unchanged.
+
+## Multi-objective optimization
+
+Frozen inference only. SLSQP minimizes selection MAE subject to best individual selection RMSE, with feasible single-model fallback. Per-horizon volume groups use pooled weights below 200 rows. Median residual correction is a separate shadow candidate. Calibration and assessment origins cannot precede previous phase final targets. Final eight historical target weeks are already inspected; longer horizons may lack enough disjoint origins and are explicitly skipped, not assigned invented intervals. Recommendation evaluation accepts only purchases after the frozen artifact cutoff; no such new outcomes are supplied. The existing recommendation reports remain retrospective. No automatic promotion. Run `python -m scripts.evaluate_multiobjective` for measured historical metrics. No new paid dependencies, no base-model training.
