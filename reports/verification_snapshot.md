@@ -14,7 +14,7 @@ The public Streamlit executive overview rendered successfully on 6 December. The
 | Average order value shown in dashboard | £534.40 |
 | Original invoice lines | 541,909 |
 
-The dashboard's average order value is its displayed measure; do not derive it by dividing net sales by purchase orders without checking the measure definition. Hosted MySQL, authenticated chat and all interactive pages were not exercised in this check.
+The dashboard's average order value is its displayed measure; do not derive it by dividing net sales by purchase orders without checking the measure definition. Hosted MySQL, authenticated chat and all interactive pages were not exercised in this check. See the [live executive overview capture](demo/2026-12-06-executive-overview.png).
 
 ## Model results
 
@@ -59,3 +59,5 @@ python -m unittest discover -s tests -v
 ```
 
 The existing small reproduction test fits a temporary model in an isolated directory; it does not replace the published model files.
+
+The documentation revision [`1a7e071`](https://github.com/mightyalok00/ecommerce-intelligence/commit/1a7e0712886acadda6448112aae615420e8f3d80) also passed [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47630693691), [MySQL integration](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47630693595) and [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47630693620). The application revision and its benchmark provenance above are unchanged.

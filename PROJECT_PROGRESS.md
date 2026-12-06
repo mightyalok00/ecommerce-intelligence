@@ -268,3 +268,7 @@ Frozen inference only. SLSQP minimizes selection MAE subject to best individual 
 ## 6 December — frozen-model validation and documentation
 
 The robustness audit ran on `f08ca0d`: 139 tests and three CI workflows passed. All five model artifacts were unchanged. The public executive overview rendered from the saved snapshot. The [verification snapshot](reports/verification_snapshot.md) consolidates measured results and distinguishes historical accuracy, synthetic robustness and unverified hosted behavior. Existing demo captures are retained until new images can be verified and stored.
+
+## 6 December — portfolio capture
+
+Captured the public executive overview and stored the PNG in `reports/demo/`. The README gallery links the new capture separately from archived views. The previous documentation revision passed all three CI workflows. No application or model files changed.

@@ -44,3 +44,7 @@ Captured from the updated local dashboard on 6 December 2026. The forecast used 
 - [RetailGPT forecast answer](demo/demo_08_retailgpt.jpg)
 
 Use the [local setup](../README.md#run-the-dashboard-locally) if the hosted app requires sign-in.
+
+## Current dashboard evidence
+
+[Live executive overview capture, 6 December 2026](demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). Other demo images are archived captures, not current screenshots. Interactive navigation could not be verified in the capture session. See the [verification snapshot](verification_snapshot.md) for benchmark provenance and outstanding checks.

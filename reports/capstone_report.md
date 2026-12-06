@@ -70,3 +70,7 @@ The UCI workbook contains customer identifiers and purchase histories. The proje
 4. **Monitor incoming data and model performance.** Check for missing customer IDs, shifts in weekly sales, and growing forecast error after actuals arrive. Record model versions and prediction timestamps so results can be traced across sessions.
 
 See data_dictionary.md, database_er_diagram.md, and the training notebooks for detailed definitions and results.
+
+## Current dashboard evidence
+
+[Live executive overview capture, 6 December 2026](demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). Other demo images are archived captures, not current screenshots. Interactive navigation could not be verified in the capture session. See the [verification snapshot](verification_snapshot.md) for benchmark provenance and outstanding checks.

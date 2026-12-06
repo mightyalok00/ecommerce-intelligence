@@ -61,3 +61,7 @@ Historical handoff reviewed on 5 December 2026. The [project log](../PROJECT_PRO
 ## 6 December verification
 
 139 tests passed (17.944 seconds); all three CI workflows passed at `f08ca0d`. All five released artifact hashes were unchanged. See the [measured robustness, data drift and retrieval results](verification_snapshot.md). The earlier self-assessment and reproduction records above describe their original dates.
+
+## Current dashboard evidence
+
+[Live executive overview capture, 6 December 2026](demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). Other demo images are archived captures, not current screenshots. Interactive navigation could not be verified in the capture session. See the [verification snapshot](verification_snapshot.md) for benchmark provenance and outstanding checks.

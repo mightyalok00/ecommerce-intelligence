@@ -11,3 +11,7 @@
 | Optional MySQL MCP extension | [Setup and verification](../mcp_server/README.md), [MCP tools](../mcp_server/mysql_server.py), [FastAPI connection](../api/mysql_reports.py) |
 | Final report | [Methods, architecture, results, limitations, privacy, and next steps](capstone_report.md) |
 | Short live demonstration | Presentation pending. [Demo outline](demo_outline.md) and [PowerPoint](../Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx). Present one SQL query, one Random Forest prediction, and one LSTM forecast live. |
+
+## Current dashboard evidence
+
+[Live executive overview capture, 6 December 2026](demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). Other demo images are archived captures, not current screenshots. Interactive navigation could not be verified in the capture session. See the [verification snapshot](verification_snapshot.md) for benchmark provenance and outstanding checks.

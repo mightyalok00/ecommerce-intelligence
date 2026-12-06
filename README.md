@@ -58,7 +58,9 @@ The public [Streamlit dashboard](https://eecommerce-intelligence.streamlit.app/)
 
 ### Dashboard gallery
 
-Existing checked-in captures illustrate the application; they are not presented as newly captured screenshots.
+![Executive overview of the live dashboard, captured 6 December 2026](reports/demo/2026-12-06-executive-overview.png)
+
+The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). Other demo images are archived captures, not current screenshots. Interactive navigation could not be verified in the capture session.
 
 | Sales overview | Customer segmentation |
 | --- | --- |
@@ -66,7 +68,7 @@ Existing checked-in captures illustrate the application; they are not presented 
 | **Demand forecasting** | **RetailGPT** |
 | ![Historical forecast capture](reports/demo/demo_05_demand_forecast.jpg) | ![Historical RetailGPT capture](reports/demo/demo_08_retailgpt.jpg) |
 
-[All demo captures](reports/demo/) · [Demo outline](reports/demo_outline.md)
+[All demo captures](reports/demo/) · [Capture notes](reports/demo/README.md) · [Demo outline](reports/demo_outline.md)
 
 ## Project map
 

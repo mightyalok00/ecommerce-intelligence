@@ -38,3 +38,7 @@ LSTM reduces MAE by 11.62% relative to last week. Recommendation Precision@10 is
 The dataset is historical and forecasts estimate observed sales, not inventory-aware demand. Isolated integration and rollback success are not guarantees of hosted availability.
 
 See the [6 December verification snapshot](reports/verification_snapshot.md) for the current benchmark results and open limitations.
+
+## Current dashboard evidence
+
+[Live executive overview capture, 6 December 2026](reports/demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). Other demo images are archived captures, not current screenshots. Interactive navigation could not be verified in the capture session. See the [verification snapshot](reports/verification_snapshot.md) for benchmark provenance and outstanding checks.
