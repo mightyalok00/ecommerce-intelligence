@@ -28,6 +28,16 @@ jobs:
       - name: Evaluate RetailGPT document retrieval
         run: python -m scripts.evaluate_retailgpt_rag
 
+      - name: Evaluate 100 labelled RetailGPT retrieval questions
+        run: python -m scripts.evaluate_retailgpt_100
+
+      - name: Benchmark frozen forecast API under concurrent requests
+        env:
+          TF_NUM_INTRAOP_THREADS: "2"
+          TF_NUM_INTEROP_THREADS: "2"
+          OMP_NUM_THREADS: "2"
+        run: python -m scripts.benchmark_frozen_api
+
       - name: Evaluate frozen adaptive intelligence candidates
         run: python -m scripts.evaluate_adaptive_engine
 
