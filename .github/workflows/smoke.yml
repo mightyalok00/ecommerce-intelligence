@@ -28,6 +28,9 @@ jobs:
       - name: Evaluate RetailGPT document retrieval
         run: python -m scripts.evaluate_retailgpt_rag
 
+      - name: Evaluate frozen adaptive intelligence candidates
+        run: python -m scripts.evaluate_adaptive_engine
+
       - name: Reproduce a forecast from raw sample data
         run: python scripts/check_small_reproduction.py
 

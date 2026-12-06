@@ -256,3 +256,7 @@ Added catalog-driven zero-price text model selection for analytics, reasoning an
 ## RetailGPT four-step NLP upgrade
 
 Added normalized input, secret-safe history, bounded cached hybrid retrieval with opt-in offline pretrained MiniLM, conservative evidence-ID JSON decoding, and regression/evaluation tests. The default cloud installation remains lightweight and uses lexical retrieval. No fitted retail model or scaler changed. Real pretrained encoder and hosted inference verification are separate from mocked tests.
+
+## Adaptive hybrid intelligence shadow engine
+
+Added frozen-model volume routing, one-week convex ensemble, residual calibration, recommendation rank blend, segment distance flags and chronological retrospective evaluation. Candidates remain shadow-only pending fresh independent outcomes. Production API, RetailGPT and artifacts unchanged.

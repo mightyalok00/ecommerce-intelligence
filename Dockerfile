@@ -12,6 +12,7 @@ COPY artifacts/weekly_random_forest_v1.joblib artifacts/weekly_lstm_v1.keras art
 CMD ["sh", "-c", "exec python -m uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
 
 FROM forecast-api AS dashboard
+COPY training ./training
 COPY deploy ./deploy
 COPY .streamlit ./.streamlit
 COPY import/online_retail.tsv ./import/online_retail.tsv

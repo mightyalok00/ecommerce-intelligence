@@ -42,3 +42,8 @@
 !reports/forecast_promotion.md
 !reports/recommender_evaluation.md
 !reports/customer_segment_stability.md
+
+!training/
+!training/__init__.py
+!training/recommender.py
+!reports/recommender_coverage_summary.csv

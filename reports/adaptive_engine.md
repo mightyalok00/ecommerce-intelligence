@@ -1,0 +1,12 @@
+# Adaptive hybrid intelligence engine
+
+Six no-retraining upgrades are available in shadow mode. The production forecast API and RetailGPT are unchanged. The dashboard offers opt-in previews for forecast candidates, segmentation flags and recommendation ranking.
+
+1. Volume router: select one of three frozen forecasts using the median prior four-week mean and minimum selection MAE. A separate exploratory horizon route uses the previously reported LSTM weeks 1–5 and baseline weeks 6–8; it is not an independent validation result.
+2. Convex ensemble: grid of nonnegative weights summing to one, optimized on early selection weeks only. One-week application only. No model coefficients are changed.
+3. Conformal-style interval: finite-sample absolute-residual radius on disjoint middle weeks; report late-week coverage and width. Weekly/product dependence and distribution drift prevent a guaranteed nominal coverage claim. No multiweek interval is extrapolated.
+4. Recommendation reranking: frozen co-purchase pool, reciprocal rank blending of relevance and popularity, seen/duplicate filtering. Prior recency-weighted candidate and diversity trade-off are separately audited from existing reports; the new rank blend is not evaluated by those reports. New candidate remains shadow-only. No additional model fitting.
+5. Segment reliability: frozen pipeline distances, per-cluster 95th-percentile snapshot radius, relative nearest/second-nearest margin below 0.10. These are descriptive indicators, not probabilities or independently calibrated outlier rates.
+6. Evaluation: run python -m scripts.evaluate_adaptive_engine. Early selection, middle calibration and late assessment have disjoint target weeks in saved one-week predictions. Forecast candidates must strictly beat both baseline and incumbent MAE without worse RMSE; recommendation candidates require no degradation of precision/recall/nDCG and strict recall improvement. Every candidate remains shadow-only regardless of retrospective gate, because the dataset has already been inspected. Fresh chronological outcomes with frozen models are required for genuine independent promotion. No new data was supplied. All five model artifacts stay untouched. CI executes the evaluation, not training.
+
+The historical policy is computed lazily and cached in-process; previewing all three forecasts costs more than a single model. No production latency improvement is asserted. No paid dependencies or API credentials are required.

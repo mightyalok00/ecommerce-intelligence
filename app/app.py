@@ -16,6 +16,7 @@ from monitoring import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.adaptive_serving import forecast_preview, historical_policy, segment_snapshot, recommendation_preview, recommendation_audit
 
 st.set_page_config(page_title="Retail Intelligence", page_icon=":material/monitoring:", layout="wide")
 
@@ -181,6 +182,14 @@ def segmentation():
     a.metric("Days since purchase", int(row["recency_days"]))
     b.metric("Purchase orders", int(row["frequency"]))
     c.metric("Net spend", f"£{row['monetary']:,.2f}")
+    with st.expander("Experimental cluster reliability"):
+        if st.checkbox("Calculate frozen-model distance flags", key="segment_shadow"):
+            try:
+                flags = segment_snapshot()
+                st.dataframe(flags.loc[flags["CustomerID"].eq(customer)], hide_index=True)
+                st.caption("Snapshot-relative distances and margins, not probabilities.")
+            except (OSError, ValueError, RuntimeError, ImportError, KeyError):
+                st.info("Reliability preview unavailable.")
     st.subheader("Customers per group")
     chart(px.bar(profiles, x="Group", y="customers", color="Group",
                  color_discrete_sequence=[TEAL, BLUE, CORAL], labels={"Group":"", "customers":"Customers"}))
@@ -254,6 +263,15 @@ def demand():
         if method != "Last week" and horizon > 1:
             st.caption("After week one, the model feeds its earlier estimates into later weeks.")
         st.caption("The forecast estimates recorded sales. The source has no live stock or promotion data.")
+    with st.expander("Adaptive intelligence — shadow evaluation"):
+        if st.checkbox("Compare frozen-model candidates", key="forecast_shadow"):
+            try:
+                st.dataframe(forecast_preview(history, horizon), hide_index=True)
+                policy = historical_policy()
+                st.dataframe(pd.DataFrame(policy["metrics"]).T, hide_index=False)
+                st.caption("Exploratory only. The one-week ensemble and interval use separate historical selection/calibration weeks. Previously inspected data is not independent validation. Production forecasts are unchanged.")
+            except (OSError, ValueError, RuntimeError, ImportError, KeyError):
+                st.info("Shadow forecast unavailable.")
     st.subheader("Historical error at one week" if horizon == 1 else f"Historical error at week {horizon}")
     scores = saved_report("forecast_horizon_metrics.csv")
     scores = scores.loc[scores["horizon"].eq(horizon) & scores["volume_group"].eq("all")]
@@ -302,6 +320,14 @@ def recommendations():
         hide_index=True, alt="Ranked product suggestions with their source and supporting past purchase",
     )
     st.caption("The source records historical sales and does not include live inventory.")
+    with st.expander("Experimental recommendation reranking"):
+        if st.checkbox("Preview candidate ranking", key="recommendation_shadow"):
+            try:
+                st.dataframe(pd.DataFrame(recommendation_preview(customer)).head(count), hide_index=True)
+                st.write(recommendation_audit())
+                st.caption("Frozen-artifact candidate only; published ranking remains unchanged.")
+            except (OSError, ValueError, RuntimeError, ImportError, KeyError):
+                st.info("Candidate ranking unavailable.")
 
 MODEL_FILES = {
     "K-Means": ("customer_kmeans_v1.joblib",),
