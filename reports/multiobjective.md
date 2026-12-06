@@ -58,3 +58,13 @@ This fixed historical candidate uses only the four observations through each for
 The candidate improved one-week MAE by 5.16% against LSTM and 0.38% against the moving average. Two-week MAE improved by 14.95% and 0.59%, respectively. It passed the retrospective accuracy gate at both scored horizons. In the cohort with one to three zero weeks, it improved MAE versus the moving average from 10.16 to 9.84 at one week and from 10.73 to 10.25 at two weeks. In that cohort, LSTM still had lower RMSE at both horizons and lower MAE at two weeks.
 
 Freeze the rule above for a fresh-data comparison. The archived snapshot cannot establish independent accuracy or coverage at horizons 3–8. The candidate remains offline until fresh matched outcomes and the [release checks](forecast_promotion.md) are available.
+
+### Run the fresh-data check
+
+Use a CSV with `StockCode`, `week_start` and `units_sold`. Dates must be Mondays. Record zero only when the product was observed and sold no units, and omit unknown product-weeks. Choose the assessment start before inspecting forecast errors.
+
+```powershell
+python -m scripts.evaluate_fresh_forecast 'C:\path\weekly_sales.csv' --first-target 2026-08-03 > fresh_forecast_results.json
+```
+
+The first assessment target must be on or after 12 December 2011. Include four consecutive observed history weeks before the first target and at least nine weeks of outcomes so that the eight-week horizon can have two distinct forecast origins. Use more origins for a stronger evaluation. The evaluator uses only four recorded weeks through each origin and scores each method on identical observed product-weeks. It reports missing-history exclusions, MAE and RMSE by horizon, and hashes of the input, evaluation code and published LSTM files. A passing accuracy result still requires confirming data provenance, API compatibility, rollback and latency before release.
