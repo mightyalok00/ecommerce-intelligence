@@ -264,3 +264,7 @@ Added frozen-model volume routing, one-week convex ensemble, residual calibratio
 ## Multi-objective optimization
 
 Frozen inference only. SLSQP minimizes selection MAE subject to best individual selection RMSE, with feasible single-model fallback. Per-horizon volume groups use pooled weights below 200 rows. Median residual correction is a separate shadow candidate. Calibration and assessment origins cannot precede previous phase final targets. Final eight historical target weeks are already inspected; longer horizons may lack enough disjoint origins and are explicitly skipped, not assigned invented intervals. Recommendation evaluation accepts only purchases after the frozen artifact cutoff; no such new outcomes are supplied. The existing recommendation reports remain retrospective. No automatic promotion. Run `python -m scripts.evaluate_multiobjective` for measured historical metrics. No new paid dependencies, no base-model training.
+
+## 6 December — frozen-model validation and documentation
+
+The robustness audit ran on `f08ca0d`: 139 tests and three CI workflows passed. All five model artifacts were unchanged. The public executive overview rendered from the saved snapshot. The [verification snapshot](reports/verification_snapshot.md) consolidates measured results and distinguishes historical accuracy, synthetic robustness and unverified hosted behavior. Existing demo captures are retained until new images can be verified and stored.

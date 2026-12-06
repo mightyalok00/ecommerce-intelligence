@@ -1,6 +1,6 @@
 # Ecommerce Intelligence v1.0.0 — release candidate notes
 
-**Validated application revision:** `dcd9803cabf09805777307a9fd62d900233dcec5`
+**Validated application revision:** `f08ca0d72ce3638775b68916d58a76bbfb459116`
 
 **Release status:** Prepared, not published. A GitHub tag/release and repository protection settings require an administrator with the corresponding GitHub capabilities.
 
@@ -24,16 +24,17 @@ LSTM reduces MAE by 11.62% relative to last week. Recommendation Precision@10 is
 
 ## CI evidence
 
-- [Smoke tests](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47534576720): 76 tests passed, raw-data reproduction and standalone API container checks passed.
-- [MySQL integration](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47534576676): real disposable MySQL database, dashboard data path and both MCP reports passed.
-- [Deployment rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47534576731): candidate health, missing-model 503, known-good recovery and cleanup passed.
+- [Smoke tests](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47622762022): 139 tests passed, raw-data reproduction and standalone API container checks passed.
+- [MySQL integration](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47622762053): real disposable MySQL database, dashboard data path and both MCP reports passed.
+- [Deployment rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47622762116): candidate health, missing-model 503, known-good recovery and cleanup passed.
 - All five model artifacts unchanged from the previously verified release baseline.
 
 ## Remaining release operations
 
-- Verify the [hosted dashboard](https://eecommerce-intelligence.streamlit.app/) from a signed-out browser. The audit environment could not access either the dashboard or health URL. Hosted MySQL connectivity remains unverified.
-- Delete the two fully merged branches after confirming zero unique commits again.
+- The [hosted dashboard](https://eecommerce-intelligence.streamlit.app/) executive overview rendered on 6 December. Remaining interactive pages, hosted MySQL and authenticated chat require separate checks.
 - Configure main branch protection/rulesets requiring pull requests and the three CI jobs, blocking force pushes and deletion.
 - Publish tag and GitHub release `v1.0.0` targeting the validated revision above, or a later revision only after its CI passes.
 
 The dataset is historical and forecasts estimate observed sales, not inventory-aware demand. Isolated integration and rollback success are not guarantees of hosted availability.
+
+See the [6 December verification snapshot](reports/verification_snapshot.md) for the current benchmark results and open limitations.

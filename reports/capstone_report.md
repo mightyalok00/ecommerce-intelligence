@@ -48,6 +48,12 @@ The optional **MySQL reports** page calls FastAPI for monthly net sales and top 
 
 In a separate [historical benchmark](multiobjective.md), the four-week moving average beat the published LSTM on both MAE and RMSE at one week (24.36 and 73.42 versus 25.58 and 89.73) and two weeks (23.71 and 73.15 versus 27.72 and 101.15). LSTM had lower MAE on the lower-volume cohort at both horizons. The published LSTM remains in service while the moving-average strategy awaits independent validation on fresh sales across all eight horizons.
 
+## Verification after release
+
+On 6 December 2026, all 139 automated tests and three CI workflows passed. The public executive dashboard displayed £9,769,872.05 net sales, 19,960 purchase orders, 4,338 identified buyers and £534.40 average order value. Seven synthetic histories produced valid eight-horizon outputs for each forecasting method. Five invalid input cases were rejected; all five released model artifacts were unchanged. The [verification snapshot](verification_snapshot.md) includes measured timings, segmentation sensitivity, recommendation integrity and historical drift.
+
+The sparse-demand shadow candidate achieved 24.263 MAE / 73.313 RMSE at one week and 23.573 / 72.911 at two weeks on the previously inspected assessment cohorts. It remains offline; the published LSTM is unchanged.
+
 ## Limitations
 
 December 2011 is partial. Observed sales do not show inventory availability or unmet demand. Forecast metrics apply to one-week-ahead forecasts. Cluster labels are descriptive, and recommendation recall is low.

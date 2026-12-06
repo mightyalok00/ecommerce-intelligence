@@ -1,6 +1,6 @@
 # Ecommerce Intelligence submission audit
 
-The rubric self-assessment below was recorded on 4 December 2026. See the [final handoff](#final-handoff) for current verification. **Estimated score: 95/100.** This is a self-assessment.
+The rubric self-assessment below was recorded on 4 December 2026. See the [6 December verification snapshot](verification_snapshot.md) for current verification. **Estimated score: 95/100.** This is a self-assessment.
 
 | Rubric area | Score | Evidence and remaining checks |
 | --- | ---: | --- |
@@ -44,7 +44,7 @@ The script regenerated the basket and monthly revenue exports directly from that
 
 ## Final handoff
 
-Reviewed on 5 December 2026. The [project log](../PROJECT_PROGRESS.md) records all 24 repository steps. The released model files under `artifacts/` match pre-roadmap commit `d30d60d`. The experimental forecast and recommender results are documented in the [forecast promotion decision](forecast_promotion.md) and [recommendation coverage audit](recommender_coverage.md).
+Historical handoff reviewed on 5 December 2026. The [project log](../PROJECT_PROGRESS.md) records all 24 repository steps. The released model files under `artifacts/` match pre-roadmap commit `d30d60d`. The experimental forecast and recommender results are documented in the [forecast promotion decision](forecast_promotion.md) and [recommendation coverage audit](recommender_coverage.md).
 
 | Check | Evidence |
 | --- | --- |
@@ -55,5 +55,9 @@ Reviewed on 5 December 2026. The [project log](../PROJECT_PROGRESS.md) records a
 
 ### Open items
 
-- The hosted Streamlit URL redirected to sign-in. Verify reviewer access from an authorized account. The [local dashboard instructions](../README.md#run-the-dashboard-locally) and [screenshots](demo/) are available for the demo.
+- The hosted executive overview rendered successfully on 6 December 2026. Verify access from the reviewer's own session and exercise the remaining interactive pages; the [local dashboard instructions](../README.md#run-the-dashboard-locally) and [existing captures](demo/) remain available.
 - Present the walkthrough and submit the materials through the required course channel.
+
+## 6 December verification
+
+139 tests passed (17.944 seconds); all three CI workflows passed at `f08ca0d`. All five released artifact hashes were unchanged. See the [measured robustness, data drift and retrieval results](verification_snapshot.md). The earlier self-assessment and reproduction records above describe their original dates.

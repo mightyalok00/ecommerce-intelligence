@@ -10,26 +10,63 @@ A retail analytics app for three decisions: where sales changed, what to reorder
 
 [Capstone report](reports/capstone_report.md) · [Submission checklist](reports/submission_checklist.md) · [Final verification and handoff](reports/capstone_submission_audit.md#final-handoff) · [MySQL MCP setup](mcp_server/README.md)
 
-## What the project found
+## Results at a glance
 
-| Area | Result |
+A retail analytics application that connects transaction preparation, SQL reporting, customer segmentation, product-level forecasts, purchase-basket recommendations and a source-grounded assistant.
+
+| Business metric | Value |
+| --- | ---: |
+| Invoice lines in the source workbook | 541,909 |
+| Net sales | £9,769,872.05 |
+| Purchase orders | 19,960 |
+| Identified buyers | 4,338 |
+| Average order value (dashboard) | £534.40 |
+
+| Published model | Evaluation |
 | --- | --- |
-| Sales | **£9.77M net sales** across **19,960 purchase orders**. November 2011 led complete months with **£1.46M**. |
-| Customer segmentation | K-Means grouped **4,338 identified buyers** into three segments, including **34 frequent high spenders**. |
-| Forecasting | LSTM reduced one-week mean absolute error by **11.6%**, from **29.44 to 26.02 units** versus the last-week baseline on the same eight-week holdout. |
-| Recommendations | Co-purchase suggestions achieved **4.72% Precision@10**, compared with **3.05%** for the popularity baseline on 1,523 buyers. |
+| LSTM | MAE 26.02; RMSE 95.85; 11.62% lower MAE than last-week baseline |
+| Random Forest | MAE 28.95; RMSE 97.45 |
+| Last-week baseline | MAE 29.44; RMSE 109.42 |
+| K-Means | Three segments; silhouette 0.4439 |
+| Co-purchase recommender | Precision@10 4.72%; Recall@10 3.93% |
 
-The dataset covers **1 December 2010 to 9 December 2011**. December 2011 is partial. Forecasts estimate recorded sales, and the recommendation scores come from historical purchases.
+Forecast scores use the same 30,171 product-weeks on the published one-week holdout. The source covers December 2010 to December 2011; the final month is partial. The dashboard estimates recorded sales rather than inventory-aware demand.
 
-## Try the live demo
+## Engineering evidence
 
-Hosted reviewer access is not verified. If the link redirects to sign-in, use the local setup and the checked-in [demo screenshots](reports/demo/). The hosted demo is documented as snapshot-backed, not as a live MySQL deployment.
+| Check | Verified 6 Dec 2026 |
+| --- | --- |
+| Automated tests | 139 passed |
+| CI workflows | Smoke, MySQL integration and deployment rollback passed |
+| Frozen model integrity | All five artifacts unchanged |
+| Forecast stress scenarios | 175 valid outputs, including seven sparse-rule estimates |
+| Recommendation integrity | 210 valid outputs; no duplicates or previously purchased items |
+| Lexical RAG | Hit@2 87.5% on eight existing questions |
 
-1. In **Executive Overview**, select **France**. Open **SQL Analytics** to see monthly net sales and purchase orders.
-2. In **Demand Forecasting**, choose product `23166` and set the horizon to one week. Switch between **Random Forest** and **LSTM**, then check **Model Monitoring** for their prediction timestamps.
-3. In **Recommendations**, select customer `17850` to see suggested products and why they appear.
+[Verification snapshot](reports/verification_snapshot.md) · [Robustness methodology](reports/independent_validation.md) · [Forecast promotion decision](reports/forecast_promotion.md)
 
-![Streamlit Executive Overview showing sales, order, and buyer metrics](reports/streamlit_dashboard.jpg)
+Experimental forecast and recommendation candidates remain offline. New retail outcomes are needed for independent accuracy validation. The eight-question retrieval result is a smoke benchmark, not a measure of hosted LLM answer accuracy.
+
+## Walk through the application
+
+The public [Streamlit dashboard](https://eecommerce-intelligence.streamlit.app/) rendered its executive overview successfully on 6 December 2026. It uses the saved transaction snapshot. Hosted MySQL and authenticated chat were not tested in this check.
+
+1. Open **Executive overview** and choose France; compare monthly revenue and returns in **SQL analytics**.
+2. Open **Customer segmentation** to compare RFM profiles and **Recommendations** to inspect purchase-basket suggestions.
+3. Choose product `23166` in **Demand forecasting**, compare LSTM and Random Forest, then review forecast monitoring.
+4. Open **RetailGPT** to ask about historical sales or model results; inspect the cited source.
+
+### Dashboard gallery
+
+Existing checked-in captures illustrate the application; they are not presented as newly captured screenshots.
+
+| Sales overview | Customer segmentation |
+| --- | --- |
+| ![Historical executive dashboard capture](reports/demo/demo_01_overview_france.jpg) | ![Historical customer segmentation capture](reports/demo/demo_03_customer_segmentation.jpg) |
+| **Demand forecasting** | **RetailGPT** |
+| ![Historical forecast capture](reports/demo/demo_05_demand_forecast.jpg) | ![Historical RetailGPT capture](reports/demo/demo_08_retailgpt.jpg) |
+
+[All demo captures](reports/demo/) · [Demo outline](reports/demo_outline.md)
 
 ## Project map
 
