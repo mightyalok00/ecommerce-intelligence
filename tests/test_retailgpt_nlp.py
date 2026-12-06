@@ -40,8 +40,7 @@ class NLPTests(unittest.TestCase):
     def test_decoder(self):
         units = evidence_units("Historical report", [{"mae": 26.02}], "report.csv")
         result = decode_selection('{"evidence_ids":["E2"]}', units)
-        self.assertIn("26.02", result)
-        self.assertIn("[E2]", result)
+        self.assertEqual(result, ("E2",))
 
     def test_decoder_rejects_hallucinations(self):
         units = evidence_units("Report", [], "report.csv")

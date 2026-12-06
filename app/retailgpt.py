@@ -109,8 +109,15 @@ def evidence(question):
         return Reply("Published aggregate RFM customer segments. These groups describe historical behavior.", "customer_segment_profiles.csv",
                      read_rows("customer_segment_profiles.csv"), chart="segments"), True
     if route == "metrics":
-        return Reply("Published one-week forecast evaluation. Lower MAE and RMSE are better. Other horizons can rank differently.",
-                     "lstm_test_metrics.csv", read_rows("lstm_test_metrics.csv"), chart="metrics"), True
+        rows = read_rows("lstm_test_metrics.csv")
+        metrics = {row["model"]: row for row in rows}
+        lstm, forest = metrics["lstm"], metrics["random_forest"]
+        summary = (
+            f"On the published one-week test, LSTM scored {lstm['mae']:.2f} MAE and "
+            f"{lstm['rmse']:.2f} RMSE. Random Forest scored {forest['mae']:.2f} MAE and "
+            f"{forest['rmse']:.2f} RMSE. Lower values are better. Other horizons can rank differently."
+        )
+        return Reply(summary, "lstm_test_metrics.csv", rows, chart="metrics"), True
     if route in ("monthly_sales", "top_products"):
         rows = mcp_rows(route)
         if rows is not None:
@@ -155,7 +162,20 @@ def respond(question, *, api_key=None, use_llm=True):
         }.get(intent(question), "conversation"))
         if SECRET.search(generated.text) or SECRET.search(generated.model):
             raise OpenRouterError("invalid_response", "Unsafe model response.")
-        result.answer = decode_selection(generated.text, units) + "\n\nEvidence: " + result.answer
+        selected_ids = decode_selection(generated.text, units)
+        if result.chart != "metrics":
+            highlights = []
+            for evidence_id in selected_ids:
+                if evidence_id == "E1":
+                    continue
+                row = result.rows[int(evidence_id[1:]) - 2]
+                highlights.append(", ".join(
+                    f"{label.replace('_', ' ')}: {value:.2f}" if isinstance(value, float)
+                    else f"{label.replace('_', ' ')}: {value}"
+                    for label, value in row.items()
+                ))
+            if highlights:
+                result.answer += "\n\n" + "\n".join(highlights)
         result.provider = generated.model
     except OpenRouterError as error:
         if error.code == "rate_limited":

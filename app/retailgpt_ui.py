@@ -45,7 +45,7 @@ def show_reply(item):
 
 
 @st.dialog("RetailGPT · Retail analytics", width="large")
-def chat_dialog():
+def chat_dialog(forecast_context=None):
     history = st.session_state.setdefault("retailgpt_history", [])
     st.caption("Historical retail evidence. Public report summaries may be sent to OpenRouter; customer-specific and live MySQL results remain local. Do not enter secrets.")
     use_llm = st.checkbox("Use OpenRouter free AI summaries", value=True, key="retailgpt_use_llm")
@@ -61,7 +61,23 @@ def chat_dialog():
                 st.text(item["answer"])
             else:
                 show_reply(item)
-    question = st.chat_input("Ask about sales, forecasts or recommendations", max_chars=1000)
+    suggestions = [
+        ("Compare forecast models", "How did LSTM compare with Random Forest on MAE and RMSE?"),
+        ("Explain monthly sales", "Show monthly net sales."),
+        ("Summarize customer segments", "How do the three customer segments differ?"),
+    ]
+    if forecast_context:
+        product, weeks, model = forecast_context
+        suggestions.append((
+            "Forecast this product",
+            f"Forecast sales for product {product} for {weeks} weeks using {model}.",
+        ))
+    chosen = None
+    with st.container(horizontal=True, gap="small"):
+        for label, prompt in suggestions:
+            if st.button(label, key=f"retailgpt_suggestion_{label}"):
+                chosen = prompt
+    question = st.chat_input("Ask about sales, forecasts or recommendations", max_chars=1000) or chosen
     if question:
         with st.spinner("Retrieving retail evidence..."):
             result = respond(question, api_key=configured_key(), use_llm=use_llm)
@@ -76,7 +92,7 @@ def chat_dialog():
         st.rerun(scope="fragment")
 
 
-def launcher():
+def launcher(forecast_context=None):
     # The keyed container isolates the fixed-position styling from other widgets.
     icon = quote(FACE, safe="")
     st.html(f"""<style>
@@ -89,4 +105,4 @@ def launcher():
     </style>""")
     with st.container(key="retailgpt_launcher"):
         if st.button("Open RetailGPT chat", key="retailgpt_open", help="Ask RetailGPT"):
-            chat_dialog()
+            chat_dialog(forecast_context)

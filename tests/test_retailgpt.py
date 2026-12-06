@@ -26,6 +26,8 @@ class RetailGPTTests(unittest.TestCase):
         result = respond("Compare model MAE", use_llm=False)
         self.assertEqual(result.source, "lstm_test_metrics.csv")
         self.assertEqual(len(result.rows), 3)
+        self.assertIn("26.02 MAE and 95.85 RMSE", result.answer)
+        self.assertIn("28.95 MAE and 97.45 RMSE", result.answer)
 
     def test_monthly_sales(self):
         with patch("app.retailgpt.mcp_rows", return_value=None):
@@ -35,11 +37,14 @@ class RetailGPTTests(unittest.TestCase):
 
     def test_provider_only_receives_evidence(self):
         with patch("app.retailgpt.OpenRouterClient") as provider:
-            provider.return_value.complete.return_value = ChatResult('{"evidence_ids":["E1"]}', "mock:free")
+            provider.return_value.complete.return_value = ChatResult('{"evidence_ids":["E1","E2","E3"]}', "mock:free")
             result = respond("Compare model MAE private phrase", api_key="fake")
             sent = str(provider.return_value.complete.call_args)
         self.assertNotIn("private phrase", sent)
         self.assertEqual(result.provider, "mock:free")
+        self.assertIn("26.02 MAE", result.answer)
+        self.assertNotIn("[E", result.answer)
+        self.assertNotIn("{", result.answer)
 
     def test_customer_results_stay_local(self):
         with patch("app.retailgpt.evidence", return_value=(Reply("Local customer", "report"), False)), \

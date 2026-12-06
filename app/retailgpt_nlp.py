@@ -56,7 +56,7 @@ def evidence_units(answer, rows, source):
 
 
 def decode_selection(text, units):
-    """The LLM selects evidence IDs; only server-owned evidence becomes the answer."""
+    """Validate the evidence IDs selected by the provider."""
     if not isinstance(text, str) or len(text) > 4000 or SECRET.search(normalize_text(text)):
         raise ValueError("Invalid provider output.")
     def unique_pairs(pairs):
@@ -77,4 +77,4 @@ def decode_selection(text, units):
     allowed = {unit["id"]: unit for unit in units}
     if any(item not in allowed for item in ids):
         raise ValueError("Unknown evidence citation.")
-    return "\n".join(f"{allowed[item]['text']} [{item}]" for item in ids)
+    return tuple(ids)

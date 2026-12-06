@@ -177,7 +177,15 @@ def segmentation():
     customer = st.selectbox("Customer ID", sorted(customers["CustomerID"].unique()))
     row = customers.loc[customers["CustomerID"].eq(customer)].iloc[0]
     st.subheader(labels.get(row["segment"], f"Segment {row['segment']}"))
-    st.caption(f"Recency reference date: {row['reference_date']}.")
+    profile = profiles.loc[profiles["segment"].eq(row["segment"])].iloc[0]
+    st.caption(
+        f"This group's typical buyer last purchased {profile['median_days']:g} days before "
+        f"the reference date, placed {profile['median_orders']:g} orders, and spent "
+        f"£{profile['median_net_spend']:,.2f} net (group medians). "
+        f"Recency reference date: {row['reference_date']}."
+    )
+    if row["segment"] == 2:
+        st.caption(f"This small group has {profile['customers']:,} buyers and was sensitive to changes in the training sample.")
     a, b, c = st.columns(3)
     a.metric("Days since purchase", int(row["recency_days"]))
     b.metric("Purchase orders", int(row["frequency"]))
@@ -263,12 +271,33 @@ def demand():
         if method != "Last week" and horizon > 1:
             st.caption("After week one, the model feeds its earlier estimates into later weeks.")
         st.caption("The forecast estimates recorded sales. The source has no live stock or promotion data.")
+    with st.expander("Compare forecast models"):
+        if st.checkbox("Show forecasts side by side", key="forecast_comparison"):
+            try:
+                comparison = go.Figure()
+                comparison.add_scatter(x=recent["week_start"], y=recent["units_sold"],
+                                       name="Recorded sales", mode="lines+markers")
+                dates = future["week_start"]
+                for name in FORECAST_INPUTS:
+                    prediction = forecast(history, name, horizon)
+                    comparison.add_scatter(x=prediction["week_start"], y=prediction["units_sold"],
+                                           name=name, mode="lines+markers")
+                comparison.add_scatter(x=dates, y=[history["units_sold"].tail(4).mean()] * horizon,
+                                       name="Four-week moving average", mode="lines+markers")
+                comparison.update_layout(yaxis_title="Weekly units")
+                chart(comparison, alt="Recent sales and four forecasts for the selected product")
+                st.caption("Comparison runs locally. The moving average repeats the mean of the latest four recorded weeks.")
+            except (OSError, ValueError, RuntimeError, ImportError, KeyError):
+                st.info("Model comparison is unavailable.")
     with st.expander("Adaptive intelligence — shadow evaluation"):
         if st.checkbox("Compare frozen-model candidates", key="forecast_shadow"):
             try:
                 st.dataframe(forecast_preview(history, horizon), hide_index=True)
                 policy = historical_policy()
                 st.dataframe(pd.DataFrame(policy["metrics"]).T, hide_index=False)
+                if horizon == 1:
+                    coverage = policy["metrics"]["ensemble"]["coverage"]
+                    st.caption(f"The 90% interval covered {coverage:.1%} of historical one-week assessment outcomes.")
                 st.caption("Exploratory only. The one-week ensemble and interval use separate historical selection/calibration weeks. Previously inspected data is not independent validation. Production forecasts are unchanged.")
             except (OSError, ValueError, RuntimeError, ImportError, KeyError):
                 st.info("Shadow forecast unavailable.")
@@ -286,6 +315,7 @@ def demand():
     )
     st.caption("MAE is the average absolute miss. RMSE gives larger misses more weight. "
                "These scores summarize many products. Individual forecasts can vary.")
+    return product, horizon, method
 
 def recommendations():
     header("Product recommendations", "See suggestions and the purchase patterns behind them.")
@@ -407,6 +437,14 @@ def monitoring():
             hide_index=True, alt="Errors for session forecasts with recorded sales",
         )
     st.caption(f"{pending:,} session forecasts are waiting for recorded sales. Forecasts are kept in this browser session.")
+    with st.expander("Historical forecast interval coverage"):
+        if st.button("Show one-week interval coverage", key="monitor_interval_coverage"):
+            try:
+                coverage = historical_policy()["metrics"]["ensemble"]["coverage"]
+                st.write(f"The experimental 90% interval covered {coverage:.1%} of historical one-week outcomes.")
+                st.caption("This interval was evaluated for one week on the historical snapshot.")
+            except (OSError, ValueError, RuntimeError, ImportError, KeyError):
+                st.info("Interval coverage is unavailable.")
 
     st.subheader("Historical evaluation")
     predictions = saved_report("lstm_test_predictions.csv", parse_dates=["week_start"])
@@ -460,12 +498,15 @@ with st.sidebar:
     st.divider()
     st.caption("Online Retail · 2010–2011")
 
+forecast_context = None
 try:
-    dict(zip(PAGES, (overview, analytics, segmentation, demand, recommendations, monitoring, mysql_reports)))[selected]()
+    forecast_context = dict(zip(PAGES, (overview, analytics, segmentation, demand, recommendations, monitoring, mysql_reports)))[selected]()
 except FileNotFoundError:
     st.error("A project data or model file is missing. Run the corresponding project notebook first.")
 
 # Optional chat launcher on every existing dashboard page.
 from app.retailgpt_ui import launcher
 
-launcher()
+st.divider()
+st.caption("By Alok", text_alignment="center")
+launcher(forecast_context)
