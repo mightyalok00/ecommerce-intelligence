@@ -66,8 +66,8 @@ def chat_dialog():
         with st.spinner("Retrieving retail evidence..."):
             result = respond(question, api_key=configured_key(), use_llm=use_llm)
         # Avoid retaining secret-looking text; bounded browser-session history only.
-        from app.retailgpt import SECRET
-        safe_question = "[Credential-like input removed]" if SECRET.search(question) else question
+        from app.retailgpt_nlp import safe_history_question
+        safe_question = safe_history_question(question)
         next_id = st.session_state.get("retailgpt_next_id", 0) + 1
         st.session_state["retailgpt_next_id"] = next_id
         history.extend([{"role": "user", "answer": safe_question},

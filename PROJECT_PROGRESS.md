@@ -252,3 +252,7 @@ Added shared bounded analytics engine, TF-IDF retrieval, optional read-only MCP,
 ## RetailGPT free model routing
 
 Added catalog-driven zero-price text model selection for analytics, reasoning and conversation, with bounded cached discovery and fallback to openrouter/free. Added offline routing tests and an opt-in safe live verification command. Live credential configuration and inference are not verified by mocked CI.
+
+## RetailGPT four-step NLP upgrade
+
+Added normalized input, secret-safe history, bounded cached hybrid retrieval with opt-in offline pretrained MiniLM, conservative evidence-ID JSON decoding, and regression/evaluation tests. The default cloud installation remains lightweight and uses lexical retrieval. No fitted retail model or scaler changed. Real pretrained encoder and hosted inference verification are separate from mocked tests.

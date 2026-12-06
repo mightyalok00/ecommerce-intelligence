@@ -1,0 +1,2 @@
+# Optional CPU semantic encoder; install separately from the default deployment.
+sentence-transformers==5.1.2

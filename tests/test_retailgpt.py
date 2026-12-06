@@ -35,7 +35,7 @@ class RetailGPTTests(unittest.TestCase):
 
     def test_provider_only_receives_evidence(self):
         with patch("app.retailgpt.OpenRouterClient") as provider:
-            provider.return_value.complete.return_value = ChatResult("Summary", "mock:free")
+            provider.return_value.complete.return_value = ChatResult('{"evidence_ids":["E1"]}', "mock:free")
             result = respond("Compare model MAE private phrase", api_key="fake")
             sent = str(provider.return_value.complete.call_args)
         self.assertNotIn("private phrase", sent)
