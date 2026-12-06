@@ -1,5 +1,11 @@
 # Ecommerce Intelligence capstone report
 
+## Executive summary
+
+This capstone integrates historical transaction analysis, relational SQL, customer segmentation, weekly sales forecasting and product recommendations in a reproducible retail decision-support application. It uses the UCI Online Retail workbook and serves results through Streamlit and optional FastAPI/MySQL integration.
+
+The published one-week forecast comparison favors LSTM on its common holdout, while separate rolling benchmarks show that a four-week moving average can outperform it. Recommendations improve on a popularity baseline but have low absolute recall. These results support an analytical prototype, not a demonstrated commercial uplift.
+
 ## Objective
 
 Explain historical retail sales, identify customer segments, forecast weekly sales, and recommend relevant products from purchase baskets.
@@ -54,6 +60,17 @@ On 6 December 2026, all 139 automated tests and three CI workflows passed. The p
 
 The sparse-demand shadow candidate achieved 24.263 MAE / 73.313 RMSE at one week and 23.573 / 72.911 at two weeks on the previously inspected assessment cohorts. It remains offline; the published LSTM is unchanged.
 
+## Evaluation methodology and interpretation
+
+| Task | Evaluation | Interpretation |
+| --- | --- | --- |
+| Segmentation | Silhouette score and RFM cluster profiles | Measures separation, not classification accuracy. |
+| Weekly forecasting | MAE and RMSE on the same 30,171 held-out product-weeks | Compares historical recorded sales, not stock-adjusted demand. |
+| Recommendation | Precision@10 and Recall@10 against popularity on 1,523 buyers | Offline ranking evidence, not conversion uplift. |
+| RetailGPT | 100 author-labelled document retrieval questions; Hit@5 87% | Source retrieval, not factual answer correctness. |
+
+See the [reports index](README.md) for detailed evaluation tables and the [reproduction audit](capstone_submission_audit.md) for full-workbook reproduction evidence.
+
 ## Limitations
 
 December 2011 is partial. Observed sales do not show inventory availability or unmet demand. Forecast metrics apply to one-week-ahead forecasts. Cluster labels are descriptive, and recommendation recall is low.
@@ -69,30 +86,12 @@ The UCI workbook contains customer identifiers and purchase histories. The proje
 3. **Measure recommendation impact.** Compare basket-based suggestions with the popularity baseline in a controlled pilot. Measure conversion and gross margin per order. Keep the popularity fallback for buyers with limited history.
 4. **Monitor incoming data and model performance.** Check for missing customer IDs, shifts in weekly sales, and growing forecast error after actuals arrive. Record model versions and prediction timestamps so results can be traced across sessions.
 
-See data_dictionary.md, database_er_diagram.md, and the training notebooks for detailed definitions and results.
+See the [data dictionary](data_dictionary.md), [ER diagram](database_er_diagram.md), and [engineering guide](../docs/ENGINEERING_GUIDE.md) for detailed definitions and reproduction steps.
 
-## Current dashboard evidence
+## Deployment and release evidence
 
-[Live executive overview capture, 6 December 2026](demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). The remaining dashboard views were subsequently captured; see the current capture index. See the [verification snapshot](verification_snapshot.md) for benchmark provenance and outstanding checks.
+On 6 December 2026, the public dashboard rendered seven navigation pages, an eight-week forecast view and the RetailGPT dialog using the saved transaction snapshot. The [screenshot index](demo/README.md) records all eleven captures, including CI and locally rendered Swagger. Hosted MySQL, external LLM answers and a public standalone API were not established by these captures.
 
+The [release audit](final_release_verification.md) records 139 passing tests, 540/540 successful local API benchmark requests and unchanged hashes for all five released artifacts. The three latest workflows checked at revision `87f8bc5` passed: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47660475392), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47660475526), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47660475466). These are dated evidence, not a guarantee of current hosted availability or full security.
 
-## Dashboard capture update — 6 December 2026
-
-On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. GitHub Actions and locally rendered Swagger captures are also available. No public standalone API URL is verified.
-
-[Current screenshot index](demo/README.md). The previous revision `fc0401a` passed all three CI workflows: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664888), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664881), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664887).
-
-
-GitHub Actions workflow history was captured on 6 December: [CI screenshot](demo/2026-12-06-actions.png). It records the prior successful revision and the next running revision, not a later CI result.
-
-
-## FastAPI documentation capture
-
-Swagger was rendered from the exact API source at `0def90a` in an isolated local service with the repository-pinned FastAPI, Uvicorn, MCP and httpx versions. `/health` returned `{"status":"ok"}`; OpenAPI exposed `/chat`, `/health`, `/ready`, `/metrics`, `/predict` and `/reports/{report}`. This documentation-only run did not load trained artifacts or execute prediction, chat or database requests. It is not a hosted API availability check.
-
-[Swagger screenshot](demo/2026-12-06-swagger.png). All eleven planned screenshots now have current captures.
-
-
-## Verified audit update — 6 December 2026
-
-[Final release verification](final_release_verification.md) documents 139 passing tests, three successful workflows, 540/540 frozen API requests, and 100-question document retrieval (Hit@5 87%, MRR@5 0.831167). The 22-slide presentation now contains all eleven genuine captures. Setuptools 84.1.0 passed CI compatibility. All five published model hashes remain unchanged. Results are from revision b54454c; hosted capacity, answer-level accuracy and full transitive security are not established.
+The presentation includes dashboard evidence; its exact slide count is not asserted here because existing records disagree. Visual slide rendering was not part of the release audit. The [submission checklist](submission_checklist.md) and [demo outline](demo_outline.md) are the reviewer handoff.
