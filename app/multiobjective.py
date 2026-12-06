@@ -58,6 +58,34 @@ def correction(actual, predicted):
     return float(np.median(np.asarray(actual) - np.asarray(predicted)))
 
 
+def assessment_breakdown(test, predictions, threshold):
+    """Score identical assessment rows using only pre-origin sales for groups."""
+    groups = {
+        "volume": {
+            "lower": test.volume <= threshold,
+            "higher": test.volume > threshold,
+        },
+        "zero_sales_weeks": {
+            "none": test.zero_weeks == 0,
+            "one_to_three": test.zero_weeks.between(1, 3),
+            "all_four": test.zero_weeks == 4,
+        },
+    }
+    return {
+        dimension: {
+            group: {
+                "rows": int(mask.sum()),
+                "metrics": {
+                    name: scores(test.actual[mask], values[mask])
+                    for name, values in predictions.items()
+                } if mask.any() else {},
+            }
+            for group, mask in masks.items()
+        }
+        for dimension, masks in groups.items()
+    }
+
+
 def evaluate_horizon(frame, horizon):
     """Use disjoint target dates, not random row splits.
 
@@ -85,6 +113,11 @@ def evaluate_horizon(frame, horizon):
     # separately on later rows, never selected using assessment outcomes.
     bias = correction(sel.actual, predict(sel, policy))
     outputs = {}
+    predictions = {
+        name: test[name].to_numpy()
+        for name in ("baseline", "forest", "lstm", "moving_average")
+    }
+    comparators = {name: scores(test.actual, values) for name, values in predictions.items()}
     for name, offset in (("dynamic", 0.0), ("corrected", bias)):
         cp = np.maximum(0, predict(cal, policy)+offset)
         tp = np.maximum(0, predict(test, policy)+offset)
@@ -93,16 +126,19 @@ def evaluate_horizon(frame, horizon):
         metric = scores(test.actual, tp)
         metric.update(coverage=float(np.mean((test.actual >= lo)&(test.actual <= hi))),
                       mean_width=float(np.mean(hi-lo)), radius=radius)
-        metric["historical_gate"] = bool(promotion_gate(
-            metric, scores(test.actual, test.lstm), scores(test.actual, test.baseline)))
+        predictions[name] = tp
+        metric["historical_gate"] = bool(
+            promotion_gate(metric, comparators["lstm"], comparators["baseline"])
+            and promotion_gate(metric, comparators["lstm"], comparators["moving_average"])
+        )
         outputs[name] = metric
     return {"status": "shadow_only", "horizon": horizon, "rows": [len(sel),len(cal),len(test)],
             "selection_end": str(pd.Timestamp(cut).date()),
             "calibration_end": str(pd.Timestamp(cal_end).date()),
             "assessment_start": str(test.target.min().date()),
             "policy": policy, "bias": bias, "metrics": outputs,
-            "baseline": scores(test.actual,test.baseline), "lstm": scores(test.actual,test.lstm),
-            "forest": scores(test.actual,test.forest)}
+            **comparators,
+            "breakdown": assessment_breakdown(test, predictions, policy["threshold"])}
 
 
 def independent_gate(result, *, fresh_data_verified=False):

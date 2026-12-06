@@ -46,6 +46,8 @@ The optional **MySQL reports** page calls FastAPI for monthly net sales and top 
 | Forecast | LSTM MAE/RMSE was 26.02/95.85 on 30,171 held-out product-weeks. Random Forest scored 28.95/97.45 and last week scored 29.44/109.42. |
 | Recommendations | Co-purchase achieved 4.72% Precision@10 and 3.93% Recall@10 on 1,523 buyers. Popularity achieved 3.05% and 1.92%. |
 
+In a separate [historical benchmark](multiobjective.md), the four-week moving average beat the published LSTM on both MAE and RMSE at one week (24.36 and 73.42 versus 25.58 and 89.73) and two weeks (23.71 and 73.15 versus 27.72 and 101.15). LSTM had lower MAE on the lower-volume cohort at both horizons. The published LSTM remains in service while the moving-average strategy awaits independent validation on fresh sales across all eight horizons.
+
 ## Limitations
 
 December 2011 is partial. Observed sales do not show inventory availability or unmet demand. Forecast metrics apply to one-week-ahead forecasts. Cluster labels are descriptive, and recommendation recall is low.

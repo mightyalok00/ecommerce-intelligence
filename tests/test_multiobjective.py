@@ -24,10 +24,16 @@ class MultiObjectiveTests(unittest.TestCase):
     def test_temporal_split(self):
         days = pd.date_range("2020-01-06",periods=8,freq="7D")
         frame = pd.DataFrame([{"target": day,"origin":day-pd.Timedelta(weeks=1),
-                              "actual":10,"baseline":12,"forest":11,"lstm":10,"volume":i}
+                              "actual":10,"baseline":12,"forest":11,"lstm":10,"moving_average":10,
+                              "zero_weeks":i % 5,"volume":i}
                              for day in days for i in range(250)])
         result = evaluate_horizon(frame,1)
         self.assertEqual(result["status"],"shadow_only")
+        self.assertEqual(result["moving_average"], {"mae": 0.0, "rmse": 0.0})
+        for dimension in ("volume", "zero_sales_weeks"):
+            cohorts = result["breakdown"][dimension]
+            self.assertEqual(sum(group["rows"] for group in cohorts.values()), result["rows"][2])
+            self.assertTrue(all("moving_average" in group["metrics"] for group in cohorts.values()))
         self.assertLess(result["selection_end"],result["calibration_end"])
         self.assertLess(result["calibration_end"],result["assessment_start"])
         self.assertFalse(independent_gate({"historical_gate":True},fresh_data_verified=True)["promote"])
