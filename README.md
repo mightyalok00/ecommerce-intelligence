@@ -58,7 +58,7 @@ The public [Streamlit dashboard](https://eecommerce-intelligence.streamlit.app/)
 
 ### Dashboard gallery
 
-On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. Standalone Swagger and CI browser captures were not taken.
+On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. A GitHub Actions screenshot was subsequently captured; standalone Swagger remains uncaptured because no public API URL is documented.
 
 | **Executive overview** | **Customer segmentation** |
 | --- | --- |
@@ -79,6 +79,12 @@ On 6 December 2026, the public dashboard rendered all seven navigation pages, in
 | **RetailGPT interface** |  |
 | --- | --- |
 | ![RetailGPT interface](reports/demo/2026-12-06-retailgpt.png) |  |
+
+### Continuous integration
+
+![GitHub Actions workflow history captured 6 December 2026](reports/demo/2026-12-06-actions.png)
+
+The capture shows three successful workflows for `fc0401a` and the next revision running at capture time. [Live workflow status](https://github.com/mightyalok00/ecommerce-intelligence/actions).
 
 [Capture index](reports/demo/README.md)
 
