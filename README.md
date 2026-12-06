@@ -33,6 +33,21 @@ A retail analytics application that connects transaction preparation, SQL report
 
 Forecast scores use the same 30,171 product-weeks on the published one-week holdout. The source covers December 2010 to December 2011; the final month is partial. The dashboard estimates recorded sales rather than inventory-aware demand.
 
+## Stock-planning case · Product 23166
+
+Product **23166** sold **422 units** in the week starting 21 November 2011. To plan the following week, a buyer could compare the forecasts below with stock on hand and supplier lead time. The week starting **28 November** ended with **119 units sold**.
+
+| One-week forecast | Forecast units | Absolute error |
+| --- | ---: | ---: |
+| LSTM | 135.77 | 16.77 |
+| Four-week average | 144.00 | 25.00 |
+| Random Forest | 295.13 | 176.13 |
+| Last-week sales | 422.00 | 303.00 |
+
+LSTM came closest in this example. The four-week average also responded less strongly to the spike than last-week sales. In a pilot, compare stockout days and excess stock against the current planning process. The dataset records sales and omits the inventory data needed to measure either outcome.
+
+[Worked example in the capstone PDF](reports/capstone_walkthrough.pdf#page=6) · [Published holdout predictions](reports/lstm_test_predictions.csv)
+
 ## Engineering evidence
 
 | Check | Verified 6 Dec 2026 |
@@ -299,4 +314,4 @@ Frozen inference only. SLSQP minimizes selection MAE subject to best individual 
 
 ## Verified audit update — 6 December 2026
 
-[Final release verification](reports/final_release_verification.md) documents 139 passing tests, three successful workflows, 540/540 frozen API requests, and 100-question document retrieval (Hit@5 87%, MRR@5 0.831167). The 22-slide presentation now contains all eleven genuine captures. Setuptools 84.1.0 passed CI compatibility. All five published model hashes remain unchanged. Results are from revision b54454c; hosted capacity, answer-level accuracy and full transitive security are not established.
+[Final release verification](reports/final_release_verification.md) documents 139 passing tests, three successful workflows, 540/540 frozen API requests, and 100-question document retrieval (Hit@5 87%, MRR@5 0.831167). The 23-slide presentation includes all eleven captures and the product 23166 stock-planning case. Setuptools 84.1.0 passed CI compatibility. All five published model hashes remain unchanged. Results are from revision b54454c; hosted capacity, answer-level accuracy and full transitive security are not established.

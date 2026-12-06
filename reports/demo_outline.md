@@ -20,6 +20,10 @@ Keep the same product and one-week horizon. Select **LSTM**, show the forecast, 
 
 > We tested all three methods on the same eight weeks, covering 30,171 product-weeks. Using last week's sales as the forecast gave a mean absolute error of 29.44 units. Random Forest scored 28.95, and LSTM scored 26.02, about 12% lower than the baseline. Those are historical test results. The dataset records sales and cannot tell us how much demand went unmet during a stockout.
 
+Show the **stock-planning case** slide after the live forecast. The slide is a saved one-week holdout example for 28 November 2011. Treat the live dashboard forecast and the saved historical evaluation as separate forecast dates.
+
+> Product 23166 had just sold 422 units. The next week it sold 119. LSTM forecast about 136 units and the four-week average forecast 144. A buyer could use those estimates to start a stock review, check available inventory and supplier lead time, and then decide how much to order. In a pilot, we would track stockout days and excess stock.
+
 Open **Model monitoring** and show the model version, training date, and latest prediction time for both models. The timestamp is shown in UTC.
 
 ## If time allows
