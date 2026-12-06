@@ -34,6 +34,8 @@ jobs:
       - name: Benchmark constrained multi-horizon optimization
         run: python -m scripts.evaluate_multiobjective
 
+      - name: Measure frozen model robustness
+        run: python -m scripts.validate_independent --output validation-results.json
       - name: Reproduce a forecast from raw sample data
         run: python scripts/check_small_reproduction.py
 
