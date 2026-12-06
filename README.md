@@ -3,12 +3,12 @@
 A retail analytics app for three decisions: where sales changed, what to reorder, and which products to recommend. Built with MySQL, Python, Streamlit, and FastAPI using the UCI Online Retail dataset.
 
 [![Live dashboard](https://img.shields.io/badge/Live_Dashboard-087D73?style=for-the-badge&logo=streamlit&logoColor=white)](https://eecommerce-intelligence.streamlit.app/)
-[![PowerPoint](https://img.shields.io/badge/PowerPoint-B04730?style=for-the-badge)](Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx)
+[![PowerPoint](https://img.shields.io/badge/PowerPoint-B04730?style=for-the-badge)](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx)
 [![SQL queries](https://img.shields.io/badge/SQL_Queries-1E6286?style=for-the-badge&logo=mysql&logoColor=white)](sql/analytics_queries.sql)
 [![Local setup](https://img.shields.io/badge/Local_Setup-675397?style=for-the-badge)](#run-the-dashboard-locally)
 [![Test results](https://img.shields.io/badge/Test_Results-34495E?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/mightyalok00/ecommerce-intelligence/actions/workflows/smoke.yml)
 
-[Capstone walkthrough (PDF)](reports/capstone_walkthrough.pdf) · [Capstone report](reports/capstone_report.md) · [Submission checklist](reports/submission_checklist.md) · [Final verification and handoff](reports/capstone_submission_audit.md#final-handoff) · [MySQL MCP setup](mcp_server/README.md)
+[Capstone walkthrough (PDF)](reports/capstone_walkthrough.pdf) · [Capstone report](reports/capstone_report.md) · [Submission checklist](reports/submission_checklist.md) · [Final verification and handoff](reports/capstone_submission_audit.md#final-handoff) · [MySQL MCP setup](mcp_server/README.md) · [Project progress](docs/PROJECT_PROGRESS.md) · [Release notes](docs/RELEASE_NOTES.md)
 
 ## Results at a glance
 
@@ -281,7 +281,7 @@ The tests open the dashboard from the saved snapshot, call the forecast endpoint
 
 ## Release verification and contribution
 
-Install test dependencies with `python -m pip install -r requirements-test.txt`, then run `python -m pip check`, `python scripts/check_forecast_release.py`, and `python -m unittest discover -s tests -v`. For a MySQL integration rehearsal, see the [finalization audit](reports/finalization_audit.md). Use pull requests and require green smoke, deployment and database checks before merging; repository administrators must enable branch protection in GitHub settings. The published artifacts are intentionally frozen. Experimental reports are not production model scores.
+Install test dependencies with `python -m pip install -r requirements/test.txt`, then run `python -m pip check`, `python scripts/check_forecast_release.py`, and `python -m unittest discover -s tests -v`. For a MySQL integration rehearsal, see the [finalization audit](reports/finalization_audit.md). Use pull requests and require green smoke, deployment and database checks before merging; repository administrators must enable branch protection in GitHub settings. The published artifacts are intentionally frozen. Experimental reports are not production model scores.
 
 ## RetailGPT
 

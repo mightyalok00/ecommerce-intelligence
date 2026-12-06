@@ -52,7 +52,7 @@ The robustness scenarios are not independent predictive accuracy. The timings ar
 ## Reproduce without changing the published artifacts
 
 ```bash
-python -m pip install -r requirements-test.txt
+python -m pip install -r requirements/test.txt
 python scripts/check_forecast_release.py
 python -m scripts.validate_independent --output validation-results.json
 python -m unittest discover -s tests -v

@@ -20,7 +20,7 @@ Original matched one-week forecast holdout (30,171 product-weeks):
 | Random Forest | 28.95 | 97.45 |
 | LSTM | 26.02 | 95.85 |
 
-LSTM reduces MAE by 11.62% relative to last week. Recommendation Precision@10 is 4.72%, Recall@10 is 3.93%. K-Means silhouette is 0.4439. See [forecast metrics](reports/lstm_test_metrics.csv), [recommendation metrics](reports/recommender_test_metrics.csv), and [release manifest](reports/forecast_release.json). Experimental models have not replaced the published artifacts.
+LSTM reduces MAE by 11.62% relative to last week. Recommendation Precision@10 is 4.72%, Recall@10 is 3.93%. K-Means silhouette is 0.4439. See [forecast metrics](../reports/lstm_test_metrics.csv), [recommendation metrics](../reports/recommender_test_metrics.csv), and [release manifest](../reports/forecast_release.json). Experimental models have not replaced the published artifacts.
 
 ## CI evidence
 
@@ -37,30 +37,30 @@ LSTM reduces MAE by 11.62% relative to last week. Recommendation Precision@10 is
 
 The dataset is historical and forecasts estimate observed sales, not inventory-aware demand. Isolated integration and rollback success are not guarantees of hosted availability.
 
-See the [6 December verification snapshot](reports/verification_snapshot.md) for the current benchmark results and open limitations.
+See the [6 December verification snapshot](../reports/verification_snapshot.md) for the current benchmark results and open limitations.
 
 ## Current dashboard evidence
 
-[Live executive overview capture, 6 December 2026](reports/demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). The remaining dashboard views were subsequently captured; see the current capture index. See the [verification snapshot](reports/verification_snapshot.md) for benchmark provenance and outstanding checks.
+[Live executive overview capture, 6 December 2026](../reports/demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). The remaining dashboard views were subsequently captured; see the current capture index. See the [verification snapshot](../reports/verification_snapshot.md) for benchmark provenance and outstanding checks.
 
 
 ## Dashboard capture update — 6 December 2026
 
 On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. GitHub Actions and locally rendered Swagger captures are also available. No public standalone API URL is verified.
 
-[Current screenshot index](reports/demo/README.md). The previous revision `fc0401a` passed all three CI workflows: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664888), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664881), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664887).
+[Current screenshot index](../reports/demo/README.md). The previous revision `fc0401a` passed all three CI workflows: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664888), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664881), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664887).
 
 
-GitHub Actions workflow history was captured on 6 December: [CI screenshot](reports/demo/2026-12-06-actions.png). It records the prior successful revision and the next running revision, not a later CI result.
+GitHub Actions workflow history was captured on 6 December: [CI screenshot](../reports/demo/2026-12-06-actions.png). It records the prior successful revision and the next running revision, not a later CI result.
 
 
 ## FastAPI documentation capture
 
 Swagger was rendered from the exact API source at `0def90a` in an isolated local service with the repository-pinned FastAPI, Uvicorn, MCP and httpx versions. `/health` returned `{"status":"ok"}`; OpenAPI exposed `/chat`, `/health`, `/ready`, `/metrics`, `/predict` and `/reports/{report}`. This documentation-only run did not load trained artifacts or execute prediction, chat or database requests. It is not a hosted API availability check.
 
-[Swagger screenshot](reports/demo/2026-12-06-swagger.png). All eleven planned screenshots now have current captures.
+[Swagger screenshot](../reports/demo/2026-12-06-swagger.png). All eleven planned screenshots now have current captures.
 
 
 ## Verified audit update — 6 December 2026
 
-[Final release verification](reports/final_release_verification.md) documents 139 passing tests, three successful workflows, 540/540 frozen API requests, and 100-question document retrieval (Hit@5 87%, MRR@5 0.831167). The 22-slide presentation now contains all eleven genuine captures. Setuptools 84.1.0 passed CI compatibility. All five published model hashes remain unchanged. Results are from revision b54454c; hosted capacity, answer-level accuracy and full transitive security are not established.
+[Final release verification](../reports/final_release_verification.md) documents 139 passing tests, three successful workflows, 540/540 frozen API requests, and 100-question document retrieval (Hit@5 87%, MRR@5 0.831167). The 22-slide presentation now contains all eleven genuine captures. Setuptools 84.1.0 passed CI compatibility. All five published model hashes remain unchanged. Results are from revision b54454c; hosted capacity, answer-level accuracy and full transitive security are not established.

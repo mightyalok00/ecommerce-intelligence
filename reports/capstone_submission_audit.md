@@ -44,7 +44,7 @@ The script regenerated the basket and monthly revenue exports directly from that
 
 ## Final handoff
 
-Historical handoff reviewed on 5 December 2026. The [project log](../PROJECT_PROGRESS.md) records all 24 repository steps. The released model files under `artifacts/` match pre-roadmap commit `d30d60d`. The experimental forecast and recommender results are documented in the [forecast promotion decision](forecast_promotion.md) and [recommendation coverage audit](recommender_coverage.md).
+Historical handoff reviewed on 5 December 2026. The [project log](../docs/PROJECT_PROGRESS.md) records all 24 repository steps. The released model files under `artifacts/` match pre-roadmap commit `d30d60d`. The experimental forecast and recommender results are documented in the [forecast promotion decision](forecast_promotion.md) and [recommendation coverage audit](recommender_coverage.md).
 
 | Check | Evidence |
 | --- | --- |

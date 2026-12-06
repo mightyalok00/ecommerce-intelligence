@@ -1,6 +1,6 @@
 # Capstone live demo
 
-Allow three to four minutes. Start the [local dashboard](../README.md#run-the-dashboard-locally) or sign in to the [hosted dashboard](https://eecommerce-intelligence.streamlit.app/). Have the [business presentation](../Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) open before starting.
+Allow three to four minutes. Start the [local dashboard](../README.md#run-the-dashboard-locally) or sign in to the [hosted dashboard](https://eecommerce-intelligence.streamlit.app/). Have the [business presentation](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) open before starting.
 
 ## 1. Explain the monthly SQL query
 
