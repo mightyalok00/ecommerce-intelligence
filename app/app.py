@@ -9,14 +9,20 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from data_sources import ARTIFACTS, saved_report, transactions
-from forecasting import forecast, weekly_demand
-from monitoring import (
+ROOT = str(Path(__file__).resolve().parents[1])
+if sys.path[0] != ROOT:
+    sys.path.insert(0, ROOT)
+
+from app.data_sources import ARTIFACTS, saved_report, transactions
+from app.forecasting import forecast, weekly_demand
+from app.monitoring import (
     DATA_MAX_AGE_DAYS, MODEL_MAX_AGE_DAYS, freshness, input_shift, record_forecast, score_forecasts,
 )
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.adaptive_serving import forecast_preview, historical_policy, segment_snapshot, recommendation_preview, recommendation_audit
+from app.adaptive_serving import (
+    forecast_preview, historical_policy, recommendation_audit, recommendation_preview, segment_snapshot,
+)
+from app.retailgpt_ui import launcher
 
 st.set_page_config(page_title="Retail Intelligence", page_icon=":material/monitoring:", layout="wide")
 
@@ -503,9 +509,6 @@ try:
     forecast_context = dict(zip(PAGES, (overview, analytics, segmentation, demand, recommendations, monitoring, mysql_reports)))[selected]()
 except FileNotFoundError:
     st.error("A project data or model file is missing. Run the corresponding project notebook first.")
-
-# Optional chat launcher on every existing dashboard page.
-from app.retailgpt_ui import launcher
 
 st.divider()
 st.caption("By Alok", text_alignment="center")

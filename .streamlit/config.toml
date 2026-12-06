@@ -10,3 +10,7 @@ font = "sans serif"
 backgroundColor = "#122D2A"
 textColor = "#F3F8F5"
 primaryColor = "#78D7C4"
+
+[server]
+# Restart the server after code changes so active sessions share one version of each module.
+fileWatcherType = "none"
