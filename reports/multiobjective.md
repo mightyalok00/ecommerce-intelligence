@@ -45,3 +45,16 @@ On each horizon, the candidate uses LSTM when mean sales over the four weeks thr
 | 2 weeks | 3,834 | 23.712 / 73.151 | 23.713 / 73.151 |
 
 The router lowered MAE by under 0.002 units at each horizon. Its unrounded RMSE was slightly higher than the moving average at both horizons, so it failed the historical gate. The moving average remains the simpler candidate for independent evaluation. This comparison does not change the serving route or model artifacts.
+
+### Recency-weighted candidate for sparse sales
+
+This fixed historical candidate uses only the four observations through each forecast origin. With at least two zero-sales weeks, it multiplies the recency-weighted share of selling weeks by the average units on selling weeks. The oldest to newest occurrence weights are 1, 2, 3 and 4. An all-zero history produces zero. With fewer than two zero-sales weeks it uses the four-week moving average. The point estimate is held constant across forecast horizons. No weights were fitted to assessment outcomes.
+
+| Horizon | Matched rows | Rows with at least two zero weeks | Candidate MAE / RMSE | Four-week average MAE / RMSE | LSTM MAE / RMSE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 week | 11,506 | 5,083 | 24.263 / 73.313 | 24.356 / 73.421 | 25.584 / 89.733 |
+| 2 weeks | 3,834 | 1,683 | 23.573 / 72.911 | 23.713 / 73.151 | 27.716 / 101.152 |
+
+The candidate improved one-week MAE by 5.16% against LSTM and 0.38% against the moving average. Two-week MAE improved by 14.95% and 0.59%, respectively. It passed the retrospective accuracy gate at both scored horizons. In the cohort with one to three zero weeks, it improved MAE versus the moving average from 10.16 to 9.84 at one week and from 10.73 to 10.25 at two weeks. In that cohort, LSTM still had lower RMSE at both horizons and lower MAE at two weeks.
+
+Freeze the rule above for a fresh-data comparison. The archived snapshot cannot establish independent accuracy or coverage at horizons 3–8. The candidate remains offline until fresh matched outcomes and the [release checks](forecast_promotion.md) are available.

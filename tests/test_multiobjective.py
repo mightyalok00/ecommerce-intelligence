@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from app.multiobjective import optimize, evaluate_horizon, independent_gate, correction
+from app.multiobjective import optimize, evaluate_horizon, independent_gate, correction, sparse_sales_forecast
 from app.adaptive_engine import scores
 
 
@@ -25,7 +25,7 @@ class MultiObjectiveTests(unittest.TestCase):
         days = pd.date_range("2020-01-06",periods=8,freq="7D")
         frame = pd.DataFrame([{"target": day,"origin":day-pd.Timedelta(weeks=1),
                               "actual":10,"baseline":12,"forest":11,"lstm":10,"moving_average":10,
-                              "zero_weeks":i % 5,"volume":i}
+                              "sparse_sales":10,"zero_weeks":i % 5,"volume":i}
                              for day in days for i in range(250)])
         result = evaluate_horizon(frame,1)
         self.assertEqual(result["status"],"shadow_only")
@@ -43,7 +43,7 @@ class MultiObjectiveTests(unittest.TestCase):
         frame = pd.DataFrame([
             {"target": day, "origin": day - pd.Timedelta(weeks=1), "actual": 10,
              "baseline": 13, "forest": 13, "lstm": 10 if low else 14,
-             "moving_average": 14 if low else 10, "zero_weeks": 0,
+             "moving_average": 14 if low else 10, "sparse_sales": 12, "zero_weeks": 0,
              "volume": 1 if low else (9 if day < days[2] else 20)}
             for day in days
             for low in (True, False)
@@ -58,6 +58,18 @@ class MultiObjectiveTests(unittest.TestCase):
         self.assertEqual(route["rmse"], 0)
         self.assertTrue(route["historical_gate"])
         self.assertFalse(independent_gate(route)["promote"])
+
+    def test_sparse_forecast_weights_recent_sales_occurrence(self):
+        result = sparse_sales_forecast([
+            [0, 0, 0, 0],
+            [10, 0, 0, 0],
+            [0, 0, 0, 10],
+            [10, 0, 0, 30],
+            [4, 8, 12, 0],
+        ])
+        np.testing.assert_allclose(result, [0, 1, 4, 10, 6])
+        with self.assertRaises(ValueError):
+            sparse_sales_forecast([[0, 1, 2, -1]])
 
     def test_sparse_horizon(self):
         frame = pd.DataFrame({"target":pd.date_range("2020-01-01",periods=2)})

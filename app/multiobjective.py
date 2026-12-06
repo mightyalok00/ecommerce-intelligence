@@ -58,6 +58,27 @@ def correction(actual, predicted):
     return float(np.median(np.asarray(actual) - np.asarray(predicted)))
 
 
+def sparse_sales_forecast(history):
+    """Estimate occurrence and size separately from four pre-origin sales weeks."""
+    recent = np.asarray(history, dtype=float)
+    if recent.ndim != 2 or recent.shape[1] != 4 or not np.isfinite(recent).all() or (recent < 0).any():
+        raise ValueError("Expected four finite, nonnegative sales values per product.")
+    positive = recent > 0
+    selling_weeks = positive.sum(axis=1)
+    recency_weights = np.arange(1, 5)
+    occurrence = positive @ recency_weights / recency_weights.sum()
+    units = recent.sum(axis=1)
+    size = np.divide(units, selling_weeks, out=np.zeros_like(units), where=selling_weeks > 0)
+    return np.where(selling_weeks <= 2, occurrence * size, units / 4)
+
+
+def historical_forecast_gate(candidate, comparators):
+    return all(
+        promotion_gate(candidate, comparators["lstm"], comparators[name])
+        for name in ("baseline", "moving_average")
+    )
+
+
 def assessment_breakdown(test, predictions, threshold):
     """Score identical assessment rows using only pre-origin sales for groups."""
     groups = {
@@ -118,6 +139,13 @@ def evaluate_horizon(frame, horizon):
         for name in ("baseline", "forest", "lstm", "moving_average")
     }
     comparators = {name: scores(test.actual, values) for name, values in predictions.items()}
+    predictions["sparse_sales"] = test["sparse_sales"].to_numpy()
+    sparse_scores = scores(test.actual, predictions["sparse_sales"])
+    outputs["sparse_sales"] = {
+        **sparse_scores,
+        "assessment_sparse_rows": int(test.zero_weeks.ge(2).sum()),
+        "historical_gate": historical_forecast_gate(sparse_scores, comparators),
+    }
     # The cutoff comes from selection-period volumes. Assessment sales only score the route.
     lower_volume = test.volume.to_numpy() <= policy["threshold"]
     routed = np.where(lower_volume, predictions["lstm"], predictions["moving_average"])
@@ -128,10 +156,7 @@ def evaluate_horizon(frame, horizon):
         "selection_median_units": policy["threshold"],
         "assessment_lstm_rows": int(lower_volume.sum()),
         "assessment_moving_average_rows": int((~lower_volume).sum()),
-        "historical_gate": bool(
-            promotion_gate(route_scores, comparators["lstm"], comparators["baseline"])
-            and promotion_gate(route_scores, comparators["lstm"], comparators["moving_average"])
-        ),
+        "historical_gate": historical_forecast_gate(route_scores, comparators),
     }
     for name, offset in (("dynamic", 0.0), ("corrected", bias)):
         cp = np.maximum(0, predict(cal, policy)+offset)
@@ -142,10 +167,7 @@ def evaluate_horizon(frame, horizon):
         metric.update(coverage=float(np.mean((test.actual >= lo)&(test.actual <= hi))),
                       mean_width=float(np.mean(hi-lo)), radius=radius)
         predictions[name] = tp
-        metric["historical_gate"] = bool(
-            promotion_gate(metric, comparators["lstm"], comparators["baseline"])
-            and promotion_gate(metric, comparators["lstm"], comparators["moving_average"])
-        )
+        metric["historical_gate"] = historical_forecast_gate(metric, comparators)
         outputs[name] = metric
     return {"status": "shadow_only", "horizon": horizon, "rows": [len(sel),len(cal),len(test)],
             "selection_end": str(pd.Timestamp(cut).date()),
