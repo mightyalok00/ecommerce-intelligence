@@ -46,7 +46,7 @@ Product **23166** sold **422 units** in the week starting 21 November 2011. To p
 
 LSTM came closest in this example. The four-week average also responded less strongly to the spike than last-week sales. In a pilot, compare stockout days and excess stock against the current planning process. The dataset records sales and omits the inventory data needed to measure either outcome.
 
-[Worked example in the capstone PDF](reports/capstone_walkthrough.pdf#page=6) · [Published holdout predictions](reports/lstm_test_predictions.csv)
+[Worked example in the capstone PDF, page 6](reports/capstone_walkthrough.pdf) · [Published holdout predictions](reports/lstm_test_predictions.csv)
 
 ## Engineering evidence
 
