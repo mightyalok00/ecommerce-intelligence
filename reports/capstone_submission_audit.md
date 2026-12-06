@@ -64,4 +64,11 @@ Historical handoff reviewed on 5 December 2026. The [project log](../PROJECT_PRO
 
 ## Current dashboard evidence
 
-[Live executive overview capture, 6 December 2026](demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). Other demo images are archived captures, not current screenshots. Interactive navigation could not be verified in the capture session. See the [verification snapshot](verification_snapshot.md) for benchmark provenance and outstanding checks.
+[Live executive overview capture, 6 December 2026](demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). The remaining dashboard views were subsequently captured; see the current capture index. See the [verification snapshot](verification_snapshot.md) for benchmark provenance and outstanding checks.
+
+
+## Dashboard capture update — 6 December 2026
+
+On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. Standalone Swagger and CI browser captures were not taken.
+
+[Current screenshot index](demo/README.md). The previous revision `fc0401a` passed all three CI workflows: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664888), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664881), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664887).

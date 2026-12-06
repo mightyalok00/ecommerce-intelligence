@@ -58,17 +58,29 @@ The public [Streamlit dashboard](https://eecommerce-intelligence.streamlit.app/)
 
 ### Dashboard gallery
 
-![Executive overview of the live dashboard, captured 6 December 2026](reports/demo/2026-12-06-executive-overview.png)
+On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. Standalone Swagger and CI browser captures were not taken.
 
-The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). Other demo images are archived captures, not current screenshots. Interactive navigation could not be verified in the capture session.
-
-| Sales overview | Customer segmentation |
+| **Executive overview** | **Customer segmentation** |
 | --- | --- |
-| ![Historical executive dashboard capture](reports/demo/demo_01_overview_france.jpg) | ![Historical customer segmentation capture](reports/demo/demo_03_customer_segmentation.jpg) |
-| **Demand forecasting** | **RetailGPT** |
-| ![Historical forecast capture](reports/demo/demo_05_demand_forecast.jpg) | ![Historical RetailGPT capture](reports/demo/demo_08_retailgpt.jpg) |
+| ![Executive overview](reports/demo/2026-12-06-executive-overview.png) | ![Customer segmentation](reports/demo/2026-12-06-segments.png) |
 
-[All demo captures](reports/demo/) · [Capture notes](reports/demo/README.md) · [Demo outline](reports/demo_outline.md)
+| **SQL analytics** | **Product recommendations** |
+| --- | --- |
+| ![SQL analytics](reports/demo/2026-12-06-sql.png) | ![Product recommendations](reports/demo/2026-12-06-recommendations.png) |
+
+| **Demand forecasting** | **Model monitoring** |
+| --- | --- |
+| ![Demand forecasting](reports/demo/2026-12-06-forecast.png) | ![Model monitoring](reports/demo/2026-12-06-monitoring.png) |
+
+| **MySQL reports** | **Eight-week forecast comparison** |
+| --- | --- |
+| ![MySQL reports](reports/demo/2026-12-06-mysql.png) | ![Eight-week forecast comparison](reports/demo/2026-12-06-comparison.png) |
+
+| **RetailGPT interface** |  |
+| --- | --- |
+| ![RetailGPT interface](reports/demo/2026-12-06-retailgpt.png) |  |
+
+[Capture index](reports/demo/README.md)
 
 ## Project map
 

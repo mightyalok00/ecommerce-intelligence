@@ -14,7 +14,7 @@ The public Streamlit executive overview rendered successfully on 6 December. The
 | Average order value shown in dashboard | £534.40 |
 | Original invoice lines | 541,909 |
 
-The dashboard's average order value is its displayed measure; do not derive it by dividing net sales by purchase orders without checking the measure definition. Hosted MySQL, authenticated chat and all interactive pages were not exercised in this check. See the [live executive overview capture](demo/2026-12-06-executive-overview.png).
+The dashboard's average order value is its displayed measure; do not derive it by dividing net sales by purchase orders without checking the measure definition. The original check did not exercise hosted MySQL or authenticated chat; subsequent navigation captured all seven dashboard pages. See the [live executive overview capture](demo/2026-12-06-executive-overview.png).
 
 ## Model results
 
@@ -61,3 +61,10 @@ python -m unittest discover -s tests -v
 The existing small reproduction test fits a temporary model in an isolated directory; it does not replace the published model files.
 
 The documentation revision [`1a7e071`](https://github.com/mightyalok00/ecommerce-intelligence/commit/1a7e0712886acadda6448112aae615420e8f3d80) also passed [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47630693691), [MySQL integration](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47630693595) and [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47630693620). The application revision and its benchmark provenance above are unchanged.
+
+
+## Dashboard capture update — 6 December 2026
+
+On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. Standalone Swagger and CI browser captures were not taken.
+
+[Current screenshot index](demo/README.md). The previous revision `fc0401a` passed all three CI workflows: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664888), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664881), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664887).

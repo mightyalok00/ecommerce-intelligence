@@ -272,3 +272,10 @@ The robustness audit ran on `f08ca0d`: 139 tests and three CI workflows passed. 
 ## 6 December — portfolio capture
 
 Captured the public executive overview and stored the PNG in `reports/demo/`. The README gallery links the new capture separately from archived views. The previous documentation revision passed all three CI workflows. No application or model files changed.
+
+
+## Dashboard capture update — 6 December 2026
+
+On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. Standalone Swagger and CI browser captures were not taken.
+
+[Current screenshot index](reports/demo/README.md). The previous revision `fc0401a` passed all three CI workflows: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664888), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664881), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664887).

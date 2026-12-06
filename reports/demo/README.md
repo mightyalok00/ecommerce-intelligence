@@ -1,9 +1,17 @@
-# Dashboard captures
+# Dashboard captures — 6 December 2026
 
-The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). Other demo images are archived captures, not current screenshots. Interactive navigation could not be verified in the capture session.
+On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. Standalone Swagger and CI browser captures were not taken.
 
-![Live executive overview](2026-12-06-executive-overview.png)
+| View | Capture |
+| --- | --- |
+| Executive overview | [PNG](2026-12-06-executive-overview.png) |
+| Customer segmentation | [PNG](2026-12-06-segments.png) |
+| SQL analytics | [PNG](2026-12-06-sql.png) |
+| Product recommendations | [PNG](2026-12-06-recommendations.png) |
+| Demand forecasting | [PNG](2026-12-06-forecast.png) |
+| Model monitoring | [PNG](2026-12-06-monitoring.png) |
+| MySQL reports | [PNG](2026-12-06-mysql.png) |
+| Eight-week forecast comparison | [PNG](2026-12-06-comparison.png) |
+| RetailGPT interface | [PNG](2026-12-06-retailgpt.png) |
 
-Source: https://eecommerce-intelligence.streamlit.app/ (public snapshot-backed dashboard). PNG captured by browser service; SHA-256 `2bafb2c36a90b5b34e7705ef7b9c42842337251775753bb9d5a3beb01899a23c`. No external expiring screenshot link is used in the README.
-
-The eight existing `demo_*.jpg` files remain available as historical walkthrough evidence. No new captures of those pages are claimed.
+The earlier JPEG walkthroughs are retained as historical evidence. All new PNG files were captured from the public Streamlit UI, not reconstructed.
