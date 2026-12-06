@@ -276,9 +276,16 @@ Captured the public executive overview and stored the PNG in `reports/demo/`. Th
 
 ## Dashboard capture update — 6 December 2026
 
-On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. A GitHub Actions screenshot was subsequently captured; standalone Swagger remains uncaptured because no public API URL is documented.
+On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. GitHub Actions and locally rendered Swagger captures are also available. No public standalone API URL is verified.
 
 [Current screenshot index](reports/demo/README.md). The previous revision `fc0401a` passed all three CI workflows: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664888), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664881), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664887).
 
 
 GitHub Actions workflow history was captured on 6 December: [CI screenshot](reports/demo/2026-12-06-actions.png). It records the prior successful revision and the next running revision, not a later CI result.
+
+
+## FastAPI documentation capture
+
+Swagger was rendered from the exact API source at `0def90a` in an isolated local service with the repository-pinned FastAPI, Uvicorn, MCP and httpx versions. `/health` returned `{"status":"ok"}`; OpenAPI exposed `/chat`, `/health`, `/ready`, `/metrics`, `/predict` and `/reports/{report}`. This documentation-only run did not load trained artifacts or execute prediction, chat or database requests. It is not a hosted API availability check.
+
+[Swagger screenshot](reports/demo/2026-12-06-swagger.png). All eleven planned screenshots now have current captures.
