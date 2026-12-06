@@ -1,6 +1,6 @@
-# RetailGPT — Step 1: OpenRouter client
+# RetailGPT
 
-The optional client in `app/openrouter_client.py` uses the fixed HTTPS chat completions endpoint and `openrouter/free`. No paid fallback or caller-supplied model override is accepted. The assistant can select an explicitly free catalog model based on task. Existing application pages do not import or invoke it yet.
+The optional client in `app/openrouter_client.py` uses the fixed HTTPS chat completions endpoint and `openrouter/free`. No paid fallback or caller-supplied model override is accepted. The assistant can select an explicitly free catalog model based on task. The dashboard launcher uses the client for eligible historical report summaries.
 
 Set `OPENROUTER_API_KEY` in the server process environment (or pass it explicitly from a server-side secret manager). The .env.example file is a template, not automatically loaded. Never put real keys in source, prompts, URLs or logs.
 
@@ -16,7 +16,7 @@ except OpenRouterError as error:
     print(error.code)
 ```
 
-The client restricts messages to text and bounds conversation size and output tokens. Each request uses explicit connect/read/write/pool timeouts, at most three attempts, and a maximum five-second individual retry delay. Longer Retry-After values cause a safe failure instead of retrying prematurely. Authentication, quota, invalid requests, redirects and malformed responses are not retried. HTTPX phase timeouts are not a strict end-to-end deadline. The async backend in Step 2 must invoke this synchronous client off the event loop with its own request deadline.
+The client restricts messages to text and bounds conversation size and output tokens. Each request uses explicit connect/read/write/pool timeouts, at most three attempts, and a maximum five-second individual retry delay. Longer Retry-After values cause a safe failure instead of retrying prematurely. Authentication, quota, invalid requests, redirects and malformed responses are not retried. HTTPX phase timeouts are not a strict end-to-end deadline. The optional FastAPI route runs the synchronous client outside the event loop.
 
 Provider response bodies and credentials are not included in public errors. No chat history is stored by this client. OpenRouter and upstream providers receive submitted messages; send only approved non-sensitive information. This client does not itself detect PII or enforce database authorization. Free routing is subject to provider availability and limits; do not configure paid fallbacks or enable paid BYOK routing.
 
@@ -25,25 +25,25 @@ Run offline contract tests with:
 python -m unittest discover -s tests -p test_openrouter_client.py -v
 ```
 
-The existing smoke workflow discovers these tests automatically. No real API calls or credentials are needed in CI. Live inference requires a configured key and is a separate acceptance check. Chat API, SQL tools, RAG and UI are intentionally deferred to later steps.
+The existing smoke workflow discovers these tests automatically. No real API calls or credentials are needed in CI. Live inference requires a configured key and is a separate acceptance check. See the [dashboard walkthrough and screenshot](demo_outline.md#screenshot-backup) for the current chat interface.
 
 Official routing reference: https://openrouter.ai/openrouter/free
 
 When a catalog-selected model is rate-limited, RetailGPT prefers an untried verified free model from a different model family. Requests stay within the existing three-attempt budget and honor the provider's retry timing. RetailGPT shows the local report and a rate-limit message if it cannot get a free response.
 
-## Steps 2–8: assistant integration
+## Dashboard and API
 
 The bottom-right Doraemon-style launcher opens a Streamlit dialog on every dashboard page. The shared engine uses deterministic intent routing, public report retrieval with TF-IDF, existing forecasting artifacts, aggregate segmentation and recommendation reports, and explicitly enabled read-only MCP reports. It does not execute arbitrary SQL. Customer-specific recommendations and live MySQL results remain local; raw questions and chat history are not sent to OpenRouter. Only selected public historical evidence is summarized remotely. Local evidence is displayed when the provider fails or is disabled. Source data, charts and CSV downloads remain authoritative; generated summaries can be inaccurate.
 
 Configure OPENROUTER_API_KEY in the Streamlit host's Secrets or server environment. Do not commit it. No key is required to use local analytics. For the optional POST /chat endpoint set a separate random RETAILGPT_API_TOKEN and use Authorization: Bearer <token>. Without that token the endpoint is disabled. The Streamlit dialog calls the shared engine in-process, so no separate API host is required. For live MCP reports explicitly set RETAILGPT_LIVE_REPORTS=1 and RETAIL_MCP_ENABLED=1 on a trusted private server. Do not enable sensitive data features on a public unauthenticated deployment. Session history is bounded to 12 messages and not persisted. No paid fallback is configured. Public shared free quotas can be exhausted; per-session limits are not a global rate limiter.
 
-Run all tests with python -m unittest discover -s tests -v. Mocked tests do not prove live inference, hosted styling or browser behavior. The new modules and integration are subject to the next CI run; live API key validation and hosted secret configuration are separate acceptance checks.
+Run all tests with python -m unittest discover -s tests -v. Mocked tests do not prove live inference, hosted styling or browser behavior. Use the hosted dashboard to verify the OpenRouter secret and the provider name shown on the reply.
 
 ## Free model selection
 
 The server fetches the public OpenRouter model catalog with a five-second timeout and a five-minute cache. Only explicit :free identifiers with zero listed prices and text input/output qualify. Analytics prefers Qwen; reasoning prefers DeepSeek; conversation prefers Google. Other preferred families include OpenAI. If no qualifying model is available or the catalog fails, use openrouter/free. A selected model returning 404 or 503 falls back to the free router within the existing three-attempt budget. Family choices are heuristics, not measured model quality rankings. Catalog availability changes; no paid fallback is configured. The API key is used only in the authorization header of the fixed completion endpoint, not on the public catalog request.
 
-Live credential verification: run python -m scripts.check_openrouter with a rotated key stored in the process environment. The script prints only a safe status and model name, never credentials, prompts, response bodies or exceptions. Hosting secrets must be configured in the hosting service; this repository intentionally contains no real key.
+Live credential verification: run python -m scripts.check_openrouter with a rotated key stored in the process environment. The script prints a safe status code. The dashboard displays the model name after a successful provider response. Hosting secrets must be configured in the hosting service; this repository intentionally contains no real key.
 
 ## Audit hardening
 

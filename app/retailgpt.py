@@ -162,6 +162,7 @@ def respond(question, *, api_key=None, use_llm=True):
         }.get(intent(question), "conversation"))
         if SECRET.search(generated.text) or SECRET.search(generated.model):
             raise OpenRouterError("invalid_response", "Unsafe model response.")
+        # Provider output selects rows. User-facing numbers come from the saved report.
         selected_ids = decode_selection(generated.text, units)
         if result.chart != "metrics":
             highlights = []

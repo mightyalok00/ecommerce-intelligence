@@ -26,4 +26,21 @@ Open **Model monitoring** and show the model version, training date, and latest 
 
 Use the France filter on **Executive Overview**, then look up customer **17850** in **Customer Segmentation** and show their recommended products on **Recommendations**. Select **New customer** to demonstrate the popularity fallback.
 
-Use the [local setup](../README.md#run-the-dashboard-locally) or [demo screenshots](demo/) as backup.
+Open **Compare forecast models** on Demand forecasting to show the recorded sales and four forecasts together. The four-week moving average is an experimental comparison. Its historical results and release limitations are documented in the [forecast benchmark](multiobjective.md).
+
+Open **RetailGPT** and choose **Compare forecast models**. Point out the plain-language answer, its source, and the saved metrics. With AI summaries turned off, the demo still runs on local evidence.
+
+## Screenshot backup
+
+Captured from the updated local dashboard on 6 December 2026. The forecast used the local FastAPI service, and the RetailGPT capture used local evidence.
+
+- [Sales overview filtered to France](demo/demo_01_overview_france.jpg)
+- [Monthly SQL trends](demo/demo_02_sql_monthly_trends.jpg)
+- [Customer segment profile](demo/demo_03_customer_segmentation.jpg)
+- [Product recommendations](demo/demo_04_customer_recommendations.jpg)
+- [LSTM demand forecast](demo/demo_05_demand_forecast.jpg)
+- [Model monitoring](demo/demo_06_model_monitoring.jpg)
+- [Four-model forecast comparison](demo/demo_07_forecast_comparison.jpg)
+- [RetailGPT forecast answer](demo/demo_08_retailgpt.jpg)
+
+Use the [local setup](../README.md#run-the-dashboard-locally) if the hosted app requires sign-in.

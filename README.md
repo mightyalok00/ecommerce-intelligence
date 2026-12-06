@@ -148,6 +148,10 @@ The [customer segment stability audit](reports/customer_segment_stability.md) de
 
 The [rolling recommender evaluation](reports/recommender_evaluation.md) reports results for returning and cold-start customers.
 
+## Run evaluations in Jupyter
+
+Open the notebooks with the project's Python environment selected as the kernel. [Model evaluation](notebooks/11_model_evaluation.ipynb) displays published metrics and runs the release, horizon, shadow-forecast, and document-retrieval checks. [Reproduction and service checks](notebooks/12_reproduction_and_service_checks.ipynb) starts with a small workbook-to-forecast verification and documents optional MySQL, benchmark, and OpenRouter workflows. Both notebooks call the same Python implementations used by the CLI and CI.
+
 ## Check a small reproduction
 
 Run `python scripts/check_small_reproduction.py` from a checkout with the Python dependencies installed. It generates a small Excel workbook in a temporary directory, executes the weekly demand notebook, trains a fresh Random Forest, and verifies a forecast over HTTP against that exact artifact. Readiness also loads the published LSTM and scaler. The check uses loopback and does not require a database or a running service. GitHub Actions runs it alongside the published-model smoke checks.
@@ -216,11 +220,9 @@ The tests open the dashboard from the saved snapshot, call the forecast endpoint
 
 Install test dependencies with `python -m pip install -r requirements-test.txt`, then run `python -m pip check`, `python scripts/check_forecast_release.py`, and `python -m unittest discover -s tests -v`. For a MySQL integration rehearsal, see the [finalization audit](reports/finalization_audit.md). Use pull requests and require green smoke, deployment and database checks before merging; repository administrators must enable branch protection in GitHub settings. The published artifacts are intentionally frozen. Experimental reports are not production model scores.
 
-## Optional RetailGPT (development)
+## RetailGPT
 
-Step 1 adds a free-only OpenRouter client with bounded retries and offline contract tests. See [RetailGPT setup and limitations](reports/retailgpt.md). Existing dashboard and API behavior are unchanged; the chatbot UI is not yet implemented.
-
-RetailGPT now includes an optional bottom-right chat launcher, read-only evidence tools, charts/CSV and an authenticated optional chat API. See [configuration and limitations](reports/retailgpt.md).
+Open the bottom-right chat launcher and choose a suggested question. RetailGPT answers from the project's historical reports and can use verified free OpenRouter models to select relevant evidence. The answer shows the source and provider alongside the report table or chart. For configuration, rate-limit behavior, and the optional authenticated chat API, see [RetailGPT setup](reports/retailgpt.md).
 
 ## Adaptive hybrid intelligence (experimental)
 
