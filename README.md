@@ -2,7 +2,15 @@
 
 Ecommerce Intelligence turns invoice lines into sales reporting, weekly product forecasts, customer segments, and basket-based recommendations. It processes the UCI Online Retail workbook with Python and MySQL, publishes versioned model artifacts, and exposes results through Streamlit and FastAPI.
 
-[Dashboard](https://eecommerce-intelligence.streamlit.app/) · [Technical report](reports/capstone_report.md) · [Evaluation evidence](reports/README.md) · [Notebook guide](notebooks/README.md)
+## Quick access
+
+[![Launch Dashboard](https://img.shields.io/badge/Launch%20Dashboard-007F73?style=for-the-badge&logo=streamlit&logoColor=white)](https://eecommerce-intelligence.streamlit.app/) [![Stable Release v1.0.0](https://img.shields.io/badge/Stable%20Release%20v1.0.0-238636?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mightyalok00/ecommerce-intelligence/releases/tag/v1.0.0) [![CI Workflows](https://img.shields.io/badge/CI%20Workflows-0969DA?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/mightyalok00/ecommerce-intelligence/actions)
+
+[![Jupyter Notebooks](https://img.shields.io/badge/Jupyter%20Notebooks-E46E00?style=for-the-badge&logo=jupyter&logoColor=white)](notebooks/README.md) [![Technical Report](https://img.shields.io/badge/Technical%20Report-555555?style=for-the-badge)](reports/capstone_report.md) [![Walkthrough PDF](https://img.shields.io/badge/Walkthrough%20PDF-B42318?style=for-the-badge)](reports/capstone_walkthrough.pdf) [![PowerPoint](https://img.shields.io/badge/PowerPoint-B7472A?style=for-the-badge)](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx)
+
+[![Interview Demo](https://img.shields.io/badge/Interview%20Demo-6750A4?style=for-the-badge)](reports/demo_outline.md) [![Submission Checklist](https://img.shields.io/badge/Submission%20Checklist-0969DA?style=for-the-badge)](reports/submission_checklist.md) [![Evaluation Evidence](https://img.shields.io/badge/Evaluation%20Evidence-555555?style=for-the-badge)](reports/README.md)
+
+The dashboard may require Streamlit sign-in. For local execution, see [Run the dashboard locally](#run-the-dashboard-locally).
 
 ## What the project found
 
