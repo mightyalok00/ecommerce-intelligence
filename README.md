@@ -45,6 +45,58 @@ The default dashboard uses the saved data snapshot. A configured MySQL connectio
 
 [Dashboard and verification captures](reports/demo/README.md)
 
+## Database EER diagram
+
+```mermaid
+erDiagram
+    customers |o--o{ orders : places
+    orders ||--o{ order_items : contains
+    products ||--o{ order_items : identifies
+    customers |o--o{ model_predictions : targets
+    products |o--o{ model_predictions : targets
+
+    customers {
+        varchar customer_id PK
+        varchar country
+        date first_seen_date
+        date last_seen_date
+    }
+    products {
+        varchar stock_code PK
+        text description
+        boolean is_merchandise
+    }
+    orders {
+        varchar invoice_no PK
+        datetime invoice_datetime
+        varchar customer_id FK
+        varchar country
+        boolean is_cancellation
+    }
+    order_items {
+        bigint order_item_id PK
+        bigint source_staging_id UK
+        varchar invoice_no FK
+        varchar stock_code FK
+        int quantity
+        decimal unit_price
+    }
+    model_predictions {
+        bigint prediction_id PK
+        varchar customer_id FK
+        varchar stock_code FK
+        varchar model_name
+        varchar model_version
+        json prediction
+        decimal score
+        timestamp created_at
+    }
+```
+
+Orders can have an unknown customer. Each order item identifies a product and traces back to a unique staging row. A stored prediction can reference a customer, a product, or both.
+
+[MySQL Workbench EER model](reports/ecommerce_intelligence.mwb) · [SQL schema](sql/schema.sql) · [Relationship notes](reports/database_er_diagram.md)
+
 ## Run the dashboard locally
 
 From the repository root in PowerShell with Python 3.12:
