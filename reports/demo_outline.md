@@ -51,21 +51,4 @@ Use the [local setup](../README.md#run-the-dashboard-locally) if the hosted app 
 
 ## Current dashboard evidence
 
-[Live executive overview capture, 6 December 2026](demo/2026-12-06-executive-overview.png). The executive overview was captured from the public Streamlit application on 6 December 2026 (1600 × 1000 requested viewport). The remaining dashboard views were subsequently captured; see the current capture index. See the [verification snapshot](verification_snapshot.md) for benchmark provenance and outstanding checks.
-
-
-## Dashboard capture update — 6 December 2026
-
-On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. GitHub Actions and locally rendered Swagger captures are also available. No public standalone API URL is verified.
-
-[Current screenshot index](demo/README.md). The previous revision `fc0401a` passed all three CI workflows: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664888), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664881), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47631664887).
-
-
-GitHub Actions workflow history was captured on 6 December: [CI screenshot](demo/2026-12-06-actions.png). It records the prior successful revision and the next running revision, not a later CI result.
-
-
-## FastAPI documentation capture
-
-Swagger was rendered from the exact API source at `0def90a` in an isolated local service with the repository-pinned FastAPI, Uvicorn, MCP and httpx versions. `/health` returned `{"status":"ok"}`; OpenAPI exposed `/chat`, `/health`, `/ready`, `/metrics`, `/predict` and `/reports/{report}`. This documentation-only run did not load trained artifacts or execute prediction, chat or database requests. It is not a hosted API availability check.
-
-[Swagger screenshot](demo/2026-12-06-swagger.png). All eleven planned screenshots now have current captures.
+For the eleven captures recorded on 6 December 2026, including the public snapshot-backed dashboard, CI history and locally rendered Swagger, see the [screenshot index](demo/README.md). The [capstone submission audit](capstone_submission_audit.md) and [release verification](final_release_verification.md) document the scope and limitations of these checks. Hosted MySQL connectivity, external LLM answer accuracy and a public standalone API are not established by the captures.
