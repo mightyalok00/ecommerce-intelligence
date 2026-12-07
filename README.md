@@ -8,7 +8,7 @@ Ecommerce Intelligence turns invoice lines into sales reporting, weekly product 
 
 [![Jupyter Notebooks](https://img.shields.io/badge/Jupyter%20Notebooks-E46E00?style=for-the-badge&logo=jupyter&logoColor=white)](notebooks/README.md) [![Technical Report](https://img.shields.io/badge/Technical%20Report-555555?style=for-the-badge)](reports/capstone_report.md) [![Walkthrough PDF](https://img.shields.io/badge/Walkthrough%20PDF-B42318?style=for-the-badge)](reports/capstone_walkthrough.pdf) [![PowerPoint](https://img.shields.io/badge/PowerPoint-B7472A?style=for-the-badge)](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx)
 
-[![Interview Demo](https://img.shields.io/badge/Interview%20Demo-6750A4?style=for-the-badge)](reports/demo_outline.md) [![Submission Checklist](https://img.shields.io/badge/Submission%20Checklist-0969DA?style=for-the-badge)](reports/submission_checklist.md) [![Evaluation Evidence](https://img.shields.io/badge/Evaluation%20Evidence-555555?style=for-the-badge)](reports/README.md)
+[![Interview Demo](https://img.shields.io/badge/Interview%20Demo-6750A4?style=for-the-badge)](reports/demo_outline.md) [![Submission Checklist](https://img.shields.io/badge/Submission%20Checklist-0969DA?style=for-the-badge)](reports/submission_checklist.md) [![Evaluation Evidence](https://img.shields.io/badge/Evaluation%20Evidence-555555?style=for-the-badge)](reports/README.md) [![Business Impact & ROI](https://img.shields.io/badge/Business%20Impact%20%26%20ROI-00796B?style=for-the-badge)](reports/business_impact_and_roi.pdf)
 
 The dashboard may require Streamlit sign-in. For local execution, see [Run the dashboard locally](#run-the-dashboard-locally).
 
@@ -23,6 +23,10 @@ The dashboard may require Streamlit sign-in. For local execution, see [Run the d
 | RetailGPT | The released lexical ranker retrieved the expected source in its top five results on **87 of 100** author-labelled questions | [Retrieval audit](reports/final_release_verification.md#100-question-document-retrieval) |
 
 A replenishment example puts the forecast errors in context. Product 23166 sold **422 units** one week and **119** the next. The released LSTM forecast **136 units** for the second week, compared with **144** from the four-week average. [Worked example](reports/capstone_walkthrough.pdf#page=6)
+
+## Business impact and ROI
+
+The [Business Impact & ROI report (PDF)](reports/business_impact_and_roi.pdf) explains how the platform supports reporting, inventory planning, customer analysis and recommendations. Its illustrative base case reduces manual analytical work from 17 to 5 hours per week, equivalent to 624 hours annually and INR 312,000 in staff-time value at INR 500 per hour. These are assumption-based scenarios, not measured customer savings or guaranteed returns; validate them through a business pilot.
 
 ## Forecast experiments and release status
 

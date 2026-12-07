@@ -22,4 +22,5 @@ The released LSTM remains in service. The high-volume rule and residual LSTM imp
 | RetailGPT and other experiments | [RetailGPT methods](retailgpt.md), [optimization closeout](model_optimization_closeout.md) |
 | Reproduction and release checks | [Reproduction audit](capstone_submission_audit.md), [release audit](final_release_verification.md), [GitHub Actions](https://github.com/mightyalok00/ecommerce-intelligence/actions) |
 | Notebooks and project materials | [Notebook guide](../notebooks/README.md), [walkthrough PDF](capstone_walkthrough.pdf), [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx), [submission checklist](submission_checklist.md) |
+| Business impact and ROI | [Business impact report (PDF)](business_impact_and_roi.pdf); illustrative time savings, cost assumptions and pilot plan, not measured business outcomes. |
 | Application evidence | [Dashboard, API, and CI captures](demo/README.md) |

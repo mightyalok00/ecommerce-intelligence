@@ -10,6 +10,7 @@
 | Hosted app, backup screenshots, and local run option | The [Streamlit app](https://eecommerce-intelligence.streamlit.app/) rendered on 6 December 2026; it redirected to sign-in on 5 December. Use the [local instructions](../README.md#run-the-dashboard-locally) and [demo screenshots](demo/) if access is restricted. |
 | Optional MySQL MCP extension | [Setup and verification](../mcp_server/README.md), [MCP tools](../mcp_server/mysql_server.py), [FastAPI connection](../api/mysql_reports.py) |
 | Final report | [Capstone walkthrough (PDF)](capstone_walkthrough.pdf) covers the brief, all eight SQL questions, model results, and the live demo. [Detailed report](capstone_report.md) covers methods, architecture, limitations, and privacy. |
+| Supplementary commercial impact evidence | [Business impact and ROI (PDF)](business_impact_and_roi.pdf); scenario-based estimates and a business pilot plan, not a required brief item or measured customer outcomes. |
 | Short live demonstration | Presentation pending. [Demo outline](demo_outline.md) and [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx). Present one SQL query, one Random Forest prediction, and one LSTM forecast live. |
 
 ## Verification and final handoff
@@ -28,6 +29,6 @@ Before assessment, verify access from the reviewer's session, keep the local das
 ## Final submission freeze
 
 - Stable model and evaluation reference: [`3e10d9a`](https://github.com/mightyalok00/ecommerce-intelligence/commit/3e10d9a6f551800b039305337da03c4a64b56480), with all four workflows successful.
-- All 22 notebooks received documentation updates without changing their original executable cells or outputs. The source notebook generator was subsequently updated to retain setup and verification notes; regeneration should be checked before release tagging.
+- All 22 notebooks received documentation updates without changing their original executable cells or outputs. The source notebook generator was subsequently updated to retain setup and verification notes; regeneration passed on the [verified generator revision](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47827664495). The [stable v1.0.0 release](https://github.com/mightyalok00/ecommerce-intelligence/releases/tag/v1.0.0) remains unchanged; the business report is supplementary documentation on main.
 - Do not retrain or promote experimental models solely for submission. The released one-week LSTM MAE is 26.020545 versus 29.442677 for persistence (11.62% lower).
 - Keep the final presentation, walkthrough PDF, reports and demo screenshots available offline. Actual submission and live presentation remain the student's responsibility.
