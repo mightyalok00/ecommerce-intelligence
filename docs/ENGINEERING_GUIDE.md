@@ -100,6 +100,8 @@ The [rolling recommender evaluation](../reports/recommender_evaluation.md) repor
 
 ## Run evaluations in Jupyter
 
+Start with the [notebook guide](../notebooks/README.md) for the analyses, repository review, and Python source exports. The source notebooks can be refreshed from the tracked modules through the [refresh notebook](../notebooks/00_refresh_source_notebooks.ipynb).
+
 Open the notebooks with the project's Python environment selected as the kernel. [Model evaluation](../notebooks/11_model_evaluation.ipynb) displays published metrics and runs the release, horizon, shadow-forecast, and document-retrieval checks. [Reproduction and service checks](../notebooks/12_reproduction_and_service_checks.ipynb) starts with a small workbook-to-forecast verification and documents optional MySQL, benchmark, and OpenRouter workflows. Both notebooks call the same Python implementations used by the CLI and CI.
 
 ## Check a small reproduction

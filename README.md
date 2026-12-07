@@ -2,9 +2,9 @@
 
 An end-to-end retail analytics and machine-learning capstone for three business decisions: understanding sales and returns, planning replenishment, and recommending relevant products. The platform integrates Python ETL, MySQL analytics, customer segmentation, demand forecasting, recommendation systems, FastAPI and Streamlit using historical UCI Online Retail transactions.
 
-[Live dashboard](https://eecommerce-intelligence.streamlit.app/) · [PowerPoint](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) · [Capstone PDF](reports/capstone_walkthrough.pdf) · [Reports index](reports/README.md)
+[Live dashboard](https://eecommerce-intelligence.streamlit.app/) · [PowerPoint](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) · [Capstone PDF](reports/capstone_walkthrough.pdf) · [Reports index](reports/README.md) · [Notebook guide](notebooks/README.md)
 
-**Forecast challenger assessment — 80/100 for pilot readiness.** On 86,597 matched historical product-weeks, the high-volume challenger cut one-week MAE by **8.94%** versus the fold-trained LSTM and **6.64%** versus the four-week average. It passed API, latency and rollback checks in a clean container. The score is a qualitative assessment. The released LSTM stays in service and promotion remains **HOLD** pending independent validation. [Challenger report](reports/high_volume_forecast_challenger.md)
+**Forecast challenger assessment — 80/100 for pilot readiness.** On 86,597 matched historical product-weeks, the high-volume challenger cut one-week MAE by **8.94%** versus the fold-trained LSTM and **6.64%** versus the four-week average. It passed API, latency and rollback checks in a clean container. The score is a qualitative assessment. The released LSTM stays in service and promotion remains **HOLD** pending independent validation. [Challenger report](reports/high_volume_forecast_challenger.md) · [Residual LSTM study](reports/lstm_successor.md)
 
 ## Architecture and capabilities
 
@@ -113,6 +113,8 @@ py -3.12 -m venv .venv
 Open [the local dashboard](http://localhost:8501/). The repository includes the transaction snapshot, reports, and model files needed for this path.
 
 ## Reproduce and extend
+
+Start with the [repository review notebook](notebooks/13_repository_review.ipynb) for saved results and optional verification. The [notebook guide](notebooks/README.md) links to the original analytical notebooks and the documented source exports.
 
 [Engineering guide](docs/ENGINEERING_GUIDE.md) · [SQL exercises](sql/analytics_queries.sql) · [Deployment guide](deploy/README.md) · [Submission checklist](reports/submission_checklist.md)
 
