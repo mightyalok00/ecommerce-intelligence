@@ -1,129 +1,71 @@
 # Ecommerce Intelligence
 
-An end-to-end retail analytics and machine-learning capstone for three business decisions: understanding sales and returns, planning replenishment, and recommending relevant products. The platform integrates Python ETL, MySQL analytics, customer segmentation, demand forecasting, recommendation systems, FastAPI and Streamlit using historical UCI Online Retail transactions.
+Ecommerce Intelligence turns invoice lines into sales reporting, weekly product forecasts, customer segments, and basket-based recommendations. It processes the UCI Online Retail workbook with Python and MySQL, publishes versioned model artifacts, and exposes results through Streamlit and FastAPI.
 
-[Live dashboard](https://eecommerce-intelligence.streamlit.app/) · [PowerPoint](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) · [Capstone PDF](reports/capstone_walkthrough.pdf) · [Reports index](reports/README.md) · [Notebook guide](notebooks/README.md)
+[Dashboard](https://eecommerce-intelligence.streamlit.app/) · [Technical report](reports/capstone_report.md) · [Evaluation evidence](reports/README.md) · [Notebook guide](notebooks/README.md)
 
-**Forecast challenger assessment — 80/100 for pilot readiness.** On 86,597 matched historical product-weeks, the high-volume challenger cut one-week MAE by **8.94%** versus the fold-trained LSTM and **6.64%** versus the four-week average. It passed API, latency and rollback checks in a clean container. The score is a qualitative assessment. The released LSTM stays in service and promotion remains **HOLD** pending independent validation. [Challenger report](reports/high_volume_forecast_challenger.md) · [Residual LSTM study](reports/lstm_successor.md)
+## What the project found
 
-## Architecture and capabilities
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Sales analytics | **£9.77M net sales**, 19,960 purchase orders, and 4,338 identified buyers from 541,909 source lines | [Technical report](reports/capstone_report.md#results) |
+| Released forecast | One-week LSTM MAE of **26.02 units**, an **11.62%** reduction versus last-week sales across 30,171 held-out product-weeks | [Published holdout](reports/lstm_test_metrics.csv) |
+| Customer segmentation | Three RFM-based groups with a silhouette score of **0.4439** | [Segment profiles](reports/customer_segment_profiles.csv) |
+| Recommendations | Co-purchase Precision@10 of **4.72%** and Recall@10 of **3.93%** across 1,523 historical buyers | [Held-out results](reports/recommender_test_metrics.csv) |
+| RetailGPT | The released lexical ranker retrieved the expected source in its top five results on **87 of 100** author-labelled questions | [Retrieval audit](reports/final_release_verification.md#100-question-document-retrieval) |
+
+A replenishment example puts the forecast errors in context. Product 23166 sold **422 units** one week and **119** the next. The released LSTM forecast **136 units** for the second week, compared with **144** from the four-week average. [Worked example](reports/capstone_walkthrough.pdf#page=6)
+
+## Forecast experiments and release status
+
+| Candidate | Historical result | Evidence |
+| --- | --- | --- |
+| High-volume rule | **21.38 MAE / 79.36 RMSE** at one week. MAE fell **8.94%** versus the fold-trained LSTM and **6.64%** versus the four-week average. | [Evaluation and serving checks](reports/high_volume_forecast_challenger.md) |
+| Residual LSTM | **20.82 MAE / 79.63 RMSE** at one week. MAE fell **11.34%** versus the fold-trained LSTM. | [Evaluation and serving checks](reports/lstm_successor.md) |
+
+Each study scored **86,597 matched historical product-weeks** at one week. Both candidates passed clean-container API, latency, and rollback checks. The qualitative pilot-readiness assessments are **80/100** for the high-volume rule and **75/100** for the residual LSTM. The published dashboard still uses the released LSTM. Candidate promotion remains **HOLD** pending accuracy validation on newly observed sales. [Promotion gates](reports/forecast_promotion.md)
+
+## How it works
 
 ```mermaid
 flowchart LR
-    A[UCI workbook] --> B[Python ETL]
-    B --> C[MySQL staging and normalized tables]
-    B --> D[Cleaned transaction data]
-    C --> E[SQL views and exports]
-    D --> F[Feature engineering and training]
-    E --> F
-    F --> G[Versioned artifacts and reports]
-    E --> H[Streamlit dashboard]
-    G --> H
-    G --> I[FastAPI inference]
-    H --> I
+    A[UCI workbook] --> B[Python ingestion]
+    B --> C[MySQL reporting views]
+    B --> D[Cleaned product histories]
+    D --> E[Model training and evaluation]
+    E --> F[Versioned artifacts]
+    C --> G[Streamlit dashboard]
+    F --> G
+    F --> H[FastAPI forecast service]
 ```
 
-| Layer | Implementation |
-| --- | --- |
-| Data engineering | Python 3.12, Pandas, MySQL, repeatable ingestion and validation |
-| Analytics | Eight SQL exercises, RFM features, EDA and business dashboards |
-| Machine learning | K-Means, Random Forest and baseline forecasts |
-| Deep learning | LSTM sequence forecasting |
-| Recommendations | Co-purchase ranking with popularity fallback |
-| Serving | Streamlit, FastAPI, optional read-only MySQL MCP and RetailGPT |
-| Engineering | Versioned artifacts, automated tests, Docker and GitHub Actions |
+The default dashboard uses the saved data snapshot. A configured MySQL connection supplies reporting views through the read-only MCP integration. Forecasting can run directly in Streamlit or through FastAPI. [MySQL setup](mcp_server/README.md) · [Deployment guide](deploy/README.md)
 
-## Results at a glance
+![Executive overview showing net sales, orders, and buyers](reports/demo/2026-12-06-executive-overview.png)
 
-| Business metric | Value |
-| --- | ---: |
-| Invoice lines in the source workbook | 541,909 |
-| Net sales | £9,769,872.05 |
-| Purchase orders | 19,960 |
-| Identified buyers | 4,338 |
-| Average order value (dashboard) | £534.40 |
-
-| Published model | Evaluation |
-| --- | --- |
-| LSTM | MAE 26.02; RMSE 95.85; 11.62% lower MAE than last-week baseline |
-| Random Forest | MAE 28.95; RMSE 97.45 |
-| Last-week baseline | MAE 29.44; RMSE 109.42 |
-| K-Means | Three segments; silhouette 0.4439 |
-| Co-purchase recommender | Precision@10 4.72%; Recall@10 3.93% |
-
-Forecast scores use the same 30,171 product-weeks on the published one-week holdout. The source covers December 2010 to December 2011; the final month is partial. The dashboard estimates recorded sales rather than inventory-aware demand.
-
-## Stock-planning case · Product 23166
-
-Product **23166** sold **422 units** in the week starting 21 November 2011. To plan the following week, a buyer could compare the forecasts below with stock on hand and supplier lead time. The week starting **28 November** ended with **119 units sold**.
-
-| One-week forecast | Forecast units | Absolute error |
-| --- | ---: | ---: |
-| LSTM | 135.77 | 16.77 |
-| Four-week average | 144.00 | 25.00 |
-| Random Forest | 295.13 | 176.13 |
-| Last-week sales | 422.00 | 303.00 |
-
-LSTM came closest in this example. The four-week average also responded less strongly to the spike than last-week sales. In a pilot, compare stockout days and excess stock against the current planning process. The dataset records sales and omits the inventory data needed to measure either outcome.
-
-[Worked example in the capstone PDF, page 6](reports/capstone_walkthrough.pdf) · [Published holdout predictions](reports/lstm_test_predictions.csv)
-
-## Engineering evidence
-
-GitHub Actions runs smoke tests, MySQL integration, deployment rollback and model optimization. The challenger report records historical evaluation and clean-container serving checks. The release audit and the Actions page provide the underlying verification. [Release audit](reports/final_release_verification.md) · [GitHub Actions](https://github.com/mightyalok00/ecommerce-intelligence/actions)
-
-## Walk through the application
-
-The public [Streamlit dashboard](https://eecommerce-intelligence.streamlit.app/) rendered its executive overview successfully on 6 December 2026. It uses the saved transaction snapshot. Hosted MySQL and authenticated chat were not tested in this check.
-
-1. Open **Executive overview** and choose France; compare monthly revenue and returns in **SQL analytics**.
-2. Open **Customer segmentation** to compare RFM profiles and **Recommendations** to inspect purchase-basket suggestions.
-3. Choose product `23166` in **Demand forecasting**, compare LSTM and Random Forest, then review forecast monitoring.
-4. Open **RetailGPT** to ask about historical sales or model results; inspect the cited source.
-
-### Dashboard preview
-
-![Executive overview](reports/demo/2026-12-06-executive-overview.png)
-
-[View the complete dashboard, API and CI screenshot gallery](reports/demo/README.md). The captures document snapshot-backed rendering on 6 December 2026, not hosted MySQL connectivity or external LLM accuracy.
-
-## Repository map
-
-| Directory | Responsibility |
-| --- | --- |
-| [`app/`](app/) and [`api/`](api/) | Dashboard, inference and service endpoints |
-| [`training/`](training/) and [`notebooks/`](notebooks/) | Training, features, EDA and experiments |
-| [`sql/`](sql/) and [`import/`](import/) | Database schema, analytics and legacy import assets |
-| [`data/`](data/) and [`artifacts/`](artifacts/) | Datasets and published models |
-| [`reports/`](reports/) and [`docs/`](docs/) | Evaluation evidence, guides and presentation |
-| [`scripts/`](scripts/) and [`tests/`](tests/) | Reproduction, benchmarks and automated checks |
-| [`deploy/`](deploy/) and [`mcp_server/`](mcp_server/) | Deployment and optional database integration |
-| [`.github/workflows/`](.github/workflows/) | CI, MySQL and rollback checks |
+[Dashboard and verification captures](reports/demo/README.md)
 
 ## Run the dashboard locally
 
-Install Python 3.12, then run these commands in PowerShell from the project folder.
+From the repository root in PowerShell with Python 3.12:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app\app.py
+.\.venv\Scripts\python.exe -m streamlit run app/app.py
 ```
 
-Open [the local dashboard](http://localhost:8501/). The repository includes the transaction snapshot, reports, and model files needed for this path.
+Open [the dashboard](http://localhost:8501/). The snapshot and published models are included in the repository. The [engineering guide](docs/ENGINEERING_GUIDE.md) covers full-workbook reproduction, MySQL, API serving, training, and the unit suite.
 
-## Reproduce and extend
+| Explore | Where to start |
+| --- | --- |
+| Results and reproducibility | [Repository review notebook](notebooks/13_repository_review.ipynb), [analytical and source notebooks](notebooks/README.md) |
+| Code and data | [Application](app/), [API](api/), [training](training/), [SQL](sql/), [release artifacts](artifacts/) |
+| Engineering verification | [Release audit](reports/final_release_verification.md), [GitHub Actions](https://github.com/mightyalok00/ecommerce-intelligence/actions) |
+| Project materials | [Walkthrough PDF](reports/capstone_walkthrough.pdf), [PowerPoint](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx), [submission checklist](reports/submission_checklist.md) |
 
-Start with the [repository review notebook](notebooks/13_repository_review.ipynb) for saved results and optional verification. The [notebook guide](notebooks/README.md) links to the original analytical notebooks and the documented source exports.
+## Evidence limits
 
-[Engineering guide](docs/ENGINEERING_GUIDE.md) · [SQL exercises](sql/analytics_queries.sql) · [Deployment guide](deploy/README.md) · [Submission checklist](reports/submission_checklist.md)
+The source covers **1 December 2010 to 9 December 2011**, including a partial final month. Recorded sales omit unmet demand and inventory availability. Recommendation metrics describe historical ranking, and RetailGPT's retrieval metric measures source selection. The release audit covers local service checks, and the public dashboard captures document snapshot-backed rendering.
 
-## Limitations and responsible use
-
-- The dataset spans 1 December 2010 to 9 December 2011; the last month is partial. Sales do not measure unmet demand or inventory availability.
-- Forecast comparisons refer to specific historical holdouts. Simpler methods outperform LSTM on some separate historical cohorts; experimental candidates are not promoted automatically.
-- RFM segments are descriptive, not verified customer types. Recommendation recall is low; offline metrics do not demonstrate conversion uplift.
-- Public screenshots establish snapshot-backed rendering, not hosted MySQL or external LLM accuracy. Local API benchmarks do not establish production capacity. Credentials belong in environment variables or secret settings.
-- The original release evidence reports historical results. Check [current workflows](https://github.com/mightyalok00/ecommerce-intelligence/actions) for the latest revision.
-
-Data source: Daqing Chen (2015), Online Retail, UCI Machine Learning Repository, CC BY 4.0. [Dataset DOI](https://doi.org/10.24432/C5BW33).
+Data source: Daqing Chen, *Online Retail*, UCI Machine Learning Repository, CC BY 4.0. [Dataset DOI](https://doi.org/10.24432/C5BW33).

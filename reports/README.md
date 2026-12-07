@@ -1,15 +1,25 @@
-# Reports and evaluation evidence
+# Evaluation and release evidence
 
-**Forecast challenger — 80/100 for pilot readiness.** The qualitative assessment reflects pooled historical accuracy gains and clean-container serving checks. Promotion remains **HOLD** pending independent validation. [Challenger assessment](high_volume_forecast_challenger.md)
+Start with the [technical report](capstone_report.md) for the business findings and system design, or open the [repository review notebook](../notebooks/13_repository_review.ipynb) to inspect the saved comparison tables.
+
+## Forecast decision
+
+The released LSTM remains in service. The high-volume rule and residual LSTM improved on the fold-trained LSTM recipe in historical testing and passed clean-container serving checks. Both remain on **HOLD** for production promotion pending validation on newly observed sales.
+
+| What to verify | Primary evidence |
+| --- | --- |
+| Released forecast performance | [One-week holdout metrics](lstm_test_metrics.csv), [forecast methodology](forecast_engineering.md) |
+| High-volume rule and its 80/100 pilot-readiness assessment | [Challenger study](high_volume_forecast_challenger.md), [per-horizon metrics](high_volume_forecast_metrics.json) |
+| Residual LSTM and its 75/100 pilot-readiness assessment | [Successor study](lstm_successor.md) |
+| Accuracy, coverage, latency, and compatibility requirements | [Forecast promotion gates](forecast_promotion.md) |
+
+## Supporting evidence
 
 | Area | Primary evidence |
 | --- | --- |
-| Capstone submission | [Capstone report](capstone_report.md), [walkthrough PDF](capstone_walkthrough.pdf), [submission checklist](submission_checklist.md) |
-| Demo | [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx), [outline](demo_outline.md), [screenshot gallery](demo/README.md) |
-| Released forecasting | [Published holdout metrics](lstm_test_metrics.csv), [forecast methodology](forecast_engineering.md) |
-| Experimental forecasting | [High-volume challenger](high_volume_forecast_challenger.md), [residual LSTM](lstm_successor.md), [promotion gates](forecast_promotion.md) |
-| Data and analytics | [Data dictionary](data_dictionary.md), [ER diagram](database_er_diagram.md), [SQL exercises](../sql/analytics_queries.sql) |
-| Other models | [Segmentation](segment_stability_summary.csv), [recommendations](recommender_test_metrics.csv), [RetailGPT](retailgpt.md), [experimental closeout](model_optimization_closeout.md) |
-| Engineering verification | [Submission audit](capstone_submission_audit.md), [release audit](final_release_verification.md), [GitHub Actions](https://github.com/mightyalok00/ecommerce-intelligence/actions) |
-
-Use the [repository review notebook](../notebooks/13_repository_review.ipynb) to inspect the saved tables or run optional local checks. The [notebook guide](../notebooks/README.md) links to the analytical workflows and source notebooks.
+| Data and SQL | [Data dictionary](data_dictionary.md), [ER diagram](database_er_diagram.md), [SQL exercises](../sql/analytics_queries.sql) |
+| Segmentation and recommendations | [Segment stability](segment_stability_summary.csv), [held-out recommendation results](recommender_test_metrics.csv) |
+| RetailGPT and other experiments | [RetailGPT methods](retailgpt.md), [optimization closeout](model_optimization_closeout.md) |
+| Reproduction and release checks | [Reproduction audit](capstone_submission_audit.md), [release audit](final_release_verification.md), [GitHub Actions](https://github.com/mightyalok00/ecommerce-intelligence/actions) |
+| Notebooks and project materials | [Notebook guide](../notebooks/README.md), [walkthrough PDF](capstone_walkthrough.pdf), [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx), [submission checklist](submission_checklist.md) |
+| Application evidence | [Dashboard, API, and CI captures](demo/README.md) |

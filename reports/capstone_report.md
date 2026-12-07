@@ -1,14 +1,10 @@
-# Ecommerce Intelligence capstone report
+# Ecommerce Intelligence technical report
 
 ## Executive summary
 
-This capstone integrates historical transaction analysis, relational SQL, customer segmentation, weekly sales forecasting and product recommendations in a reproducible retail decision-support application. It uses the UCI Online Retail workbook and serves results through Streamlit and optional FastAPI/MySQL integration.
+Ecommerce Intelligence turns 541,909 historical invoice lines into sales reports, weekly product forecasts, customer segments, and recommendations. The cleaned records account for **£9.77 million in net sales**, **19,960 purchase orders**, and **4,338 identified buyers**. All 13 monthly net sales totals agreed between the exploratory notebook and MySQL export. [Data dictionary](data_dictionary.md)
 
-The published one-week forecast comparison favors LSTM on its common holdout, while separate rolling benchmarks show that a four-week moving average can outperform it. Recommendations improve on a popularity baseline but have low absolute recall. These results support an analytical prototype, not a demonstrated commercial uplift.
-
-## Objective
-
-Explain historical retail sales, identify customer segments, forecast weekly sales, and recommend relevant products from purchase baskets.
+The released LSTM reduced one-week MAE by **11.62%** versus last-week sales on its historical holdout. Subsequent rolling studies found that a high-volume median rule and a residual LSTM can reduce forecast errors further. Both passed clean-container serving checks. Production promotion remains **HOLD** until one of the frozen candidates passes an independent backtest on newly observed sales. [Forecast promotion gates](forecast_promotion.md)
 
 ## Method
 
@@ -54,9 +50,16 @@ The optional **MySQL reports** page calls FastAPI for monthly net sales and top 
 
 In a separate [historical benchmark](multiobjective.md), the four-week moving average beat the published LSTM on both MAE and RMSE at one week (24.36 and 73.42 versus 25.58 and 89.73) and two weeks (23.71 and 73.15 versus 27.72 and 101.15). LSTM had lower MAE on the lower-volume cohort at both horizons. The published LSTM remains in service while the moving-average strategy awaits independent validation on fresh sales across all eight horizons.
 
-## Experimental forecast challenger
+## Experimental forecasts and release decision
 
-The high-volume challenger earned a qualitative **80/100 for pilot readiness**. On 86,597 matched historical product-weeks, its one-week MAE was 21.38 units, an 8.94% reduction versus the fold-trained LSTM and a 6.64% reduction versus the four-week average. The candidate passed clean-container API, latency and rollback checks. The released LSTM stays in service and forecast promotion remains **HOLD** pending independent accuracy validation. [Challenger report](high_volume_forecast_challenger.md)
+| Experimental candidate | One-week MAE | One-week RMSE | Pilot readiness |
+| --- | ---: | ---: | ---: |
+| [High-volume median rule](high_volume_forecast_challenger.md) | 21.381 | 79.364 | 80/100 |
+| [Residual LSTM](lstm_successor.md) | 20.817 | 79.626 | 75/100 |
+
+Each study used 86,597 matched historical product-weeks at one week. The high-volume rule reduced MAE by 8.94% versus the fold-trained LSTM and 6.64% versus the four-week mean. The residual LSTM achieved the lower MAE, while the simpler high-volume rule had lower RMSE in the residual study. Pilot-readiness scores are qualitative assessments that include the trade-off between average error and larger misses, serving checks, and the remaining validation gap.
+
+The accuracy results are retrospective. Both candidates passed clean-container API and rollback checks and met the measured latency budgets. The released LSTM stays in service pending independent validation. [Promotion criteria](forecast_promotion.md)
 
 ## Verification after release
 
@@ -83,19 +86,18 @@ December 2011 is partial. Observed sales do not show inventory availability or u
 
 The UCI workbook contains customer identifiers and purchase histories. The project uses those identifiers for historical analysis and customer lookup. For a deployment with current customer data, restrict access to individual histories, use aggregate views for public reporting, and keep credentials in environment variables or the host's secret settings. The source dataset is credited under CC BY 4.0 in the README.
 
-## Future improvements
+## Validation priorities
 
-1. **Validate longer forecast horizons.** Backtest each horizon offered by the dashboard over several rolling cutoffs. Compare MAE and RMSE with the last-week baseline and check where errors concentrate by product and season.
-2. **Add inventory context.** Join stock availability, replenishment lead times, and promotions when those data become available. Use them to distinguish low observed sales from possible stockouts and test whether forecasts improve replenishment decisions.
-3. **Measure recommendation impact.** Compare basket-based suggestions with the popularity baseline in a controlled pilot. Measure conversion and gross margin per order. Keep the popularity fallback for buyers with limited history.
-4. **Monitor incoming data and model performance.** Check for missing customer IDs, shifts in weekly sales, and growing forecast error after actuals arrive. Record model versions and prediction timestamps so results can be traced across sessions.
+1. **Assess forecasts on newly observed sales.** Compare frozen candidates, the incumbent LSTM, and the four-week mean on the same product-weeks through horizon eight.
+2. **Measure replenishment outcomes when inventory data is available.** Join stock availability and supplier lead times to distinguish observed sales from demand constrained by stockouts.
+3. **Evaluate recommendations in a controlled rollout.** Compare the basket-based model with the popularity fallback using conversion and margin per order.
+4. **Track operational quality.** Record prediction dates, model versions, and subsequent actuals to detect drift and rising errors.
 
-See the [data dictionary](data_dictionary.md), [ER diagram](database_er_diagram.md), and [engineering guide](../docs/ENGINEERING_GUIDE.md) for detailed definitions and reproduction steps.
 
 ## Deployment and release evidence
 
-On 6 December 2026, the public dashboard rendered seven navigation pages, an eight-week forecast view and the RetailGPT dialog using the saved transaction snapshot. The [screenshot index](demo/README.md) records all eleven captures, including CI and locally rendered Swagger. Hosted MySQL, external LLM answers and a public standalone API were not established by these captures.
+The public dashboard rendered its snapshot-backed views on 6 December 2026. The screenshot gallery also includes local Swagger and dated CI evidence. The captured views document the released application. [Screenshot gallery](demo/README.md)
 
-The [release audit](final_release_verification.md) records 139 passing tests, 540/540 successful local API benchmark requests and unchanged hashes for all five released artifacts. The three latest workflows checked at revision `87f8bc5` passed: [smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47660475392), [MySQL](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47660475526), [rollback](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47660475466). These are dated evidence, not a guarantee of current hosted availability or full security.
+The release audit records 139 passing tests, 540 successful local API benchmark requests, and unchanged hashes for five production artifacts at the audited revision. Use the Actions page for revision-specific CI. [Release audit](final_release_verification.md) · [GitHub Actions](https://github.com/mightyalok00/ecommerce-intelligence/actions)
 
-The presentation includes dashboard evidence; its exact slide count is not asserted here because existing records disagree. Visual slide rendering was not part of the release audit. The [submission checklist](submission_checklist.md) and [demo outline](demo_outline.md) are the reviewer handoff.
+[Submission checklist](submission_checklist.md) · [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) · [Repository review notebook](../notebooks/13_repository_review.ipynb)

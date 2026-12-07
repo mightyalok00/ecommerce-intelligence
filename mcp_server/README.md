@@ -9,7 +9,7 @@ Streamlit sends report requests to FastAPI. FastAPI starts the local MCP server,
 
 ## Prepare MySQL
 
-Load the workbook using the [project setup](../README.md#rebuild-mysql-and-rerun-the-notebooks), then run [retail_dashboard.sql](../sql/retail_dashboard.sql) to create the views. In MySQL Workbench, run these statements as an administrator. MySQL returns the generated password in a result row.
+Load the workbook using the [project setup](../docs/ENGINEERING_GUIDE.md#rebuild-mysql-and-rerun-the-notebooks), then run [retail_dashboard.sql](../sql/retail_dashboard.sql) to create the views. In MySQL Workbench, run these statements as an administrator. MySQL returns the generated password in a result row.
 
 ```sql
 CREATE USER 'retail_mcp'@'localhost' IDENTIFIED BY RANDOM PASSWORD;

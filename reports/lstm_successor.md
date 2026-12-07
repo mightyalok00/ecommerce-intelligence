@@ -1,5 +1,7 @@
 # Residual LSTM successor
 
+**Pilot-readiness assessment: 75/100.** The residual model lowered one-week MAE by **11.34%** and RMSE by **3.31%** versus the fold-trained released LSTM recipe. The simpler high-volume rule retained the lower RMSE. The residual model passed clean-container serving checks and remains offline pending independent validation.
+
 The experimental successor applies a bounded LSTM correction to the frozen 64.75-unit high-volume forecast. The four observations enter a 24-unit LSTM as log-transformed sales and deviations from the anchor. The training objective is Huber loss on residuals scaled by the greater of five units and the anchor. The original LSTM recipe, successor weights and correction amount were fitted or selected within each fold before its eight-week test window. The correction weights were 0.50, 0.25, and 0.25. The saved experimental model uses the final fold's weights and 0.25 correction factor.
 
 ## Retrospective accuracy

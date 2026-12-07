@@ -1,6 +1,8 @@
 # High-volume forecast challenger
 
-This retrospective study uses the existing Online Retail weekly snapshot and three non-overlapping eight-week assessment windows ending 8 August, 3 October, and 28 November 2011. Each LSTM and its scaler were fitted within its fold. The test windows had previously been examined in this project.
+**Pilot-readiness assessment: 80/100.** The median-based rule lowered one-week MAE by **8.94%** versus the fold-trained LSTM and **6.64%** versus the four-week mean across three rolling windows. The frozen candidate passed clean-container serving checks. Promotion remains **HOLD** pending validation on newly observed sales.
+
+The source is the existing Online Retail weekly snapshot. Three non-overlapping eight-week assessment windows ended on 8 August, 3 October, and 28 November 2011. Each LSTM and scaler was fitted within its fold. The project had previously examined the test windows.
 
 ## Error audit and rule
 
@@ -28,8 +30,6 @@ One-week MAE fell 8.94% versus the fold-trained LSTM and 6.64% versus the four-w
 [Machine-readable metrics and dataset hash](high_volume_forecast_metrics.json).
 
 ## Decision
-
-**Pilot-readiness assessment: 80/100.** This is a qualitative assessment based on pooled historical accuracy and clean-container serving checks. Independent forecast validation remains pending.
 
 The challenger passes the pooled historical accuracy thresholds on the matched rows. The frozen candidate uses the last fold's threshold of **64.75 units** and full median weight. The earlier folds evaluate the selection procedure, and the last fold evaluates those exact settings on previously inspected dates. The production decision remains **HOLD** pending independent outcomes. See the [forecast promotion gates](forecast_promotion.md).
 
