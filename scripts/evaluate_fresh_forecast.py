@@ -17,6 +17,19 @@ FIRST_UNSEEN_WEEK = pd.Timestamp("2011-12-12")
 HORIZONS = range(1, 9)
 MIN_ASSESSMENT_ORIGINS = 2
 COLUMNS = ["StockCode", "week_start", "units_sold"]
+HIGH_VOLUME_CUTOFF = 64.75
+
+
+def high_volume_forecast(recent):
+    """Apply the frozen high-volume challenger documented in the forecast report."""
+    average = recent.mean(axis=1)
+    return np.where(average > HIGH_VOLUME_CUTOFF, np.median(recent, axis=1), average)
+
+
+CANDIDATES = {
+    "sparse-sales": sparse_sales_forecast,
+    "volume-median-v1": high_volume_forecast,
+}
 
 
 def read_sales(contents):
@@ -38,7 +51,8 @@ def read_sales(contents):
     return weekly
 
 
-def evaluate(weekly, first_target):
+def evaluate(weekly, first_target, candidate_name="sparse-sales"):
+    predict_candidate = CANDIDATES[candidate_name]
     if pd.isna(first_target) or first_target.dayofweek != 0 or first_target < FIRST_UNSEEN_WEEK:
         raise ValueError("Choose a Monday assessment start on or after 2011-12-12.")
     pivot = weekly.pivot(index="StockCode", columns="week_start", values="units_sold")
@@ -58,7 +72,7 @@ def evaluate(weekly, first_target):
             continue
         recent = history.to_numpy()
         incumbent = forecast_batch(recent, weeks[start - 1], "LSTM", targets.shape[1])
-        candidate = sparse_sales_forecast(recent)
+        candidate = predict_candidate(recent)
         moving_average = recent.mean(axis=1)
         for h, target in enumerate(targets.columns, start=1):
             actual = targets.loc[history.index, target].dropna()
@@ -107,11 +121,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("weekly_sales", type=Path)
     parser.add_argument("--first-target", required=True, help="First assessment Monday (YYYY-MM-DD)")
+    parser.add_argument(
+        "--candidate", choices=CANDIDATES, default="sparse-sales",
+        help="Frozen candidate to compare against the released LSTM and four-week mean.",
+    )
     args = parser.parse_args()
     try:
         contents = args.weekly_sales.read_bytes()
         first_target = pd.to_datetime(args.first_target, format="%Y-%m-%d")
-        results = evaluate(read_sales(contents), first_target)
+        results = evaluate(read_sales(contents), first_target, args.candidate)
     except (OSError, ValueError) as error:
         parser.exit(2, f"{error}\n")
 
@@ -122,6 +140,7 @@ def main():
     print(json.dumps({
         "input_sha256": hashlib.sha256(contents).hexdigest(),
         "first_requested_target": args.first_target,
+        "candidate_version": args.candidate,
         "incumbent_version": MODEL_VERSIONS["LSTM"],
         "file_sha256": {path.resolve().relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
                         for path in provenance_files},

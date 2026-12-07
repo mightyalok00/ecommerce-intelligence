@@ -51,3 +51,24 @@ The same checks passed inside a clean build of the repository's Python 3.12 fore
 | 1,000 × 8 weeks | 0.230 | 25.077 |
 
 The timing used 10 warmups and 50 repetitions per case in one process. It measures warm prediction calls without network transport. The candidate met the 1.2× budget in every case. Candidate hashes and detailed measurements are recorded in the machine-readable results.
+
+## Follow-up improvement tests
+
+Two retrospective variants were scored across the same 86,597 one-week product-weeks. Selection used only each fold's validation window. The LSTM blend selected from challenger weights of 0, 0.25, 0.5, 0.75 and 1. The retuned challenger selected a high-volume cutoff from the training distribution and a quantile from 0.35, 0.50 and 0.65, with the original rule also eligible. Both selections minimized validation MAE subject to RMSE no higher than their respective baseline.
+
+| Variant | One-week MAE | One-week RMSE |
+| --- | ---: | ---: |
+| Fold-trained LSTM | 23.479 | 82.355 |
+| Validation-selected LSTM blend | 21.635 | 80.047 |
+| Existing high-volume rule by fold | 21.381 | 79.364 |
+| Validation-selected cutoff and quantile | 21.361 | 79.733 |
+
+The blend improved on the fold-trained LSTM but had higher pooled MAE and RMSE than the existing high-volume rule at one week. Two folds selected a challenger weight of 1, and the third selected 0.5. The retuned rule saved 0.020 units of MAE and raised RMSE by 0.370 units. It also had higher pooled MAE and RMSE than the existing rule at every horizon from 2 through 8. Keep the frozen 64.75-unit rule and retain the released LSTM until independent validation.
+
+To score both on newly observed weekly sales, select the frozen candidate explicitly:
+
+```powershell
+python -m scripts.evaluate_fresh_forecast weekly_sales.csv --first-target YYYY-MM-DD --candidate volume-median-v1
+```
+
+The evaluator reports matched forecasts at horizons 1–8, the candidate version, the data hash and the accuracy gates. The input needs four prior Mondays and at least nine assessment weeks to score the eight-week horizon from two origins. The existing sparse-sales evaluator remains available.

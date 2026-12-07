@@ -4,7 +4,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from scripts.evaluate_fresh_forecast import evaluate, read_sales
+from scripts.evaluate_fresh_forecast import evaluate, high_volume_forecast, read_sales
 
 
 class FreshForecastTests(unittest.TestCase):
@@ -46,6 +46,26 @@ class FreshForecastTests(unittest.TestCase):
         self.assertEqual(result["8"]["status"], "scored")
         self.assertEqual(result["8"]["metrics"]["lstm"]["mae"], 8)
         self.assertFalse(result["8"]["accuracy_gate"])
+
+    def test_frozen_high_volume_rule_uses_mean_at_cutoff_and_median_above(self):
+        np.testing.assert_allclose(high_volume_forecast(np.array([
+            [0, 1, 2, 256],
+            [0, 1, 2, 257],
+        ])), [64.75, 1.5])
+
+    @patch("scripts.evaluate_fresh_forecast.forecast_batch")
+    def test_scores_the_selected_candidate(self, forecast):
+        dates = pd.date_range("2020-01-06", periods=6, freq="7D")
+        weekly = pd.DataFrame({
+            "StockCode": "00123", "week_start": dates,
+            "units_sold": [5, 5, 5, 250, 5, 5],
+        })
+        forecast.side_effect = lambda history, origin, method, weeks: np.repeat(
+            history[:, -1:], weeks, axis=1
+        )
+        result = evaluate(weekly, dates[4], "volume-median-v1")
+        self.assertEqual(result["1"]["metrics"]["candidate"]["mae"], 0)
+        self.assertEqual(result["1"]["metrics"]["moving_average"]["mae"], 61.25)
 
     @patch("scripts.evaluate_fresh_forecast.forecast_batch")
     def test_reports_unscorable_horizons_without_faking_zeros(self, forecast):
