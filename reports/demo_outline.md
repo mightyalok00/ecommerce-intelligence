@@ -55,4 +55,4 @@ For the eleven captures recorded on 6 December 2026, including the public snapsh
 
 ## Optional research appendix
 
-Use the [model optimization closeout](model_optimization_closeout.md) after demonstrating the released application. Clearly label the rolling forecast, hybrid recommendation and retrieval results as experimental. Do not describe the candidates as deployed or the retrieval score as factual answer accuracy.
+After the live demo, show the high-volume forecast challenger and its **80/100 pilot-readiness assessment**. Its one-week MAE was 21.38 units across 86,597 matched historical product-weeks. Explain that the production LSTM stays in service while forecast promotion remains **HOLD** pending independent outcomes. [Forecast challenger](high_volume_forecast_challenger.md) · [Earlier model experiments](model_optimization_closeout.md)

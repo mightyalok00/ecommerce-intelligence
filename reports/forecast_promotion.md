@@ -23,3 +23,7 @@ The command produces an offline decision and leaves operational checks pending. 
 **Hold.** The experimental approach passed both MAE checks on 84,551 paired rows (21.73 units versus 23.03 for the incumbent and 22.51 for the moving average). Its RMSE was 81.53, above the moving average's 80.22. Its standalone coverage was 97.64% of 86,597 incumbent rows. The experiment exported predictions from fold-specific winners. Longer-horizon, runtime, fallback, and API compatibility evidence for a fixed bundle is pending. The published LSTM remains the serving model.
 
 [Machine-readable decision](forecast_promotion_decision.json)
+
+## High-volume challenger assessment
+
+The frozen high-volume challenger earned a qualitative **80/100 for pilot readiness** after passing pooled historical accuracy thresholds and clean-container serving checks. The production decision remains **HOLD** pending an independent accuracy backtest. [Measured results and serving checks](high_volume_forecast_challenger.md).

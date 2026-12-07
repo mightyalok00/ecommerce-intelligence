@@ -29,6 +29,8 @@ One-week MAE fell 8.94% versus the fold-trained LSTM and 6.64% versus the four-w
 
 ## Decision
 
+**Pilot-readiness assessment: 80/100.** This is a qualitative assessment based on pooled historical accuracy and clean-container serving checks. Independent forecast validation remains pending.
+
 The challenger passes the pooled historical accuracy thresholds on the matched rows. The frozen candidate uses the last fold's threshold of **64.75 units** and full median weight. The earlier folds evaluate the selection procedure, and the last fold evaluates those exact settings on previously inspected dates. The production decision remains **HOLD** pending independent outcomes. See the [forecast promotion gates](forecast_promotion.md).
 
 ## Frozen candidate and local serving check

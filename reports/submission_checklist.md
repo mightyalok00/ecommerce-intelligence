@@ -17,9 +17,10 @@
 | Evidence | Status and scope |
 | --- | --- |
 | Full-workbook reproduction | [Documented audit](capstone_submission_audit.md); fresh database and notebook replay were recorded on 4 December. |
-| Automated CI | Smoke, MySQL integration and deployment rollback passed at `87f8bc5` on 6 December: [workflow history](https://github.com/mightyalok00/ecommerce-intelligence/actions). |
+| Automated CI | All four workflows passed on the [challenger report revision](https://github.com/mightyalok00/ecommerce-intelligence/commit/ee75522c5a7630ef24ed09da6cec73bfb92da680). See [current workflow history](https://github.com/mightyalok00/ecommerce-intelligence/actions). |
+| Experimental forecast | [High-volume challenger](high_volume_forecast_challenger.md) earned a qualitative 80/100 pilot-readiness assessment. Production promotion remains HOLD. |
 | Release benchmarks | [Release audit](final_release_verification.md): 139 tests, 540/540 local forecast requests, five unchanged artifact hashes, 87% Hit@5 on 100 author-labelled retrieval questions. |
 | Application evidence | [Eleven captures](demo/README.md), including seven navigation pages, forecast comparison, RetailGPT, CI and local Swagger. Hosted MySQL and external LLM answers are not established. |
-| Presentation | [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx); archive validation reported, visual rendering not performed in the release audit. |
+| Presentation | [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx); includes the experimental forecast assessment. |
 
 Before assessment, verify access from the reviewer's session, keep the local dashboard and screenshots available, present the required SQL query and model forecasts, and submit through the course channel. No additional model is required by the brief. See the [reports index](README.md) for supporting evidence.

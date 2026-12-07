@@ -2,16 +2,9 @@
 
 An end-to-end retail analytics and machine-learning capstone for three business decisions: understanding sales and returns, planning replenishment, and recommending relevant products. The platform integrates Python ETL, MySQL analytics, customer segmentation, demand forecasting, recommendation systems, FastAPI and Streamlit using historical UCI Online Retail transactions.
 
-[![Live dashboard](https://img.shields.io/badge/Live_Dashboard-087D73?style=for-the-badge&logo=streamlit&logoColor=white)](https://eecommerce-intelligence.streamlit.app/)
-[![PowerPoint](https://img.shields.io/badge/PowerPoint-B04730?style=for-the-badge)](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx)
-[![Capstone PDF](https://img.shields.io/badge/Capstone_PDF-315D73?style=for-the-badge)](reports/capstone_walkthrough.pdf)
-[![SQL queries](https://img.shields.io/badge/SQL_Queries-1E6286?style=for-the-badge&logo=mysql&logoColor=white)](sql/analytics_queries.sql)
-[![Local setup](https://img.shields.io/badge/Local_Setup-675397?style=for-the-badge)](#run-the-dashboard-locally)
-[![Test results](https://img.shields.io/badge/Test_Results-34495E?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/mightyalok00/ecommerce-intelligence/actions/workflows/smoke.yml)
+[Live dashboard](https://eecommerce-intelligence.streamlit.app/) · [PowerPoint](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) · [Capstone PDF](reports/capstone_walkthrough.pdf) · [Reports index](reports/README.md)
 
-**Forecast result.** The released LSTM reduced one-week mean absolute error by **11.6%**, from 29.44 to 26.02 units, versus using the previous week's sales on 30,171 historical product-weeks. See the [published holdout metrics](reports/lstm_test_metrics.csv) and the [experimental model report and verified main workflows](reports/model_optimization_closeout.md).
-
-[Capstone walkthrough (PDF)](reports/capstone_walkthrough.pdf) · [Capstone report](reports/capstone_report.md) · [Submission checklist](reports/submission_checklist.md) · [Final verification and handoff](reports/capstone_submission_audit.md#final-handoff) · [MySQL MCP setup](mcp_server/README.md) · [Project progress](docs/PROJECT_PROGRESS.md) · [Release notes](docs/RELEASE_NOTES.md)
+**Forecast challenger assessment — 80/100 for pilot readiness.** On 86,597 matched historical product-weeks, the high-volume challenger cut one-week MAE by **8.94%** versus the fold-trained LSTM and **6.64%** versus the four-week average. It passed API, latency and rollback checks in a clean container. The score is a qualitative assessment. The released LSTM stays in service and promotion remains **HOLD** pending independent validation. [Challenger report](reports/high_volume_forecast_challenger.md)
 
 ## Architecture and capabilities
 
@@ -77,18 +70,7 @@ LSTM came closest in this example. The four-week average also responded less str
 
 ## Engineering evidence
 
-| Check | Verified 6 Dec 2026 |
-| --- | --- |
-| Automated tests | 139 passed |
-| CI workflows | Smoke, MySQL integration and deployment rollback passed |
-| Frozen model integrity | All five artifacts unchanged |
-| Forecast stress scenarios | 175 valid outputs, including seven sparse-rule estimates |
-| Recommendation integrity | 210 valid outputs; no duplicates or previously purchased items |
-| Lexical RAG | Hit@2 87.5% on eight existing questions |
-
-[Verification snapshot](reports/verification_snapshot.md) · [Robustness methodology](reports/independent_validation.md) · [Forecast promotion decision](reports/forecast_promotion.md)
-
-Experimental forecast and recommendation candidates remain offline. New retail outcomes are needed for independent accuracy validation. The eight-question retrieval result is a smoke benchmark. A separate 100-question author-labelled document-retrieval benchmark reported Hit@5 of 87% and MRR@5 of 0.831167. Neither measures hosted LLM answer correctness. The [release audit](reports/final_release_verification.md) also records 540/540 successful local API requests. These are historical measured results, not hosted capacity guarantees.
+GitHub Actions runs smoke tests, MySQL integration, deployment rollback and model optimization. The challenger report records historical evaluation and clean-container serving checks. The release audit and the Actions page provide the underlying verification. [Release audit](reports/final_release_verification.md) · [GitHub Actions](https://github.com/mightyalok00/ecommerce-intelligence/actions)
 
 ## Walk through the application
 
@@ -132,16 +114,7 @@ Open [the local dashboard](http://localhost:8501/). The repository includes the 
 
 ## Reproduce and extend
 
-The [engineering guide](docs/ENGINEERING_GUIDE.md) contains the complete commands for training, chronological backtesting, baseline comparison, forecast experiments, raw-workbook reproduction, MySQL setup, local FastAPI, smoke tests and experimental inference. Start with the dashboard above; use the guide for deeper engineering review.
-
-| Resource | Purpose |
-| --- | --- |
-| [Reports index](reports/README.md) | Navigate the evidence and evaluation reports |
-| [Engineering guide](docs/ENGINEERING_GUIDE.md) | Training, testing, deployment and reproducibility |
-| [SQL exercises](sql/analytics_queries.sql) | All eight required analytical exercises |
-| [Live demo outline](reports/demo_outline.md) | Presentation walkthrough |
-| [Release audit](reports/final_release_verification.md) | Benchmark methodology and measured results |
-| [Deployment guide](deploy/README.md) | Local and combined service configuration |
+[Engineering guide](docs/ENGINEERING_GUIDE.md) · [SQL exercises](sql/analytics_queries.sql) · [Deployment guide](deploy/README.md) · [Submission checklist](reports/submission_checklist.md)
 
 ## Limitations and responsible use
 
