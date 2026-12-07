@@ -17,7 +17,7 @@ from .lstm import (
 
 def fit_candidate(
     train, validation, *, history_columns=HISTORY_COLUMNS, units=LSTM_UNITS,
-    loss="mse", optimizer="adam", dropout=0.0, epochs=None,
+    loss="mse", optimizer="adam", dropout=0.0, epochs=None, architecture="lstm",
 ):
     """Fit an experimental LSTM without changing the published training path."""
     from tensorflow import keras
@@ -33,9 +33,14 @@ def fit_candidate(
     scaler = StandardScaler()
     scaler.fit(train[history_columns].to_numpy().reshape(-1, 1))
 
+    if architecture not in ("lstm", "gru", "cnn_lstm"):
+        raise ValueError("unsupported architecture")
+    recurrent = keras.layers.GRU if architecture == "gru" else keras.layers.LSTM
     model = keras.Sequential([
         keras.Input(shape=(len(history_columns), 1)),
-        keras.layers.LSTM(units),
+        *([keras.layers.Conv1D(16, 3, padding="causal", activation="relu")]
+          if architecture == "cnn_lstm" else []),
+        recurrent(units),
         *([keras.layers.Dropout(dropout)] if dropout else []),
         keras.layers.Dense(1),
     ])
