@@ -1,0 +1,42 @@
+name: Model optimization experiments
+on:
+  push:
+    branches: [model-optimization]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment: [recurrent, recommendation, segmentation, retrieval]
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      TF_NUM_INTRAOP_THREADS: "2"
+      TF_NUM_INTEROP_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements/test.txt
+      - name: Run candidate evaluation
+        shell: bash
+        run: |
+          case "${{ matrix.experiment }}" in
+            recurrent) python -m training.optimization_experiments recurrent --source data/processed/weekly_product_demand.csv --output runs/recurrent ;;
+            recommendation) python -m training.optimization_experiments recommendation --source "data/Online Retail.xlsx" --output runs/recommendation ;;
+            segmentation) python -m training.optimization_experiments segmentation --source data/processed/customer_rfm.csv --output runs/segmentation ;;
+            retrieval) mkdir -p runs/retrieval; python -m scripts.evaluate_retrieval_challenger | tee runs/retrieval/summary.jsonl ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optimization-${{ matrix.experiment }}
+          path: runs/${{ matrix.experiment }}/
+          if-no-files-found: error
