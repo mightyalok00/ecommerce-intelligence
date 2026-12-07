@@ -99,7 +99,22 @@ def hybrid_rankers(model, train, cutoff):
                 fused[code] = fused.get(code, 0) + 1 / (20 + pos)
         return [{"stock_code": code} for code in sorted(fused, key=lambda x: (-fused[x], x))[:k]]
 
-    return {**rankers, "hybrid_svd": rank}
+    def diversified(customer, k):
+        # Preserve the strongest ranks; use recency candidates for the tail.
+        if str(customer) not in customer_index:
+            return rank(customer, k)
+        protected = min(5, k)
+        selected = rank(customer, protected)
+        seen = {item["stock_code"] for item in selected}
+        for item in rankers["recency_co_purchase"](customer, max(50, k)):
+            if len(selected) >= k:
+                break
+            if item["stock_code"] not in seen:
+                selected.append(item)
+                seen.add(item["stock_code"])
+        return selected
+
+    return {**rankers, "hybrid_svd": rank, "hybrid_diversified": diversified}
 
 
 def segmentation(source, output):
@@ -147,7 +162,7 @@ def main():
     else:
         run_recommender_evaluation(args.source, args.output,
                                    candidate_factory=hybrid_rankers,
-                                   report_prefix="hybrid")
+                                   report_prefix="hybrid", audit_exposure=True)
         print(pd.read_csv(args.output / "hybrid_summary.csv").to_string(index=False))
 
 
