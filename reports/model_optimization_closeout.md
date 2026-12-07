@@ -1,9 +1,9 @@
 # Model optimization closeout — 2026-12-07
 
 Released baseline: e0f4c9f28b8cda9fb7ea2ef2a8d97bb2f165e1f8.
-Experimental evaluation: 38e906f57b017df42e8a0a5b8f0d810e928b22d7.
+Experimental evaluation: 38e906f57b017df42e8a0a5b8f0d810e928b22d7; diversified ranking and factual contract verification: 84cb637649ea8db2ff2151e6407be7680f4ae61d.
 Evidence: [optimization run 3](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47780899813), [initial experiments](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47777899441), [forecast challenger run](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47776317085).
-The four workflows on the evaluated revision passed. This is a retrospective experiment report, not a new serving release.
+The four workflows on the evaluated revision passed, including [final optimization run 9](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47783489315). This is a retrospective experiment report, not a new serving release.
 
 ## Forecasting: three rolling folds, 86,597 common product-weeks
 
@@ -20,15 +20,17 @@ The audit verified common keys, actuals, moving-average values and finite nonneg
 
 ## Recommendations: same 4,180 customer-windows, k=10
 
-| Metric | Co-purchase | Recency | Hybrid SVD |
-|---|---:|---:|---:|
-| Precision | 5.36% | 5.88% | 7.26% |
-| Recall | 3.92% | 4.31% | 5.19% |
-| Hit rate | 35.26% | 37.63% | 43.37% |
-| NDCG | 0.0640 | 0.0729 | 0.0889 |
-| Catalog coverage | 35.83% | 40.15% | 29.67% |
+| Metric | Co-purchase | Recency | Hybrid SVD | Diversified hybrid |
+|---|---:|---:|---:|---:|
+| Precision | 5.36% | 5.88% | 7.26% | 6.58% |
+| Recall | 3.92% | 4.31% | 5.19% | 4.79% |
+| Hit rate | 35.26% | 37.63% | 43.37% | 41.15% |
+| NDCG | 0.0640 | 0.0729 | 0.0889 | 0.0839 |
+| Catalog coverage | 35.83% | 40.15% | 29.67% | 37.54% |
+| Fill rate | 100% | 100% | 100% | 100% |
+| Top-decile exposure | 53.21% | 56.35% | 79.84% | 65.03% |
 
-Hybrid improves relevance but reduces coverage. Cold-start performance is unchanged. Decision: HOLD until accuracy/coverage tradeoff and fixed artifact compatibility are validated.
+The diversified hybrid improves all five quality measures over original co-purchase, but reduces relevance versus pure hybrid SVD and has lower coverage than recency-only. Top-decile exposure is higher than the original. Cold-start fallback remains unchanged. Decision: HOLD production changes pending fixed artifact, compatibility and independent validation.
 
 ## Segmentation
 
@@ -36,7 +38,7 @@ Retain published K-Means (silhouette 0.4438577). Experimental three-cluster K-Me
 
 ## RetailGPT
 
-The lexical source-ranking challenger achieved Hit@5 99/100 versus 87/100, MRR@5 0.935833 versus 0.831167. This compares distinct-source candidate retrieval against the original chunk ranking on previously examined author-labelled questions; it is not factual answer accuracy or a fresh independent benchmark. Decision: HOLD serving changes pending fresh labels, factual evaluation and compatibility.
+The lexical source-ranking challenger achieved Hit@5 99/100 versus 87/100, MRR@5 0.935833 versus 0.831167. This compares distinct-source candidate retrieval against the original chunk ranking on previously examined author-labelled questions; it is not factual answer accuracy or a fresh independent benchmark. Eight deterministic offline factual response contracts passed (8/8) in run 9, testing the existing local answer route, not the experimental retrieval challenger. These are not an independent factual accuracy benchmark. Decision: HOLD serving changes pending fresh labels, candidate end-to-end factual evaluation and compatibility.
 
 ## Release decision
 
