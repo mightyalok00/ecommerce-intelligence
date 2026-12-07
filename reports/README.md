@@ -10,6 +10,7 @@ Use this index to locate the capstone deliverables and distinguish historical ev
 | Forecasting | [Common holdout metrics](lstm_test_metrics.csv), [forecast engineering](forecast_engineering.md), [baseline comparison](baseline_summary.csv), [promotion decision](forecast_promotion.md) |
 | Recommendations | [Test metrics](recommender_test_metrics.csv), [rolling evaluation](recommender_evaluation.md), [coverage audit](recommender_coverage.md) |
 | RetailGPT | [Setup and limitations](retailgpt.md), [100-question retrieval benchmark](final_release_verification.md#100-question-document-retrieval) |
+| Experimental optimization | [Closeout report and release decision](model_optimization_closeout.md) |
 | Verification | [Reproduction audit](capstone_submission_audit.md), [verification snapshot](verification_snapshot.md), [release audit](final_release_verification.md) |
 | Presentation | [Demo outline](demo_outline.md), [screenshot index](demo/README.md), [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) |
 
