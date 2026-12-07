@@ -17,10 +17,17 @@
 | Evidence | Status and scope |
 | --- | --- |
 | Full-workbook reproduction | [Documented audit](capstone_submission_audit.md); fresh database and notebook replay were recorded on 4 December. |
-| Automated CI | All four workflows passed on the [challenger report revision](https://github.com/mightyalok00/ecommerce-intelligence/commit/ee75522c5a7630ef24ed09da6cec73bfb92da680). See [current workflow history](https://github.com/mightyalok00/ecommerce-intelligence/actions). |
+| Automated CI | All four workflows passed on the [documentation and forecast-release reconciliation revision](https://github.com/mightyalok00/ecommerce-intelligence/commit/3e10d9a6f551800b039305337da03c4a64b56480). See [current workflow history](https://github.com/mightyalok00/ecommerce-intelligence/actions). |
 | Experimental forecast | [High-volume challenger](high_volume_forecast_challenger.md) earned a qualitative 80/100 pilot-readiness assessment. Production promotion remains HOLD. |
 | Release benchmarks | [Release audit](final_release_verification.md): 139 tests, 540/540 local forecast requests, five unchanged artifact hashes, 87% Hit@5 on 100 author-labelled retrieval questions. |
 | Application evidence | [Eleven captures](demo/README.md), including seven navigation pages, forecast comparison, RetailGPT, CI and local Swagger. Hosted MySQL and external LLM answers are not established. |
 | Presentation | [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx); includes the experimental forecast assessment. |
 
 Before assessment, verify access from the reviewer's session, keep the local dashboard and screenshots available, present the required SQL query and model forecasts, and submit through the course channel. No additional model is required by the brief. See the [reports index](README.md) for supporting evidence.
+
+## Final submission freeze
+
+- Stable model and evaluation reference: [`3e10d9a`](https://github.com/mightyalok00/ecommerce-intelligence/commit/3e10d9a6f551800b039305337da03c4a64b56480), with all four workflows successful.
+- All 22 notebooks received documentation updates without changing their original executable cells or outputs. The source notebook generator was subsequently updated to retain setup and verification notes; regeneration should be checked before release tagging.
+- Do not retrain or promote experimental models solely for submission. The released one-week LSTM MAE is 26.020545 versus 29.442677 for persistence (11.62% lower).
+- Keep the final presentation, walkthrough PDF, reports and demo screenshots available offline. Actual submission and live presentation remain the student's responsibility.
