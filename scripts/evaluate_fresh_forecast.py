@@ -85,15 +85,22 @@ def evaluate(weekly, first_target, candidate_name="sparse-sales"):
                 "moving_average": moving_average[idx], "last_week": recent[idx, -1],
             }))
 
+    frames = [part.assign(horizon=h) for h, parts in paired.items() for part in parts]
+    matched = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["horizon"])
+    return summarize_matched_forecasts(matched, eligible_rows)
+
+
+def summarize_matched_forecasts(matched, observed_rows):
+    """Apply the same accuracy gates to retrospective or logged forecasts."""
     results = {}
     for h in HORIZONS:
-        if not paired[h]:
+        frame = matched.loc[matched["horizon"].eq(h)]
+        if frame.empty:
             results[str(h)] = {
                 "status": "insufficient_data", "paired_rows": 0,
-                "observed_rows": eligible_rows[h],
+                "observed_rows": int(observed_rows[h]),
             }
             continue
-        frame = pd.concat(paired[h], ignore_index=True)
         metrics = {name: scores(frame.actual, frame[name])
                    for name in ("candidate", "lstm", "moving_average", "last_week")}
         candidate, lstm, average = (metrics[name] for name in ("candidate", "lstm", "moving_average"))
@@ -106,8 +113,8 @@ def evaluate(weekly, first_target, candidate_name="sparse-sales"):
         origins = int(frame.origin.nunique())
         results[str(h)] = {
             "status": "scored" if origins >= MIN_ASSESSMENT_ORIGINS else "insufficient_origins",
-            "origins": origins, "paired_rows": len(frame), "observed_rows": eligible_rows[h],
-            "excluded_missing_history": eligible_rows[h] - len(frame),
+            "origins": origins, "paired_rows": len(frame), "observed_rows": int(observed_rows[h]),
+            "excluded_missing_history": int(observed_rows[h]) - len(frame),
             "first_target": str(frame.target.min().date()),
             "last_target": str(frame.target.max().date()),
             "matched_incumbent_coverage": 1.0,

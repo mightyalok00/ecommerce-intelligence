@@ -11,7 +11,7 @@ The released LSTM remains in service. The high-volume rule and residual LSTM imp
 | Released forecast performance | [One-week holdout metrics](lstm_test_metrics.csv), [forecast methodology](forecast_engineering.md) |
 | High-volume rule and its 80/100 pilot-readiness assessment | [Challenger study](high_volume_forecast_challenger.md), [per-horizon metrics](high_volume_forecast_metrics.json) |
 | Residual LSTM and its 75/100 pilot-readiness assessment | [Successor study](lstm_successor.md) |
-| Accuracy, coverage, latency, and compatibility requirements | [Forecast promotion gates](forecast_promotion.md) |
+| Accuracy, coverage, latency, and compatibility requirements | [Forecast promotion gates](forecast_promotion.md), [prospective pilot](prospective_forecast_pilot.md) |
 
 ## Supporting evidence
 

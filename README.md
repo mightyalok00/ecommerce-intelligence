@@ -23,7 +23,7 @@ A replenishment example puts the forecast errors in context. Product 23166 sold 
 | High-volume rule | **21.38 MAE / 79.36 RMSE** at one week. MAE fell **8.94%** versus the fold-trained LSTM and **6.64%** versus the four-week average. | [Evaluation and serving checks](reports/high_volume_forecast_challenger.md) |
 | Residual LSTM | **20.82 MAE / 79.63 RMSE** at one week. MAE fell **11.34%** versus the fold-trained LSTM. | [Evaluation and serving checks](reports/lstm_successor.md) |
 
-Each study scored **86,597 matched historical product-weeks** at one week. Both candidates passed clean-container API, latency, and rollback checks. The qualitative pilot-readiness assessments are **80/100** for the high-volume rule and **75/100** for the residual LSTM. The published dashboard still uses the released LSTM. Candidate promotion remains **HOLD** pending accuracy validation on newly observed sales. [Promotion gates](reports/forecast_promotion.md)
+Each study scored **86,597 matched historical product-weeks** at one week. Both candidates passed clean-container API, latency, and rollback checks. The qualitative pilot-readiness assessments are **80/100** for the high-volume rule and **75/100** for the residual LSTM. The published dashboard still uses the released LSTM. Candidate promotion remains **HOLD** pending accuracy validation on newly observed sales. [Promotion gates](reports/forecast_promotion.md) · [Prospective pilot workflow](reports/prospective_forecast_pilot.md)
 
 ## How it works
 

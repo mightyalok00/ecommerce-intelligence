@@ -26,4 +26,4 @@ The command produces an offline decision and leaves operational checks pending. 
 
 ## High-volume challenger assessment
 
-The frozen high-volume challenger earned a qualitative **80/100 for pilot readiness** after passing pooled historical accuracy thresholds and clean-container serving checks. The production decision remains **HOLD** pending an independent accuracy backtest. [Measured results and serving checks](high_volume_forecast_challenger.md).
+The frozen high-volume challenger earned a qualitative **80/100 for pilot readiness** after passing pooled historical accuracy thresholds and clean-container serving checks. The production decision remains **HOLD** pending an independent accuracy backtest. [Measured results and serving checks](high_volume_forecast_challenger.md). The [prospective pilot](prospective_forecast_pilot.md) records frozen forecasts before actuals arrive and scores them using the same accuracy gates.

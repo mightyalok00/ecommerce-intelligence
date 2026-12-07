@@ -14,7 +14,7 @@ Use Jupyter with the repository's Python environment. Install `requirements.txt`
 
 ## Python source notebooks
 
-These notebooks contain the 92 tracked Python modules with notes alongside each module. Run them to export the source to a temporary directory. For live execution, use the tracked Python modules and documented entry points. After changing a Python module, run [Refresh source notebooks](00_refresh_source_notebooks.ipynb) and review the resulting diff.
+These notebooks contain the 94 tracked Python modules with notes alongside each module. Run them to export the source to a temporary directory. For live execution, use the tracked Python modules and documented entry points. After changing a Python module, run [Refresh source notebooks](00_refresh_source_notebooks.ipynb) and review the resulting diff.
 
 | Source area | Notebook |
 | --- | --- |
