@@ -1,0 +1,939 @@
+{
+  "dataset_sha256": "aa067e8a6a4fbf332d49d5a714da933be81abed2786d9201fd21fcc9d54189c1",
+  "rules": [
+    {
+      "fold": 1,
+      "cutoff": 63.0,
+      "median_weight": 1,
+      "train_end": "2011-04-18",
+      "validation_end": "2011-06-13",
+      "test_start": "2011-06-20",
+      "test_end": "2011-08-08"
+    },
+    {
+      "fold": 2,
+      "cutoff": 64.0,
+      "median_weight": 1,
+      "train_end": "2011-06-13",
+      "validation_end": "2011-08-08",
+      "test_start": "2011-08-15",
+      "test_end": "2011-10-03"
+    },
+    {
+      "fold": 3,
+      "cutoff": 64.75,
+      "median_weight": 1,
+      "train_end": "2011-08-08",
+      "validation_end": "2011-10-03",
+      "test_start": "2011-10-10",
+      "test_end": "2011-11-28"
+    }
+  ],
+  "metrics": [
+    {
+      "fold": "all",
+      "horizon": 1,
+      "rows": 86597,
+      "origins": 24,
+      "method": "lstm",
+      "mae": 23.47922275810207,
+      "rmse": 82.35533289567331
+    },
+    {
+      "fold": "all",
+      "horizon": 1,
+      "rows": 86597,
+      "origins": 24,
+      "method": "mean4",
+      "mae": 22.90195676524591,
+      "rmse": 80.61504956204425
+    },
+    {
+      "fold": "all",
+      "horizon": 1,
+      "rows": 86597,
+      "origins": 24,
+      "method": "challenger",
+      "mae": 21.38071468988533,
+      "rmse": 79.36358326889508
+    },
+    {
+      "fold": "all",
+      "horizon": 2,
+      "rows": 75550,
+      "origins": 21,
+      "method": "lstm",
+      "mae": 25.436624291405465,
+      "rmse": 87.77680921001689
+    },
+    {
+      "fold": "all",
+      "horizon": 2,
+      "rows": 75550,
+      "origins": 21,
+      "method": "mean4",
+      "mae": 23.647385837193912,
+      "rmse": 84.17950698415441
+    },
+    {
+      "fold": "all",
+      "horizon": 2,
+      "rows": 75550,
+      "origins": 21,
+      "method": "challenger",
+      "mae": 22.217061548643283,
+      "rmse": 83.69633157982841
+    },
+    {
+      "fold": "all",
+      "horizon": 3,
+      "rows": 64578,
+      "origins": 18,
+      "method": "lstm",
+      "mae": 27.031771128476468,
+      "rmse": 92.72953681716201
+    },
+    {
+      "fold": "all",
+      "horizon": 3,
+      "rows": 64578,
+      "origins": 18,
+      "method": "mean4",
+      "mae": 24.350277958437857,
+      "rmse": 88.25965617888897
+    },
+    {
+      "fold": "all",
+      "horizon": 3,
+      "rows": 64578,
+      "origins": 18,
+      "method": "challenger",
+      "mae": 23.005539812319984,
+      "rmse": 88.5730944482385
+    },
+    {
+      "fold": "all",
+      "horizon": 4,
+      "rows": 53660,
+      "origins": 15,
+      "method": "lstm",
+      "mae": 28.48994970389191,
+      "rmse": 92.80957981191986
+    },
+    {
+      "fold": "all",
+      "horizon": 4,
+      "rows": 53660,
+      "origins": 15,
+      "method": "mean4",
+      "mae": 25.254598397316435,
+      "rmse": 88.83884626875872
+    },
+    {
+      "fold": "all",
+      "horizon": 4,
+      "rows": 53660,
+      "origins": 15,
+      "method": "challenger",
+      "mae": 23.89653373089825,
+      "rmse": 88.85126154511694
+    },
+    {
+      "fold": "all",
+      "horizon": 5,
+      "rows": 42789,
+      "origins": 12,
+      "method": "lstm",
+      "mae": 30.93425039302392,
+      "rmse": 97.87185082880987
+    },
+    {
+      "fold": "all",
+      "horizon": 5,
+      "rows": 42789,
+      "origins": 12,
+      "method": "mean4",
+      "mae": 26.36299633083269,
+      "rmse": 93.00260787008777
+    },
+    {
+      "fold": "all",
+      "horizon": 5,
+      "rows": 42789,
+      "origins": 12,
+      "method": "challenger",
+      "mae": 24.92214704713828,
+      "rmse": 93.15209991292154
+    },
+    {
+      "fold": "all",
+      "horizon": 6,
+      "rows": 31971,
+      "origins": 9,
+      "method": "lstm",
+      "mae": 34.15779792497732,
+      "rmse": 105.79164446097003
+    },
+    {
+      "fold": "all",
+      "horizon": 6,
+      "rows": 31971,
+      "origins": 9,
+      "method": "mean4",
+      "mae": 27.28090300584905,
+      "rmse": 98.49703298786704
+    },
+    {
+      "fold": "all",
+      "horizon": 6,
+      "rows": 31971,
+      "origins": 9,
+      "method": "challenger",
+      "mae": 25.63617027931563,
+      "rmse": 97.13833536665254
+    },
+    {
+      "fold": "all",
+      "horizon": 7,
+      "rows": 21240,
+      "origins": 6,
+      "method": "lstm",
+      "mae": 36.29402705778959,
+      "rmse": 106.4290492291056
+    },
+    {
+      "fold": "all",
+      "horizon": 7,
+      "rows": 21240,
+      "origins": 6,
+      "method": "mean4",
+      "mae": 26.34479755178908,
+      "rmse": 92.64106643623313
+    },
+    {
+      "fold": "all",
+      "horizon": 7,
+      "rows": 21240,
+      "origins": 6,
+      "method": "challenger",
+      "mae": 24.44870527306968,
+      "rmse": 91.03867498219712
+    },
+    {
+      "fold": "all",
+      "horizon": 8,
+      "rows": 10587,
+      "origins": 3,
+      "method": "lstm",
+      "mae": 39.88702377147464,
+      "rmse": 115.60361246762255
+    },
+    {
+      "fold": "all",
+      "horizon": 8,
+      "rows": 10587,
+      "origins": 3,
+      "method": "mean4",
+      "mae": 27.63256824407292,
+      "rmse": 99.14142761384576
+    },
+    {
+      "fold": "all",
+      "horizon": 8,
+      "rows": 10587,
+      "origins": 3,
+      "method": "challenger",
+      "mae": 25.747001039010108,
+      "rmse": 98.39199323217244
+    },
+    {
+      "fold": 1,
+      "horizon": 1,
+      "rows": 27667,
+      "origins": 8,
+      "method": "lstm",
+      "mae": 20.626623782207776,
+      "rmse": 70.74734375041453
+    },
+    {
+      "fold": 1,
+      "horizon": 1,
+      "rows": 27667,
+      "origins": 8,
+      "method": "mean4",
+      "mae": 19.583637546535584,
+      "rmse": 71.26902083685593
+    },
+    {
+      "fold": 1,
+      "horizon": 1,
+      "rows": 27667,
+      "origins": 8,
+      "method": "challenger",
+      "mae": 18.25304514403441,
+      "rmse": 69.71234984306525
+    },
+    {
+      "fold": 1,
+      "horizon": 2,
+      "rows": 24136,
+      "origins": 7,
+      "method": "lstm",
+      "mae": 22.76706151283455,
+      "rmse": 75.55640302208326
+    },
+    {
+      "fold": 1,
+      "horizon": 2,
+      "rows": 24136,
+      "origins": 7,
+      "method": "mean4",
+      "mae": 20.211199038780244,
+      "rmse": 74.12187947750041
+    },
+    {
+      "fold": 1,
+      "horizon": 2,
+      "rows": 24136,
+      "origins": 7,
+      "method": "challenger",
+      "mae": 18.813473649320517,
+      "rmse": 72.3109672815008
+    },
+    {
+      "fold": 1,
+      "horizon": 3,
+      "rows": 20624,
+      "origins": 6,
+      "method": "lstm",
+      "mae": 24.18955101626524,
+      "rmse": 79.85654329304184
+    },
+    {
+      "fold": 1,
+      "horizon": 3,
+      "rows": 20624,
+      "origins": 6,
+      "method": "mean4",
+      "mae": 20.16548681148177,
+      "rmse": 75.52325096894435
+    },
+    {
+      "fold": 1,
+      "horizon": 3,
+      "rows": 20624,
+      "origins": 6,
+      "method": "challenger",
+      "mae": 18.91378975950349,
+      "rmse": 74.6298076717642
+    },
+    {
+      "fold": 1,
+      "horizon": 4,
+      "rows": 17129,
+      "origins": 5,
+      "method": "lstm",
+      "mae": 25.269990371052916,
+      "rmse": 82.57480999697731
+    },
+    {
+      "fold": 1,
+      "horizon": 4,
+      "rows": 17129,
+      "origins": 5,
+      "method": "mean4",
+      "mae": 20.30378305797186,
+      "rmse": 77.47227238878979
+    },
+    {
+      "fold": 1,
+      "horizon": 4,
+      "rows": 17129,
+      "origins": 5,
+      "method": "challenger",
+      "mae": 19.11873139120789,
+      "rmse": 76.52252143172558
+    },
+    {
+      "fold": 1,
+      "horizon": 5,
+      "rows": 13636,
+      "origins": 4,
+      "method": "lstm",
+      "mae": 28.010654908745614,
+      "rmse": 89.58429810358548
+    },
+    {
+      "fold": 1,
+      "horizon": 5,
+      "rows": 13636,
+      "origins": 4,
+      "method": "mean4",
+      "mae": 21.25561014960399,
+      "rmse": 82.68785497280076
+    },
+    {
+      "fold": 1,
+      "horizon": 5,
+      "rows": 13636,
+      "origins": 4,
+      "method": "challenger",
+      "mae": 19.936436638310354,
+      "rmse": 82.1823713540459
+    },
+    {
+      "fold": 1,
+      "horizon": 6,
+      "rows": 10167,
+      "origins": 3,
+      "method": "lstm",
+      "mae": 31.20171673173361,
+      "rmse": 96.81376534805761
+    },
+    {
+      "fold": 1,
+      "horizon": 6,
+      "rows": 10167,
+      "origins": 3,
+      "method": "mean4",
+      "mae": 21.898495131307172,
+      "rmse": 86.27667400991898
+    },
+    {
+      "fold": 1,
+      "horizon": 6,
+      "rows": 10167,
+      "origins": 3,
+      "method": "challenger",
+      "mae": 20.36190616701092,
+      "rmse": 85.18854198570163
+    },
+    {
+      "fold": 1,
+      "horizon": 7,
+      "rows": 6745,
+      "origins": 2,
+      "method": "lstm",
+      "mae": 34.35131909375371,
+      "rmse": 98.48541709554303
+    },
+    {
+      "fold": 1,
+      "horizon": 7,
+      "rows": 6745,
+      "origins": 2,
+      "method": "mean4",
+      "mae": 21.568717568569312,
+      "rmse": 78.57363279715045
+    },
+    {
+      "fold": 1,
+      "horizon": 7,
+      "rows": 6745,
+      "origins": 2,
+      "method": "challenger",
+      "mae": 19.92060785767235,
+      "rmse": 79.3635900725693
+    },
+    {
+      "fold": 1,
+      "horizon": 8,
+      "rows": 3360,
+      "origins": 1,
+      "method": "lstm",
+      "mae": 37.084678217910586,
+      "rmse": 96.92020848689917
+    },
+    {
+      "fold": 1,
+      "horizon": 8,
+      "rows": 3360,
+      "origins": 1,
+      "method": "mean4",
+      "mae": 21.18705357142857,
+      "rmse": 64.31811691654596
+    },
+    {
+      "fold": 1,
+      "horizon": 8,
+      "rows": 3360,
+      "origins": 1,
+      "method": "challenger",
+      "mae": 19.42715773809524,
+      "rmse": 64.61465863767366
+    },
+    {
+      "fold": 2,
+      "horizon": 1,
+      "rows": 28759,
+      "origins": 8,
+      "method": "lstm",
+      "mae": 23.55741113319637,
+      "rmse": 77.25900431117125
+    },
+    {
+      "fold": 2,
+      "horizon": 1,
+      "rows": 28759,
+      "origins": 8,
+      "method": "mean4",
+      "mae": 23.33393024792239,
+      "rmse": 79.29918380632192
+    },
+    {
+      "fold": 2,
+      "horizon": 1,
+      "rows": 28759,
+      "origins": 8,
+      "method": "challenger",
+      "mae": 21.89586738064606,
+      "rmse": 77.63008145022276
+    },
+    {
+      "fold": 2,
+      "horizon": 2,
+      "rows": 25096,
+      "origins": 7,
+      "method": "lstm",
+      "mae": 25.454692971945796,
+      "rmse": 81.7521703852694
+    },
+    {
+      "fold": 2,
+      "horizon": 2,
+      "rows": 25096,
+      "origins": 7,
+      "method": "mean4",
+      "mae": 23.817191982786102,
+      "rmse": 80.72454907682766
+    },
+    {
+      "fold": 2,
+      "horizon": 2,
+      "rows": 25096,
+      "origins": 7,
+      "method": "challenger",
+      "mae": 22.80024705132292,
+      "rmse": 80.88275685725465
+    },
+    {
+      "fold": 2,
+      "horizon": 3,
+      "rows": 21470,
+      "origins": 6,
+      "method": "lstm",
+      "mae": 27.23188041026058,
+      "rmse": 85.89620853291781
+    },
+    {
+      "fold": 2,
+      "horizon": 3,
+      "rows": 21470,
+      "origins": 6,
+      "method": "mean4",
+      "mae": 24.906986492780625,
+      "rmse": 84.01682557384734
+    },
+    {
+      "fold": 2,
+      "horizon": 3,
+      "rows": 21470,
+      "origins": 6,
+      "method": "challenger",
+      "mae": 24.02717745691663,
+      "rmse": 84.19055780364155
+    },
+    {
+      "fold": 2,
+      "horizon": 4,
+      "rows": 17866,
+      "origins": 5,
+      "method": "lstm",
+      "mae": 29.17036905201154,
+      "rmse": 89.42453042988497
+    },
+    {
+      "fold": 2,
+      "horizon": 4,
+      "rows": 17866,
+      "origins": 5,
+      "method": "mean4",
+      "mae": 26.420183588939885,
+      "rmse": 87.74714935619738
+    },
+    {
+      "fold": 2,
+      "horizon": 4,
+      "rows": 17866,
+      "origins": 5,
+      "method": "challenger",
+      "mae": 25.454116758087988,
+      "rmse": 87.38462710491523
+    },
+    {
+      "fold": 2,
+      "horizon": 5,
+      "rows": 14275,
+      "origins": 4,
+      "method": "lstm",
+      "mae": 32.06416261382362,
+      "rmse": 94.97840733061544
+    },
+    {
+      "fold": 2,
+      "horizon": 5,
+      "rows": 14275,
+      "origins": 4,
+      "method": "mean4",
+      "mae": 27.998423817863397,
+      "rmse": 92.22048286902128
+    },
+    {
+      "fold": 2,
+      "horizon": 5,
+      "rows": 14275,
+      "origins": 4,
+      "method": "challenger",
+      "mae": 26.99957968476357,
+      "rmse": 91.46414818278308
+    },
+    {
+      "fold": 2,
+      "horizon": 6,
+      "rows": 10688,
+      "origins": 3,
+      "method": "lstm",
+      "mae": 35.739938200501626,
+      "rmse": 106.0159611691809
+    },
+    {
+      "fold": 2,
+      "horizon": 6,
+      "rows": 10688,
+      "origins": 3,
+      "method": "mean4",
+      "mae": 29.963440306886227,
+      "rmse": 100.63830867121361
+    },
+    {
+      "fold": 2,
+      "horizon": 6,
+      "rows": 10688,
+      "origins": 3,
+      "method": "challenger",
+      "mae": 28.87287144461078,
+      "rmse": 99.06850298331537
+    },
+    {
+      "fold": 2,
+      "horizon": 7,
+      "rows": 7111,
+      "origins": 2,
+      "method": "lstm",
+      "mae": 36.76067841926417,
+      "rmse": 103.76251565809466
+    },
+    {
+      "fold": 2,
+      "horizon": 7,
+      "rows": 7111,
+      "origins": 2,
+      "method": "mean4",
+      "mae": 27.98737870904233,
+      "rmse": 93.40498338288259
+    },
+    {
+      "fold": 2,
+      "horizon": 7,
+      "rows": 7111,
+      "origins": 2,
+      "method": "challenger",
+      "mae": 26.640556883701308,
+      "rmse": 90.57834807305113
+    },
+    {
+      "fold": 2,
+      "horizon": 8,
+      "rows": 3554,
+      "origins": 1,
+      "method": "lstm",
+      "mae": 40.69984904687996,
+      "rmse": 117.36831887723301
+    },
+    {
+      "fold": 2,
+      "horizon": 8,
+      "rows": 3554,
+      "origins": 1,
+      "method": "mean4",
+      "mae": 31.92438097917839,
+      "rmse": 112.28329461302728
+    },
+    {
+      "fold": 2,
+      "horizon": 8,
+      "rows": 3554,
+      "origins": 1,
+      "method": "challenger",
+      "mae": 30.656795160382668,
+      "rmse": 110.15130336728448
+    },
+    {
+      "fold": 3,
+      "horizon": 1,
+      "rows": 30171,
+      "origins": 8,
+      "method": "lstm",
+      "mae": 26.020545100309167,
+      "rmse": 95.85142416393386
+    },
+    {
+      "fold": 3,
+      "horizon": 1,
+      "rows": 30171,
+      "origins": 8,
+      "method": "mean4",
+      "mae": 25.533119551887573,
+      "rmse": 89.44868011185487
+    },
+    {
+      "fold": 3,
+      "horizon": 1,
+      "rows": 30171,
+      "origins": 8,
+      "method": "challenger",
+      "mae": 23.75776407808823,
+      "rmse": 88.75442983826748
+    },
+    {
+      "fold": 3,
+      "horizon": 2,
+      "rows": 26318,
+      "origins": 7,
+      "method": "lstm",
+      "mae": 27.86762648065797,
+      "rmse": 102.51442607607022
+    },
+    {
+      "fold": 3,
+      "horizon": 2,
+      "rows": 26318,
+      "origins": 7,
+      "method": "mean4",
+      "mae": 26.63676001215898,
+      "rmse": 95.33942411321048
+    },
+    {
+      "fold": 3,
+      "horizon": 2,
+      "rows": 26318,
+      "origins": 7,
+      "method": "challenger",
+      "mae": 24.78235428224029,
+      "rmse": 95.26577427549279
+    },
+    {
+      "fold": 3,
+      "horizon": 3,
+      "rows": 22484,
+      "origins": 6,
+      "method": "lstm",
+      "mae": 29.447782572807526,
+      "rmse": 108.63809536944247
+    },
+    {
+      "fold": 3,
+      "horizon": 3,
+      "rows": 22484,
+      "origins": 6,
+      "method": "mean4",
+      "mae": 27.657278509162072,
+      "rmse": 101.9861853879479
+    },
+    {
+      "fold": 3,
+      "horizon": 3,
+      "rows": 22484,
+      "origins": 6,
+      "method": "challenger",
+      "mae": 25.783234744707347,
+      "rmse": 103.22560674490407
+    },
+    {
+      "fold": 3,
+      "horizon": 4,
+      "rows": 18665,
+      "origins": 5,
+      "method": "lstm",
+      "mae": 30.793636354772904,
+      "rmse": 104.16997728948706
+    },
+    {
+      "fold": 3,
+      "horizon": 4,
+      "rows": 18665,
+      "origins": 5,
+      "method": "mean4",
+      "mae": 28.682306455933567,
+      "rmse": 99.05396753519214
+    },
+    {
+      "fold": 3,
+      "horizon": 4,
+      "rows": 18665,
+      "origins": 5,
+      "method": "challenger",
+      "mae": 26.790249129386552,
+      "rmse": 100.06509316612646
+    },
+    {
+      "fold": 3,
+      "horizon": 5,
+      "rows": 14878,
+      "origins": 4,
+      "method": "lstm",
+      "mae": 32.52966987626785,
+      "rmse": 107.41577475441609
+    },
+    {
+      "fold": 3,
+      "horizon": 5,
+      "rows": 14878,
+      "origins": 4,
+      "method": "mean4",
+      "mae": 29.474879015996773,
+      "rmse": 102.22232669025038
+    },
+    {
+      "fold": 3,
+      "horizon": 5,
+      "rows": 14878,
+      "origins": 4,
+      "method": "challenger",
+      "mae": 27.498420486624546,
+      "rmse": 103.62971363330821
+    },
+    {
+      "fold": 3,
+      "horizon": 6,
+      "rows": 11116,
+      "origins": 3,
+      "method": "lstm",
+      "mae": 35.340288229664694,
+      "rmse": 113.18068144784608
+    },
+    {
+      "fold": 3,
+      "horizon": 6,
+      "rows": 11116,
+      "origins": 3,
+      "method": "mean4",
+      "mae": 29.624550197912917,
+      "rmse": 106.5688025103776
+    },
+    {
+      "fold": 3,
+      "horizon": 6,
+      "rows": 11116,
+      "origins": 3,
+      "method": "challenger",
+      "mae": 27.348079345088163,
+      "rmse": 105.18786727759594
+    },
+    {
+      "fold": 3,
+      "horizon": 7,
+      "rows": 7384,
+      "origins": 2,
+      "method": "lstm",
+      "mae": 37.61921765719049,
+      "rmse": 115.55866109742169
+    },
+    {
+      "fold": 3,
+      "horizon": 7,
+      "rows": 7384,
+      "origins": 2,
+      "method": "mean4",
+      "mae": 29.125710996749728,
+      "rmse": 103.17759989351383
+    },
+    {
+      "fold": 3,
+      "horizon": 7,
+      "rows": 7384,
+      "origins": 2,
+      "method": "challenger",
+      "mae": 26.47413326110509,
+      "rmse": 100.92496523892288
+    },
+    {
+      "fold": 3,
+      "horizon": 8,
+      "rows": 3673,
+      "origins": 1,
+      "method": "lstm",
+      "mae": 41.66407251396979,
+      "rmse": 128.83590434871786
+    },
+    {
+      "fold": 3,
+      "horizon": 8,
+      "rows": 3673,
+      "origins": 1,
+      "method": "mean4",
+      "mae": 29.376054995916146,
+      "rmse": 111.12002658535978
+    },
+    {
+      "fold": 3,
+      "horizon": 8,
+      "rows": 3673,
+      "origins": 1,
+      "method": "challenger",
+      "mae": 26.777566022325075,
+      "rmse": 111.10735945015453
+    }
+  ],
+  "paired_week_bootstrap_delta_mae_95pct": {
+    "mean4": [
+      -1.787666127438981,
+      -1.2577761651650645
+    ],
+    "lstm": [
+      -2.571880047022386,
+      -1.6120062075453767
+    ]
+  },
+  "clean_container_verification": {
+    "api_contract_pass": true,
+    "rollback_pass": true,
+    "forecast_ready_pass": true,
+    "hashes_sha256": {
+      "candidate.py": "e8f55a94aae6dec2231397059128e39a5a275c16e5cd256158e5acf679836dba",
+      "candidate.json": "de731cf969aad07d5939ca4aeaeba730d9469e65218e4846c115e619343b1542"
+    },
+    "local_prediction_p95": {
+      "1x1": {
+        "candidate_ms": 0.042670450000059604,
+        "incumbent_ms": 1.427817299935441,
+        "passes": true
+      },
+      "1x8": {
+        "candidate_ms": 0.029419850034173568,
+        "incumbent_ms": 9.438472900041006,
+        "passes": true
+      },
+      "1000x1": {
+        "candidate_ms": 0.1357648000350764,
+        "incumbent_ms": 3.127279849974229,
+        "passes": true
+      },
+      "1000x8": {
+        "candidate_ms": 0.2304160499932095,
+        "incumbent_ms": 25.07685910002806,
+        "passes": true
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@ Use this index to locate the capstone deliverables and distinguish historical ev
 | Project overview | [Capstone report](capstone_report.md), [walkthrough PDF](capstone_walkthrough.pdf), [submission checklist](submission_checklist.md) |
 | Data and SQL | [Data dictionary](data_dictionary.md), [ER diagram](database_er_diagram.md), [SQL exercises](../sql/analytics_queries.sql), [fresh database validation](fresh_database_validation.txt) |
 | Segmentation | [Cluster profiles](customer_segment_profiles.csv), [stability audit](customer_segment_stability.md) |
-| Forecasting | [Common holdout metrics](lstm_test_metrics.csv), [forecast engineering](forecast_engineering.md), [baseline comparison](baseline_summary.csv), [promotion decision](forecast_promotion.md) |
+| Forecasting | [Common holdout metrics](lstm_test_metrics.csv), [forecast engineering](forecast_engineering.md), [baseline comparison](baseline_summary.csv), [promotion decision](forecast_promotion.md), [high-volume challenger](high_volume_forecast_challenger.md) |
 | Recommendations | [Test metrics](recommender_test_metrics.csv), [rolling evaluation](recommender_evaluation.md), [coverage audit](recommender_coverage.md) |
 | RetailGPT | [Setup and limitations](retailgpt.md), [100-question retrieval benchmark](final_release_verification.md#100-question-document-retrieval) |
 | Experimental optimization | [Closeout report and release decision](model_optimization_closeout.md) |
