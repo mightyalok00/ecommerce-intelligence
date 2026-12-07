@@ -25,6 +25,16 @@ jobs:
       - run: python -m pip check
       - run: python scripts/check_forecast_release.py
       - run: python -m unittest discover -s tests -v
+      - name: Run experimental forecasting backtest
+        if: github.ref == 'refs/heads/model-optimization'
+        env:
+          OMP_NUM_THREADS: "2"
+          OPENBLAS_NUM_THREADS: "2"
+          MKL_NUM_THREADS: "2"
+        run: |
+          python -m training.forecast_challenger --source data/processed/weekly_product_demand.csv --output runs/forecast-challenger --folds 3
+          cat runs/forecast-challenger/summary.csv
+
       - name: Evaluate RetailGPT document retrieval
         run: python -m scripts.evaluate_retailgpt_rag
 

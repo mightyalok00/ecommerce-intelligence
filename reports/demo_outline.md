@@ -52,3 +52,7 @@ Use the [local setup](../README.md#run-the-dashboard-locally) if the hosted app 
 ## Current dashboard evidence
 
 For the eleven captures recorded on 6 December 2026, including the public snapshot-backed dashboard, CI history and locally rendered Swagger, see the [screenshot index](demo/README.md). The [capstone submission audit](capstone_submission_audit.md) and [release verification](final_release_verification.md) document the scope and limitations of these checks. Hosted MySQL connectivity, external LLM answer accuracy and a public standalone API are not established by the captures.
+
+## Optional research appendix
+
+Use the [model optimization closeout](model_optimization_closeout.md) after demonstrating the released application. Clearly label the rolling forecast, hybrid recommendation and retrieval results as experimental. Do not describe the candidates as deployed or the retrieval score as factual answer accuracy.
