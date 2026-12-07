@@ -40,3 +40,30 @@ jobs:
           name: optimization-${{ matrix.experiment }}
           path: runs/${{ matrix.experiment }}/
           if-no-files-found: error
+
+  forecast-audit:
+    needs: evaluate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements/test.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: optimization-recurrent
+          path: runs/recurrent
+      - run: python -m training.forecast_challenger --source data/processed/weekly_product_demand.csv --output runs/forecast-challenger --folds 3
+      - run: python -m scripts.audit_optimization --ml runs/forecast-challenger/predictions.csv --dl runs/recurrent/recurrent_predictions.csv --output runs/audit/forecast.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optimization-promotion-audit
+          path: runs/audit/
+          if-no-files-found: error
