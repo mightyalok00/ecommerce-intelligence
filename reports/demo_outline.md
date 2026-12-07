@@ -56,3 +56,18 @@ For the eleven captures recorded on 6 December 2026, including the public snapsh
 ## Optional research appendix
 
 After the live demo, show the high-volume forecast challenger and its **80/100 pilot-readiness assessment**. Its one-week MAE was 21.38 units across 86,597 matched historical product-weeks. Explain that the production LSTM stays in service while forecast promotion remains **HOLD** pending independent outcomes. [Forecast challenger](high_volume_forecast_challenger.md) · [Earlier model experiments](model_optimization_closeout.md)
+
+## Interview questions and concise answers
+
+| Question | Evidence-based answer |
+| --- | --- |
+| Why chronological splitting? | Future sales must not influence training or validation for a historical forecast. |
+| Why compare against persistence? | Last-week sales provide a meaningful simple benchmark; complexity alone does not establish value. |
+| Which model is best? | The released LSTM leads one-week MAE; the preferred model depends on horizon and evaluation cohort. |
+| Why use RFM? | Recency, distinct invoice frequency and net monetary value summarize customer purchase behaviour for segmentation. |
+| How are new customers handled? | The recommender uses a popularity fallback when purchase history is unavailable. |
+| What are the limitations? | Historical recorded sales are not unconstrained demand; inventory availability and independently observed future outcomes are missing. |
+| How is RetailGPT grounded? | Demonstrate the local evidence answer and its source; do not imply external LLM accuracy has been verified. |
+| Is it production-ready? | The capstone has automated smoke, database, deployment and optimization evidence; independent forecast promotion remains HOLD. |
+
+Close by showing the latest successful smoke run and explaining that documentation-only changes preserved model scores and artifacts. Keep the live presentation within the original three-to-four-minute target; use these questions for the discussion afterward.
