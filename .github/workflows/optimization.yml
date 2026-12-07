@@ -33,7 +33,7 @@ jobs:
             recurrent) python -m training.optimization_experiments recurrent --source data/processed/weekly_product_demand.csv --output runs/recurrent ;;
             recommendation) python -m training.optimization_experiments recommendation --source "data/Online Retail.xlsx" --output runs/recommendation ;;
             segmentation) python -m training.optimization_experiments segmentation --source data/processed/customer_rfm.csv --output runs/segmentation ;;
-            retrieval) mkdir -p runs/retrieval; python -m scripts.evaluate_retrieval_challenger | tee runs/retrieval/summary.jsonl ;;
+            retrieval) mkdir -p runs/retrieval; python -m scripts.evaluate_retrieval_challenger | tee runs/retrieval/summary.jsonl; python -m scripts.check_retailgpt_facts | tee runs/retrieval/factual_contracts.json ;;
           esac
       - uses: actions/upload-artifact@v4
         with:
