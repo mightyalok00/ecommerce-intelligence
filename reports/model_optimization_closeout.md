@@ -5,6 +5,19 @@ Experimental evaluation: 38e906f57b017df42e8a0a5b8f0d810e928b22d7; diversified r
 Evidence: [optimization run 3](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47780899813), [initial experiments](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47777899441), [forecast challenger run](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47776317085).
 The four workflows on the evaluated revision passed, including [final optimization run 9](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47783489315). This is a retrospective experiment report, not a new serving release.
 
+## Verification on main
+
+The consolidation merge [`031cd7d`](https://github.com/mightyalok00/ecommerce-intelligence/commit/031cd7de7d9473144964d758628cf8e884a35fd4) passed all four workflows on 7 December 2026. All five tracked production model artifacts matched the pre-merge baseline byte for byte. The forecast release manifest check passed and production promotion remained **HOLD**.
+
+| Workflow | Result |
+| --- | --- |
+| Capstone smoke tests | [Passed](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47788560529) |
+| MySQL integration rehearsal | [Passed](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47788560542) |
+| Deployment rollback rehearsal | [Passed](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47788560502) |
+| Model optimization experiments | [Passed](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/47788560471) |
+
+[GitHub Actions capture](demo/2026-12-07-main-actions.png) · [PowerPoint experimental appendix](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx)
+
 ## Forecasting: three rolling folds, 86,597 common product-weeks
 
 | Approach | MAE | RMSE |
@@ -42,4 +55,4 @@ The lexical source-ranking challenger achieved Hit@5 99/100 versus 87/100, MRR@5
 
 ## Release decision
 
-Retain original release. Retrospective experimentation and decision review are complete; genuinely independent generalization, fixed candidate packaging, multi-horizon accuracy, latency and API validation are not demonstrated. Do not imply deployment of candidates. Original academic screenshots and presentation describe the released application and remain applicable. For presentation, use this report as a separate experimental-results appendix, not as a claim that the displayed application has changed.
+Retain original release. Retrospective experimentation and decision review are complete; genuinely independent generalization, fixed candidate packaging, multi-horizon accuracy, latency and API validation are not demonstrated. Do not imply deployment of candidates. The PowerPoint uses the original dashboard captures to illustrate the released application and includes the offline experiments in slides 24–26. Independent forecast validation is pending an observed sales export with product-level weekly totals and sufficient history for the [fresh forecast evaluator](../scripts/evaluate_fresh_forecast.py).

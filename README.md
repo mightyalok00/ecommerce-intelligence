@@ -9,6 +9,8 @@ An end-to-end retail analytics and machine-learning capstone for three business 
 [![Local setup](https://img.shields.io/badge/Local_Setup-675397?style=for-the-badge)](#run-the-dashboard-locally)
 [![Test results](https://img.shields.io/badge/Test_Results-34495E?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/mightyalok00/ecommerce-intelligence/actions/workflows/smoke.yml)
 
+**Forecast result.** The released LSTM reduced one-week mean absolute error by **11.6%**, from 29.44 to 26.02 units, versus using the previous week's sales on 30,171 historical product-weeks. See the [published holdout metrics](reports/lstm_test_metrics.csv) and the [experimental model report and verified main workflows](reports/model_optimization_closeout.md).
+
 [Capstone walkthrough (PDF)](reports/capstone_walkthrough.pdf) · [Capstone report](reports/capstone_report.md) · [Submission checklist](reports/submission_checklist.md) · [Final verification and handoff](reports/capstone_submission_audit.md#final-handoff) · [MySQL MCP setup](mcp_server/README.md) · [Project progress](docs/PROJECT_PROGRESS.md) · [Release notes](docs/RELEASE_NOTES.md)
 
 ## Architecture and capabilities
