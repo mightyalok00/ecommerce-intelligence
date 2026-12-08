@@ -124,7 +124,16 @@ jobs:
               print(json.dumps({"concurrency": workers, "requests": len(latencies),
                                 "p50_ms": statistics.median(latencies),
                                 "p95_ms": statistics.quantiles(latencies, n=100)[94]}))
+          deadline = time.monotonic() + 60
+          batches = 0
+          with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+              while time.monotonic() < deadline:
+                  list(pool.map(request, range(20)))
+                  batches += 1
+          print(json.dumps({"sustained_seconds_minimum": 60, "successful_requests": batches * 20}))
           PY
+            curl --fail --silent http://127.0.0.1:8000/metrics/prometheus | grep 'retail_forecast_latency_seconds_bucket'
+            docker stats --no-stream retail-forecast
           fi
 
   enterprise-security:
