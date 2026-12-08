@@ -41,3 +41,19 @@ jobs:
           CI_MYSQL_ROOT_PASSWORD: ci-only-root-password
           CI_MYSQL_READER_PASSWORD: ci-only-reader-password
         run: python -m scripts.check_mysql_integration
+      - name: Rehearse isolated MySQL backup and restoration
+        if: github.ref == 'refs/heads/enterprise-hardening'
+        env:
+          MYSQL_PWD: ci-only-root-password
+        run: |
+          set -euo pipefail
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE enterprise_backup_probe; CREATE DATABASE enterprise_restore_probe; CREATE TABLE enterprise_backup_probe.sample (id INT PRIMARY KEY, amount DECIMAL(12,2)); INSERT INTO enterprise_backup_probe.sample VALUES (1, 12.50), (2, 24.75);"
+          trap 'mysql -h 127.0.0.1 -u root -e "DROP DATABASE IF EXISTS enterprise_backup_probe; DROP DATABASE IF EXISTS enterprise_restore_probe;"' EXIT
+          mysqldump -h 127.0.0.1 -u root --no-tablespaces --single-transaction enterprise_backup_probe > "$RUNNER_TEMP/enterprise-backup.sql"
+          sha256sum "$RUNNER_TEMP/enterprise-backup.sql"
+          start=$SECONDS
+          mysql -h 127.0.0.1 -u root enterprise_restore_probe < "$RUNNER_TEMP/enterprise-backup.sql"
+          original=$(mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_backup_probe.sample ORDER BY id")
+          restored=$(mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_restore_probe.sample ORDER BY id")
+          test "$original" = "$restored"
+          echo "Synthetic backup restore succeeded in $((SECONDS-start)) seconds."
