@@ -1,4 +1,4 @@
-name: Capstone smoke tests
+name: Capstone CI and enterprise acceptance
 
 on:
   push:
@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: capstone-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   smoke:
@@ -312,3 +316,111 @@ jobs:
           test -n "$dashboard_id"
           docker inspect "$dashboard_id" --format '{{json .HostConfig.PortBindings}}' | python -c 'import json,sys; bindings=json.load(sys.stdin) or {}; assert not any(bindings.values()), bindings'
           echo "Dashboard has no published host ports; authenticated ingress checks passed."
+
+  mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-root-password
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements/test.txt
+      - run: python -m pip install -r requirements/test.txt
+      - run: python -m pip check
+      - name: Verify database-backed dashboard and real MCP reports
+        env:
+          CI_MYSQL_ROOT_PASSWORD: ci-only-root-password
+          CI_MYSQL_READER_PASSWORD: ci-only-reader-password
+        run: python -m scripts.check_mysql_integration
+      - name: Rehearse isolated MySQL backup and restoration
+        if: github.ref == 'refs/heads/enterprise-hardening'
+        env:
+          MYSQL_PWD: ci-only-root-password
+        run: |
+          set -euo pipefail
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE enterprise_backup_probe; CREATE DATABASE enterprise_restore_probe; CREATE TABLE enterprise_backup_probe.sample (id INT PRIMARY KEY, amount DECIMAL(12,2)); INSERT INTO enterprise_backup_probe.sample VALUES (1, 12.50), (2, 24.75);"
+          trap 'mysql -h 127.0.0.1 -u root -e "DROP DATABASE IF EXISTS enterprise_backup_probe; DROP DATABASE IF EXISTS enterprise_restore_probe;"' EXIT
+          mysqldump -h 127.0.0.1 -u root --no-tablespaces --single-transaction enterprise_backup_probe > "$RUNNER_TEMP/enterprise-backup.sql"
+          sha256sum "$RUNNER_TEMP/enterprise-backup.sql"
+          start=$SECONDS
+          mysql -h 127.0.0.1 -u root enterprise_restore_probe < "$RUNNER_TEMP/enterprise-backup.sql"
+          original=$(mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_backup_probe.sample ORDER BY id")
+          restored=$(mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_restore_probe.sample ORDER BY id")
+          test "$original" = "$restored"
+          echo "Synthetic backup restore succeeded in $((SECONDS-start)) seconds."
+
+      - name: Restore application fixture tables and verify contents
+        if: github.ref == 'refs/heads/enterprise-hardening'
+        env:
+          MYSQL_PWD: ci-only-root-password
+        run: |
+          set -euo pipefail
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE enterprise_application_restore;"
+          trap 'mysql -h 127.0.0.1 -u root -e "DROP DATABASE IF EXISTS enterprise_application_restore;"' EXIT
+          tables=(online_retail_staging customers products orders order_items model_predictions)
+          backup="$RUNNER_TEMP/application-fixture.sql"
+          mysqldump -h 127.0.0.1 -u root --no-tablespaces --single-transaction --skip-triggers ecommerce_intelligence "${tables[@]}" > "$backup"
+          sha256sum "$backup" > "$backup.sha256"
+          sha256sum -c "$backup.sha256"
+          start=$SECONDS
+          mysql -h 127.0.0.1 -u root enterprise_application_restore < "$backup"
+          for table in "${tables[@]}"; do
+            for schema in ecommerce_intelligence enterprise_application_restore; do
+              mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM \`$schema\`.\`$table\`" | LC_ALL=C sort > "$RUNNER_TEMP/$schema-$table.tsv"
+            done
+            cmp "$RUNNER_TEMP/ecommerce_intelligence-$table.tsv" "$RUNNER_TEMP/enterprise_application_restore-$table.tsv"
+          done
+          echo "Application fixture tables restored and reconciled in $((SECONDS-start)) seconds."
+
+      - name: Rehearse encrypted backup automation and retention
+        if: github.ref == 'refs/heads/enterprise-hardening'
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"; MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -e "DROP DATABASE IF EXISTS enterprise_encrypted_restore"' EXIT
+          printf '[client]\nuser=root\npassword=ci-only-root-password\nhost=127.0.0.1\n' > "$work/mysql.cnf"
+          openssl rand -hex 32 > "$work/key"
+          mkdir "$work/backups"
+          old="$work/backups/ecommerce_intelligence-20000101T000000Z.sql.gz.gpg"
+          touch -d '60 days ago' "$old" "$old.sha256"
+          MYSQL_BACKUP_CNF="$work/mysql.cnf" BACKUP_KEY_FILE="$work/key" BACKUP_DIR="$work/backups" BACKUP_RETENTION_DAYS=30 bash deploy/backup/mysql-backup.sh
+          test ! -e "$old"
+          test ! -e "$old.sha256"
+          backup=$(find "$work/backups" -name '*.sql.gz.gpg' -type f)
+          test -n "$backup"
+          (cd "$work/backups" && sha256sum -c "$(basename "$backup").sha256")
+          MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE enterprise_encrypted_restore'
+          gpg --batch --pinentry-mode loopback --passphrase-file "$work/key" --decrypt "$backup" | gzip -dc | MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root enterprise_encrypted_restore
+          for table in customers products orders order_items; do
+            MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM ecommerce_intelligence.$table" | LC_ALL=C sort > "$work/source"
+            MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_encrypted_restore.$table" | LC_ALL=C sort > "$work/restored"
+            cmp "$work/source" "$work/restored"
+          done
+
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Verify a clean deployment and restore a known-good release
+        run: bash deploy/rehearse_rollback.sh 797e04b54a531f5d587a513274f8cd09e1a488e6

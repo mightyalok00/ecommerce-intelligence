@@ -78,3 +78,7 @@ Encrypted MySQL backup: run bash deploy/backup/mysql-backup.sh on a trusted host
 ### Dashboard ingress rehearsal correction
 
 Run 48014822470 recorded HTTP 200 for valid credentials and HTTP 401 for missing or incorrect credentials, including the unauthenticated stream route. Its final assertion used Docker Compose port output as a proxy for host publishing; exposed-only ports can produce a nonempty placeholder. The revised assertion inspects the container's actual HostConfig.PortBindings and rejects any host binding. Authentication checks remain unchanged. The encrypted database backup rehearsal passed in run 48014822421. The revised ingress job still requires CI validation.
+
+## Unified routine CI
+
+The smoke, MySQL and deployment rollback workflows now share smoke.yml, with their existing jobs retained independently and parallel where dependencies permit. The reusable load workflow and full endurance workflow remain separate; optimization experiments retain their original branch/manual triggers. No acceptance gate is removed. The old mysql.yml and deployment.yml entrypoints are removed on this branch to prevent duplicate automatic runs; their job bodies are preserved in smoke.yml. Existing branch protection check names must be reviewed before merge. Unified CI serializes runs on the same ref without cancelling an already running run; GitHub concurrency may replace an older pending run. Existing runs from the old workflow definitions are not cancelled retroactively. Validation is pending.
