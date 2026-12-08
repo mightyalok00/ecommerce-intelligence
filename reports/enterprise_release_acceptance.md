@@ -1,23 +1,31 @@
-# Enterprise release acceptance candidate
+# Enterprise release acceptance
 
-Baseline evidence: commit a638466, unified workflow [48016454480](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48016454480), 11/11 jobs and 148 unit tests passed.
+## Verified enterprise pilot evidence — 8 December 2026
 
-| Check | Verified baseline |
-| --- | --- |
-| 60-second HTTP benchmark | 5,660 valid requests, 100% success, P95 124.77 ms |
-| 300-second HTTP benchmark | 21,640 valid requests, 100% success, P95 167.14 ms |
-| Five model artifacts | Stable v1.0.0 parity |
-| Private ingress | Authorized HTTP access, unauthorized rejection, no host port publishing |
-| Recovery | Encrypted fixture backup, retention and restore |
-| Container image | HIGH/CRITICAL Trivy gate passed |
+Validated code revision [fbd4b6f](https://github.com/mightyalok00/ecommerce-intelligence/commit/fbd4b6f2b3fcf91e3f305336faee7fd388ba1b34). The unified CI passed 11/11 jobs and 148 unit tests; the dedicated endurance workflow passed both jobs. The separate validation-branch smoke run passed three jobs and skipped eight branch-specific jobs.
 
-## Promotion checklist
+| Continuous workload | Valid requests | Success rate | Requests/s | P50 (ms) | P95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 60 seconds | 5,640 | 100% | 93.85 | 98.49 | 124.62 |
+| 300 seconds | 27,560 | 100% | 91.82 | 99.32 | 125.36 |
+| 1,800 seconds | 193,280 | 100% | 107.37 | 85.93 | 104.67 |
 
-- [ ] Unified CI at final candidate revision.
-- [ ] Alertmanager outage delivery to isolated receiver.
-- [ ] Full uninterrupted 1800-second benchmark at candidate revision (>=99.5% valid responses and P95 <=500 ms).
-- [ ] Review branch protection and required check names, because routine workflows were consolidated.
-- [ ] Review low-severity and dashboard/monitoring image security findings.
-- [ ] Review and merge only after acceptance; preserve v1.0.0.
+Total: **226,480 successful requests**, no failed responses. Each run used ten concurrent workers and the same one-week LSTM product fixture on GitHub-hosted runners. These are independent runs, not evidence of improved model accuracy or capacity across every endpoint. The full benchmark passed the 99.5% success and 500 ms P95 thresholds.
 
-Production TLS, individual identity, external receiver configuration, actual scheduled offsite backups and prospective accuracy require a real deployment or fresh sales. Historical fixture results are not production certification. No change to trained artifacts or their model metrics is implied. Existing submission slides describe the academic release; update enterprise presentation only with verified final evidence.
+[Unified CI](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48020853970) · [Continuous endurance](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48020858945) · [Validation-branch smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48020858815)
+
+The forecast runtime passed strict HIGH/CRITICAL Trivy checks. Private ingress authorization and port isolation, encrypted fixture backup and retention, deployment rollback, persistent metrics and simulated outage webhook delivery passed. The five tracked model artifact blob identifiers match v1.0.0; all 22 notebooks remain present. No real production deployment or prospective accuracy claim is made.
+
+## Release closeout checklist
+
+- [x] Unified CI and dedicated continuous endurance at fbd4b6f.
+- [x] Alert delivery to isolated receiver.
+- [x] Five artifact parity and 22 notebook inventory.
+- [x] Main branch metadata reviewed: GitHub reports protected=false and no rulesets returned. Detailed protection endpoint returned HTTP 403; administrative verification is outstanding.
+- [ ] Review remaining low-severity source findings and dashboard/monitoring image vulnerabilities.
+- [ ] Update and verify existing presentation.
+- [ ] Validate final documentation revision and review required checks.
+- [ ] Merge after acceptance and verify main.
+- [ ] Publish v1.1.0 only after successful main validation.
+
+Production TLS, individual identity, real external receiver configuration, scheduled offsite backup and prospective accuracy remain separate deployment requirements. Keep v1.0.0 unchanged.

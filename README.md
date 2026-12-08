@@ -175,3 +175,19 @@ Data source: Daqing Chen, *Online Retail*, UCI Machine Learning Repository, CC B
 ## Enterprise acceptance candidate
 
 The enterprise branch adds a non-root multi-stage runtime, unified CI, encrypted fixture backup and private ingress rehearsal. See the [enterprise readiness guide](docs/ENTERPRISE_READINESS.md) and [release acceptance checklist](reports/enterprise_release_acceptance.md). These describe controlled pilot evidence, not a production deployment. The stable v1.0.0 release remains unchanged.
+
+## Verified enterprise pilot evidence — 8 December 2026
+
+Validated code revision [fbd4b6f](https://github.com/mightyalok00/ecommerce-intelligence/commit/fbd4b6f2b3fcf91e3f305336faee7fd388ba1b34). The unified CI passed 11/11 jobs and 148 unit tests; the dedicated endurance workflow passed both jobs. The separate validation-branch smoke run passed three jobs and skipped eight branch-specific jobs.
+
+| Continuous workload | Valid requests | Success rate | Requests/s | P50 (ms) | P95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 60 seconds | 5,640 | 100% | 93.85 | 98.49 | 124.62 |
+| 300 seconds | 27,560 | 100% | 91.82 | 99.32 | 125.36 |
+| 1,800 seconds | 193,280 | 100% | 107.37 | 85.93 | 104.67 |
+
+Total: **226,480 successful requests**, no failed responses. Each run used ten concurrent workers and the same one-week LSTM product fixture on GitHub-hosted runners. These are independent runs, not evidence of improved model accuracy or capacity across every endpoint. The full benchmark passed the 99.5% success and 500 ms P95 thresholds.
+
+[Unified CI](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48020853970) · [Continuous endurance](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48020858945) · [Validation-branch smoke](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48020858815)
+
+The forecast runtime passed strict HIGH/CRITICAL Trivy checks. Private ingress authorization and port isolation, encrypted fixture backup and retention, deployment rollback, persistent metrics and simulated outage webhook delivery passed. The five tracked model artifact blob identifiers match v1.0.0; all 22 notebooks remain present. No real production deployment or prospective accuracy claim is made.
