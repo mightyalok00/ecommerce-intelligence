@@ -1,0 +1,17 @@
+groups:
+  - name: retail-forecast
+    rules:
+      - alert: ForecastServerErrors
+        expr: sum(rate(retail_forecast_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(retail_forecast_requests_total[5m])), 0.000001) > 0.005
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Forecast server error ratio exceeds 0.5 percent
+      - alert: ForecastApiUnavailable
+        expr: up{job="retail-forecast"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Forecast API metrics scrape failed

@@ -1,0 +1,17 @@
+services:
+  api:
+    build:
+      context: ../..
+      target: forecast-api
+    expose:
+      - "8000"
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - retail-metrics:/prometheus
+volumes:
+  retail-metrics:

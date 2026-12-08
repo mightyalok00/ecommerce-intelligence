@@ -87,6 +87,30 @@ jobs:
 
       - name: Measure frozen model robustness
         run: python -m scripts.validate_independent --output validation-results.json
+      - name: Validate snapshot quality and freshness
+        if: github.ref == 'refs/heads/enterprise-hardening'
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import pandas as pd
+          from scripts.evaluate_fresh_forecast import read_sales
+          from app.monitoring import freshness, input_shift
+          source = Path("data/processed/weekly_product_demand.csv")
+          payload = source.read_bytes()
+          frame = read_sales(payload)
+          latest = frame.week_start.max()
+          age, state = freshness(latest.date(), pd.Timestamp.now(tz="UTC").date(), 14)
+          drift = input_shift(frame, latest - pd.Timedelta(weeks=4))
+          assert drift is not None and drift["products"] > 0
+          print(json.dumps({"rows": len(frame), "sha256": hashlib.sha256(payload).hexdigest(),
+                            "latest_week": str(latest.date()), "age_days": age,
+                            "freshness": state, "matched_products": drift["products"],
+                            "volume_alert": bool(drift["volume_alert"]),
+                            "zero_alert": bool(drift["zero_alert"]),
+                            "scope": "historical snapshot, not live validation"}))
+          PY
       - name: Reproduce a forecast from raw sample data
         run: python scripts/check_small_reproduction.py
 
@@ -135,6 +159,17 @@ jobs:
             curl --fail --silent http://127.0.0.1:8000/metrics/prometheus | grep 'retail_forecast_latency_seconds_bucket'
             docker stats --no-stream retail-forecast
           fi
+
+  enterprise-monitoring:
+    if: github.ref == 'refs/heads/enterprise-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Validate Prometheus rules
+        run: |
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/monitoring:/config:ro" prom/prometheus:v3.5.0 check rules /config/alerts.yml
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/monitoring:/config:ro" prom/prometheus:v3.5.0 test rules /config/alerts.test.yml
 
   enterprise-security:
     if: github.ref == 'refs/heads/enterprise-hardening' || github.base_ref == 'main' && github.head_ref == 'enterprise-hardening'

@@ -57,3 +57,26 @@ jobs:
           restored=$(mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_restore_probe.sample ORDER BY id")
           test "$original" = "$restored"
           echo "Synthetic backup restore succeeded in $((SECONDS-start)) seconds."
+
+      - name: Restore application fixture tables and verify contents
+        if: github.ref == 'refs/heads/enterprise-hardening'
+        env:
+          MYSQL_PWD: ci-only-root-password
+        run: |
+          set -euo pipefail
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE enterprise_application_restore;"
+          trap 'mysql -h 127.0.0.1 -u root -e "DROP DATABASE IF EXISTS enterprise_application_restore;"' EXIT
+          tables=(online_retail_staging customers products orders order_items model_predictions)
+          backup="$RUNNER_TEMP/application-fixture.sql"
+          mysqldump -h 127.0.0.1 -u root --no-tablespaces --single-transaction --skip-triggers ecommerce_intelligence "${tables[@]}" > "$backup"
+          sha256sum "$backup" > "$backup.sha256"
+          sha256sum -c "$backup.sha256"
+          start=$SECONDS
+          mysql -h 127.0.0.1 -u root enterprise_application_restore < "$backup"
+          for table in "${tables[@]}"; do
+            for schema in ecommerce_intelligence enterprise_application_restore; do
+              mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM \`$schema\`.\`$table\`" | LC_ALL=C sort > "$RUNNER_TEMP/$schema-$table.tsv"
+            done
+            cmp "$RUNNER_TEMP/ecommerce_intelligence-$table.tsv" "$RUNNER_TEMP/enterprise_application_restore-$table.tsv"
+          done
+          echo "Application fixture tables restored and reconciled in $((SECONDS-start)) seconds."
