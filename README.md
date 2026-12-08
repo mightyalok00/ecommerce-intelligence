@@ -171,3 +171,7 @@ Open [the dashboard](http://localhost:8501/). The snapshot and published models 
 The source covers **1 December 2010 to 9 December 2011**, including a partial final month. Recorded sales omit unmet demand and inventory availability. Recommendation metrics describe historical ranking, and RetailGPT's retrieval metric measures source selection. The release audit covers local service checks, and the public dashboard captures document snapshot-backed rendering.
 
 Data source: Daqing Chen, *Online Retail*, UCI Machine Learning Repository, CC BY 4.0. [Dataset DOI](https://doi.org/10.24432/C5BW33).
+
+## Enterprise acceptance candidate
+
+The enterprise branch adds a non-root multi-stage runtime, unified CI, encrypted fixture backup and private ingress rehearsal. See the [enterprise readiness guide](docs/ENTERPRISE_READINESS.md) and [release acceptance checklist](reports/enterprise_release_acceptance.md). These describe controlled pilot evidence, not a production deployment. The stable v1.0.0 release remains unchanged.

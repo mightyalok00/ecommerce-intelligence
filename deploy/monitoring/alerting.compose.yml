@@ -1,0 +1,19 @@
+services:
+  prometheus:
+    volumes:
+      - ./prometheus-alerting.yml:/etc/prometheus/prometheus.yml:ro
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - retail-alerts:/alertmanager
+    secrets:
+      - alert_webhook_url
+secrets:
+  alert_webhook_url:
+    file: ${ALERT_WEBHOOK_URL_FILE:?Set external webhook URL file}
+volumes:
+  retail-alerts:

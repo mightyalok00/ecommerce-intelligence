@@ -206,6 +206,77 @@ jobs:
           curl --fail --silent --retry 30 --retry-delay 3 --retry-all-errors http://127.0.0.1:9090/-/ready
           curl --fail --silent --get --data-urlencode 'query=count_over_time(up{job="retail-forecast"}[10m])' http://127.0.0.1:9090/api/v1/query | python -c 'import json,sys; assert json.load(sys.stdin)["data"]["result"]'
 
+      - name: Rehearse end-to-end alert notification
+        run: |
+          set -euo pipefail
+          export ALERT_WEBHOOK_URL_FILE="$RUNNER_TEMP/alert-url"
+          export CI_ALERT_RECEIVER_FILE="$RUNNER_TEMP/alert-receiver.py"
+          printf '%s\n' 'http://receiver:8080/alerts' > "$ALERT_WEBHOOK_URL_FILE"
+          chmod 644 "$ALERT_WEBHOOK_URL_FILE"
+          cat > "$CI_ALERT_RECEIVER_FILE" <<'PY'
+          """Disposable CI webhook receiver; never used as production ingress."""
+          import json
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+          
+          events = []
+          
+          
+          class Receiver(BaseHTTPRequestHandler):
+              def do_POST(self):
+                  size = int(self.headers.get("Content-Length", "0"))
+                  if not 0 < size <= 1000000:
+                      self.send_error(400)
+                      return
+                  events.append(json.loads(self.rfile.read(size)))
+                  self.send_response(200)
+                  self.end_headers()
+          
+              def do_GET(self):
+                  payload = json.dumps(events).encode()
+                  self.send_response(200)
+                  self.send_header("Content-Type", "application/json")
+                  self.end_headers()
+                  self.wfile.write(payload)
+          
+          
+          HTTPServer(("0.0.0.0", 8080), Receiver).serve_forever()
+          PY
+          compose=(docker compose -f deploy/monitoring/compose.yml -f deploy/monitoring/alerting.compose.yml -f deploy/monitoring/ci-receiver.compose.yml)
+          trap '"${compose[@]}" logs --tail 30; "${compose[@]}" down -v; rm -f "$ALERT_WEBHOOK_URL_FILE" "$CI_ALERT_RECEIVER_FILE"' EXIT
+          "${compose[@]}" up -d --build
+          curl --fail --silent --retry 30 --retry-delay 3 --retry-all-errors http://127.0.0.1:9090/-/ready
+          python - <<'PY'
+          import json
+          import time
+          import urllib.request
+          for _ in range(60):
+              with urllib.request.urlopen('http://127.0.0.1:9090/api/v1/query?query=up', timeout=10) as response:
+                  rows = json.load(response)["data"]["result"]
+              if any(row["metric"].get("job") == "retail-forecast" and row["value"][1] == "1" for row in rows):
+                  break
+              time.sleep(3)
+          else:
+              raise SystemExit("Initial healthy scrape not observed")
+          PY
+          "${compose[@]}" stop api
+          python - <<'PY'
+          import json
+          import time
+          import urllib.request
+          for _ in range(100):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:19090/", timeout=5) as response:
+                      events = json.load(response)
+                  if any(alert.get("labels", {}).get("alertname") == "ForecastApiUnavailable" and alert.get("status") == "firing" for event in events for alert in event.get("alerts", [])):
+                      print("ForecastApiUnavailable delivered to isolated HTTP receiver")
+                      break
+              except OSError:
+                  pass
+              time.sleep(3)
+          else:
+              raise SystemExit("No outage notification delivered")
+          PY
+
   enterprise-security:
     if: github.ref == 'refs/heads/enterprise-hardening' || github.base_ref == 'main' && github.head_ref == 'enterprise-hardening'
     runs-on: ubuntu-latest
@@ -253,7 +324,7 @@ jobs:
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --format cyclonedx --timeout 10m retail-enterprise > runtime-sbom.json
       - name: Retain runtime software bill of materials
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: enterprise-runtime-sbom
           path: runtime-sbom.json
