@@ -3,7 +3,10 @@ services:
     volumes:
       - ./prometheus-alerting.yml:/etc/prometheus/prometheus.yml:ro
   alertmanager:
-    image: prom/alertmanager:v0.35.1
+    image: retail-alertmanager:0.35.1-patched1
+    build:
+      context: .
+      dockerfile: Alertmanager.Dockerfile
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager

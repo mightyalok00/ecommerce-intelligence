@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ['retail-dashboard:ci', 'retail-ingress:ci', 'prom/prometheus:v3.16.0', 'prom/alertmanager:v0.35.1']
+        image: ['retail-dashboard:ci', 'retail-ingress:ci', 'prom/prometheus:v3.16.0', 'retail-alertmanager:0.35.1-patched1']
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Build or pull exact deployment image
@@ -38,6 +38,8 @@ jobs:
             docker build --pull --target dashboard -t "$IMAGE" .
           elif [ "$IMAGE" = retail-ingress:ci ]; then
             docker build --pull -t "$IMAGE" deploy/private
+          elif [ "$IMAGE" = retail-alertmanager:0.35.1-patched1 ]; then
+            docker build --pull -f deploy/monitoring/Alertmanager.Dockerfile -t "$IMAGE" deploy/monitoring
           else
             docker pull "$IMAGE"
           fi
