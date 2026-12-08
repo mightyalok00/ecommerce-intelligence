@@ -22,7 +22,6 @@ def saved_transactions():
              "unit_price", "customer_id", "country"]
     lines = pd.read_csv(
         ROOT / "import" / "online_retail.tsv", sep="\t", names=names,
-        usecols=[name for name in names if name != "description"],
         dtype={"invoice_no": str, "stock_code": str, "customer_id": "string"},
         quoting=csv.QUOTE_NONE, keep_default_na=False, na_values={"customer_id": [r"\N"]},
         parse_dates=["invoice_datetime"],
@@ -37,11 +36,22 @@ def saved_transactions():
     lines["is_merchandise"] = lines["stock_code"].str.fullmatch(r"[0-9]{5}[A-Za-z]*")
     return lines.drop(columns="unit_price")
 
+@st.cache_data
+def snapshot_product_names():
+    path = ROOT / "import" / "online_retail.tsv"
+    if not path.is_file():
+        return {}
+    lines = saved_transactions()
+    return (lines.loc[lines["description"].ne("")]
+            .sort_values("invoice_datetime", kind="stable")
+            .drop_duplicates("stock_code", keep="last")
+            .set_index("stock_code")["description"].to_dict())
+
+
 @st.cache_data(ttl=300, show_spinner=False)
 def mysql_transactions(host, port, user, password):
     sql = """
-        SELECT invoice_no, stock_code, quantity, invoice_datetime, customer_id,
-               country, line_type, signed_amount, is_merchandise
+        SELECT *
         FROM analytics_order_lines
         WHERE line_type IN ('sale', 'return')
     """
@@ -54,6 +64,11 @@ def mysql_transactions(host, port, user, password):
             lines = pd.DataFrame.from_records(cursor.fetchall(), columns=cursor.column_names)
     if lines.empty:
         raise ValueError("The MySQL analytics view returned no rows.")
+    if "description" not in lines:
+        # Older installed views omit descriptions. Keep live rows and use the
+        # bundled product names when the same stock code exists in the snapshot.
+        lines["description"] = lines["stock_code"].map(snapshot_product_names())
+    lines["description"] = lines["description"].astype("string")
     lines["invoice_datetime"] = pd.to_datetime(lines["invoice_datetime"])
     lines["signed_amount"] = lines["signed_amount"].astype(float)
     lines["is_merchandise"] = lines["is_merchandise"].astype(bool)

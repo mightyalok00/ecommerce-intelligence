@@ -1,7 +1,7 @@
 import os
 import sys
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import requests
@@ -21,10 +21,13 @@ from app.monitoring import (
 
 from app.adaptive_serving import (
     forecast_preview, historical_policy, recommendation_audit, recommendation_preview, segment_snapshot,
+    shared_basket_counts,
 )
 from app.retailgpt_ui import launcher
 
-st.set_page_config(page_title="Retail Intelligence", page_icon=":material/monitoring:", layout="wide")
+st.set_page_config(
+    page_title="Retail Intelligence", page_icon=Path(__file__).with_name("retail-favicon.gif"), layout="wide",
+)
 
 st.html("""
 <style>
@@ -66,40 +69,119 @@ def chart(fig, *, alt=None):
     fig.update_yaxes(gridcolor="#E5EEE8")
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, alt=alt)
 
-def filtered_lines():
+SALES_FILTERS = ("sales_dates", "sales_preset", "sales_countries", "sales_products",
+                 "sales_search", "sales_buyer", "sales_comparison", "sales_measure")
+SEGMENT_LABELS = {0: "Recent repeat buyers", 1: "Less recent buyers", 2: "Frequent high spenders"}
+
+
+def apply_sales_preset(end):
+    if st.session_state.sales_preset == "Custom":
+        return
+    days = {"Last 30 dataset days": 30, "Last 90 dataset days": 90}.get(st.session_state.sales_preset)
+    st.session_state.sales_dates = (max(st.session_state.sales_start, end - timedelta(days=days - 1)), end) if days else (
+        st.session_state.sales_start, end,
+    )
+
+
+def reset_sales_filters():
+    for key in SALES_FILTERS:
+        st.session_state.pop(key, None)
+
+
+def date_range(lines, first, last):
+    return lines.loc[lines["invoice_datetime"].ge(first)
+                     & lines["invoice_datetime"].lt(last + pd.Timedelta(days=1))]
+
+
+def filtered_lines(*, analytics=False):
     with st.spinner("Loading transaction data..."):
         lines, source = transactions()
     start = lines["invoice_datetime"].min().date()
     end = lines["invoice_datetime"].max().date()
-    with st.container(border=True):
-        a, b, c = st.columns([1.25, 1, 1])
-        dates = a.date_input("Invoice dates", (start, end), min_value=start, max_value=end)
-        countries = b.multiselect("Country", sorted(lines["country"].unique()), placeholder="All countries")
-        products = c.multiselect("Stock code", sorted(lines["stock_code"].unique()), placeholder="All stock codes")
+    st.session_state.sales_start = start
+    with st.sidebar:
+        st.subheader("Sales filters")
+        st.button("Reset filters", on_click=reset_sales_filters)
+        if not analytics:
+            st.selectbox("Date preset", ["All data", "Last 30 dataset days", "Last 90 dataset days", "Custom"],
+                         key="sales_preset", persist_state="session", on_change=apply_sales_preset, args=(end,))
+        dates = st.date_input("Invoice dates", (start, end), min_value=start, max_value=end,
+                              key="sales_dates", persist_state="session",
+                              on_change=lambda: setattr(st.session_state, "sales_preset", "Custom"))
+        countries = st.multiselect("Country", sorted(lines["country"].unique()), placeholder="All countries",
+                                   key="sales_countries", persist_state="session")
+        products = st.multiselect("Stock code", sorted(lines["stock_code"].unique()), placeholder="All stock codes",
+                                  key="sales_products", persist_state="session")
+        if analytics:
+            search = st.text_input("Product name or stock code", key="sales_search", persist_state="session").strip()
+            buyer = st.selectbox("Buyer type", ["All buyers", "Identified", "Anonymous"],
+                                 key="sales_buyer", persist_state="session")
     st.caption(f"{source} · Dataset: {start:%d %b %Y} to {end:%d %b %Y}. December 2011 is partial.")
     if len(dates) != 2:
         st.info("Select an end date to apply the filter.")
-        st.stop()
-    upper = pd.Timestamp(dates[1]) + pd.Timedelta(days=1)
-    mask = lines["invoice_datetime"].ge(pd.Timestamp(dates[0])) & lines["invoice_datetime"].lt(upper)
+        return None
     if countries:
-        mask &= lines["country"].isin(countries)
+        lines = lines.loc[lines["country"].isin(countries)]
     if products:
-        mask &= lines["stock_code"].isin(products)
-    filtered = lines.loc[mask]
+        lines = lines.loc[lines["stock_code"].isin(products)]
+    if analytics and search:
+        lines = lines.loc[lines["stock_code"].str.contains(search, case=False, regex=False)
+                          | lines["description"].str.contains(search, case=False, regex=False, na=False)]
+    if analytics and buyer != "All buyers":
+        lines = lines.loc[lines["customer_id"].notna().eq(buyer == "Identified")]
+    first, last = map(pd.Timestamp, dates)
+    summary = [f"{first:%d %b %Y} to {last:%d %b %Y}"]
+    if countries:
+        summary.append(", ".join(countries) if len(countries) <= 3 else f"{len(countries)} countries")
+    if products:
+        summary.append(", ".join(products) if len(products) <= 3 else f"{len(products)} stock codes")
+    if analytics and search:
+        summary.append(f"Product search: {search}")
+    if analytics and buyer != "All buyers":
+        summary.append(f"{buyer} buyers")
+    st.text(" · ".join(summary))
+    filtered = date_range(lines, first, last)
     if filtered.empty:
         st.info("No sales or returns match these filters.")
-        st.stop()
-    return filtered
+        return None
+    return filtered, lines, first, last, pd.Timestamp(start), pd.Timestamp(end)
+
 
 def overview():
     header("Retail intelligence", "Sales, orders and returns from the Online Retail dataset.")
-    lines = filtered_lines()
+    selection = filtered_lines()
+    if selection is None:
+        return
+    lines, comparable, first, last, start, end = selection
+    comparison = st.selectbox("Compare net sales with", ["No comparison", "Previous period", "Same dates last year"],
+                              key="sales_comparison", persist_state="session")
+    delta = None
+    if comparison != "No comparison":
+        if comparison == "Previous period":
+            length = last - first + pd.Timedelta(days=1)
+            previous_first, previous_last = first - length, last - length
+        else:
+            previous_first, previous_last = first - pd.DateOffset(years=1), last - pd.DateOffset(years=1)
+        if previous_first < start or previous_last > end:
+            st.info("The comparison period is outside the available data.")
+        else:
+            previous = date_range(comparable, previous_first, previous_last)
+            difference = lines["signed_amount"].sum() - previous["signed_amount"].sum()
+            delta = f"{'+' if difference >= 0 else '-'}£{abs(difference):,.2f}"
+            st.caption(f"Comparison: {previous_first:%d %b %Y} to {previous_last:%d %b %Y} · same country and product filters")
     sales = lines.loc[lines["line_type"].eq("sale")]
     orders = sales["invoice_no"].nunique()
     net = lines["signed_amount"].sum()
-    cards = st.columns(4)
-    cards[0].metric("Net sales", f"£{net:,.2f}")
+    if not st.session_state.get("overview_cards_seen"):
+        st.html("""<style>
+        @media (prefers-reduced-motion: no-preference) {
+          .st-key-overview_cards { animation: retail-appear 380ms ease-out both; }
+          @keyframes retail-appear { from {opacity: .55; transform: translateY(6px);} }
+        }
+        </style>""")
+        st.session_state.overview_cards_seen = True
+    cards = st.container(key="overview_cards").columns(4)
+    cards[0].metric("Net sales", f"£{net:,.2f}", delta=delta, delta_arrow="off")
     cards[1].metric("Purchase orders", f"{orders:,}")
     cards[2].metric("Identified buyers", f"{sales['customer_id'].nunique():,}")
     gross_order = sales["signed_amount"].sum() / orders if orders else None
@@ -125,11 +207,22 @@ def overview():
 
 def analytics():
     header("SQL analytics", "Compare products, customer activity, and markets.")
-    lines = filtered_lines()
+    selection = filtered_lines(analytics=True)
+    if selection is None:
+        return
+    lines = selection[0]
+    measure = st.selectbox("Revenue measure", ["Net sales", "Gross sales", "Returns"],
+                           key="sales_measure", persist_state="session")
     sales = lines.loc[lines["line_type"].eq("sale")]
     merchandise = lines.loc[lines["is_merchandise"]]
     monthly = lines.assign(month=lines["invoice_datetime"].dt.to_period("M").dt.to_timestamp())
-    revenue = monthly.groupby("month")["signed_amount"].sum().rename("Net sales (£)")
+    amounts = monthly
+    if measure == "Gross sales":
+        amounts = monthly.loc[monthly["line_type"].eq("sale")]
+    elif measure == "Returns":
+        amounts = monthly.loc[monthly["line_type"].eq("return")].assign(signed_amount=lambda rows: -rows["signed_amount"])
+    revenue = amounts.groupby("month")["signed_amount"].sum().reindex(sorted(monthly["month"].unique()), fill_value=0)
+    revenue.name = f"{measure} (£)"
     orders = (
         monthly.loc[monthly["line_type"].eq("sale")]
         .groupby("month")["invoice_no"].nunique().reindex(revenue.index, fill_value=0)
@@ -138,7 +231,7 @@ def analytics():
     with st.expander("Monthly trends", expanded=True):
         left, right = st.columns(2)
         with left:
-            st.subheader("Monthly net sales")
+            st.subheader(f"Monthly {measure.lower()}")
             chart(px.line(revenue.reset_index(), x="month", y=revenue.name, markers=True,
                           labels={"month": "Invoice month"}, color_discrete_sequence=[TEAL]))
         with right:
@@ -178,11 +271,29 @@ def segmentation():
     header("Customer segmentation", "Look up purchase history and compare the three RFM groups.")
     customers = saved_report("customer_segments.csv", dtype={"CustomerID": str})
     profiles = saved_report("customer_segment_profiles.csv")
-    labels = {0: "Recent repeat buyers", 1: "Less recent buyers", 2: "Frequent high spenders"}
-    profiles["Group"] = profiles["segment"].map(labels)
+    profiles["Group"] = profiles["segment"].map(SEGMENT_LABELS)
+    with st.expander("Filter customers"):
+        groups = st.multiselect("RFM segment", list(SEGMENT_LABELS), format_func=SEGMENT_LABELS.get)
+        recency = int(customers["recency_days"].max())
+        days = st.slider("Days since last purchase", 0, recency, (0, recency), key="segment_recency")
+        frequency = st.selectbox("Purchase frequency", ["Any frequency", "One-time buyers", "Repeat buyers"],
+                                 key="segment_frequency")
+        spend = st.number_input("Minimum net spend (£)", value=None, step=50.0, key="segment_spend")
+    matches = customers["recency_days"].between(*days)
+    if groups:
+        matches &= customers["segment"].isin(groups)
+    if frequency != "Any frequency":
+        matches &= customers["frequency"].gt(1).eq(frequency == "Repeat buyers")
+    if spend is not None:
+        matches &= customers["monetary"].ge(spend)
+    customers = customers.loc[matches]
+    st.caption(f"{len(customers):,} matching buyers · Group medians below use the full historical profiles.")
+    if customers.empty:
+        st.info("No customers match these filters.")
+        return
     customer = st.selectbox("Customer ID", sorted(customers["CustomerID"].unique()))
     row = customers.loc[customers["CustomerID"].eq(customer)].iloc[0]
-    st.subheader(labels.get(row["segment"], f"Segment {row['segment']}"))
+    st.subheader(SEGMENT_LABELS.get(row["segment"], f"Segment {row['segment']}"))
     profile = profiles.loc[profiles["segment"].eq(row["segment"])].iloc[0]
     st.caption(
         f"This group's typical buyer last purchased {profile['median_days']:g} days before "
@@ -205,7 +316,9 @@ def segmentation():
             except (OSError, ValueError, RuntimeError, ImportError, KeyError):
                 st.info("Reliability preview unavailable.")
     st.subheader("Customers per group")
-    chart(px.bar(profiles, x="Group", y="customers", color="Group",
+    counts = customers["segment"].value_counts()
+    filtered_profiles = profiles.assign(customers=profiles["segment"].map(counts).fillna(0).astype(int))
+    chart(px.bar(filtered_profiles, x="Group", y="customers", color="Group",
                  color_discrete_sequence=[TEAL, BLUE, CORAL], labels={"Group":"", "customers":"Customers"}))
     st.dataframe(profiles.drop(columns="segment"), hide_index=True)
 
@@ -225,6 +338,20 @@ def demand():
     history_sizes = weekly.groupby("StockCode")["units_sold"].size()
     eligible = weekly.loc[weekly["StockCode"].isin(history_sizes[history_sizes.ge(4)].index)]
     ranked = eligible.groupby("StockCode")["units_sold"].sum().sort_values(ascending=False)
+    with st.expander("Filter forecast products"):
+        sku = st.text_input("Find a stock code", key="forecast_sku").strip()
+        band = st.radio("Historical weekly sales volume", ["All products", "Lower half", "Upper half"],
+                        horizontal=True, key="forecast_volume")
+        st.caption("Volume bands split eligible products at the median of their mean weekly units. Forecasts use the selected product’s full history.")
+    if band != "All products":
+        average = eligible.groupby("StockCode")["units_sold"].mean()
+        selected_band = average.gt(average.median()).eq(band == "Upper half")
+        ranked = ranked.loc[ranked.index.isin(average.index[selected_band])]
+    if sku:
+        ranked = ranked.loc[ranked.index.str.contains(sku, case=False, regex=False)]
+    if ranked.empty:
+        st.info("No eligible products match these filters.")
+        return
     a, b, c = st.columns([1.1, 1, 1])
     product = a.selectbox("Product stock code", ranked.index)
     method = b.selectbox("Forecast model", ["LSTM", "Random Forest", "Last week"])
@@ -326,14 +453,38 @@ def demand():
 def recommendations():
     header("Product recommendations", "See suggestions and the purchase patterns behind them.")
     saved = saved_report("customer_recommendations.csv", dtype={"customer_id": str, "stock_code": str})
+    with st.expander("Filter suggestions"):
+        segments = st.multiselect("Customer segment", list(SEGMENT_LABELS), format_func=SEGMENT_LABELS.get)
+        search = st.text_input("Suggested product name or stock code", key="recommendation_sku").strip()
+        minimum = st.number_input("Minimum shared baskets", min_value=0, value=0, step=1,
+                                  help="Applies to co-purchase suggestions using the saved model’s training baskets.")
+    customer_ids = saved["customer_id"].unique()
+    if segments:
+        customers = saved_report("customer_segments.csv", dtype={"CustomerID": str})
+        customer_ids = sorted(set(customer_ids) & set(customers.loc[customers["segment"].isin(segments), "CustomerID"]))
+    else:
+        customer_ids = ["New customer", *sorted(customer_ids)]
+    if not len(customer_ids):
+        st.info("No recommendation customers match these segments.")
+        return
     a, b = st.columns([2, 1])
-    customer = a.selectbox("Customer", ["New customer", *sorted(saved["customer_id"].unique())])
+    customer = a.selectbox("Customer", customer_ids)
     count = b.slider("Recommendations to show", 1, 10, 5)
     if customer == "New customer":
         rows = saved_report("popular_products.csv", dtype={"stock_code": str})
         st.caption("New customers see products that appeared most often in recorded purchase baskets.")
     else:
         rows = saved.loc[saved["customer_id"].eq(customer)].sort_values("rank")
+    if search:
+        rows = rows.loc[rows["stock_code"].str.contains(search, case=False, regex=False)
+                        | rows["description"].str.contains(search, case=False, regex=False, na=False)]
+    if minimum:
+        rows = rows.loc[rows["method"].eq("co_purchase")]
+        sources = rows["reason"].str.extract(r"^Often bought in the same basket as (\S+)$", expand=False)
+        counts = shared_basket_counts(tuple(zip(sources, rows["stock_code"])))
+        rows = rows.loc[pd.Series(counts, index=rows.index).ge(minimum)]
+    if rows.empty:
+        st.info("No published suggestions match these filters.")
     shown = rows[["stock_code", "description", "method", "reason"]].head(count).copy()
     linked = shown["method"].eq("co_purchase")
     fallback = shown["method"].eq("popularity")
@@ -409,6 +560,15 @@ def monitoring():
     registry[["Days since training", "Status"]] = pd.DataFrame(model_ages, index=registry.index)
     latest = st.session_state.get("latest_forecasts", {})
     registry["Latest prediction (UTC)"] = registry["Model"].map(latest).fillna("No forecast in this session")
+    with st.expander("Filter monitoring"):
+        versions = st.multiselect("Model version", sorted(registry["Version"].unique()))
+        statuses = st.multiselect("Training freshness", sorted(registry["Status"].unique()))
+        shift_filter = st.selectbox("Input shift status", ["All measurements", "Shift flagged", "Within threshold"])
+        horizon = st.slider("Evaluation horizon (weeks)", 1, 8, 1, key="monitor_horizon")
+    if versions:
+        registry = registry.loc[registry["Version"].isin(versions)]
+    if statuses:
+        registry = registry.loc[registry["Status"].isin(statuses)]
     st.dataframe(registry, hide_index=True, alt="Model versions, training dates and freshness status")
 
     st.subheader("Sales input shifts")
@@ -420,6 +580,7 @@ def monitoring():
         st.caption(f"Matched {shift['products']:,} products across four-week histories ending "
                    f"{shift['baseline_end']:%d %b %Y} and {shift['recent_end']:%d %b %Y}. "
                    "The earlier window ends at the final LSTM training cutoff.")
+        shown_shifts = 0
         for label, before, after, flagged in (
             ("Weekly units per product", f"{shift['baseline_mean']:.2f}", f"{shift['recent_mean']:.2f}",
              shift["volume_alert"]),
@@ -427,7 +588,11 @@ def monitoring():
              shift["zero_alert"]),
         ):
             state = "Shift flagged" if flagged else "Within threshold"
-            st.write(f"**{label}** · {before} → {after} · {state}")
+            if shift_filter in ("All measurements", state):
+                st.write(f"**{label}** · {before} → {after} · {state}")
+                shown_shifts += 1
+        if not shown_shifts:
+            st.info("No measurements match this shift status.")
         st.caption("Thresholds are a 25% relative change in mean sales or a 10 percentage-point change "
                    "in zero-sales share. A shift does not measure forecast accuracy.")
 
@@ -459,6 +624,9 @@ def monitoring():
     left, right = st.columns(2)
     with left:
         st.subheader("Forecast errors")
+        if horizon != 1:
+            forecast_scores = saved_report("forecast_horizon_metrics.csv").query("horizon == @horizon and volume_group == 'all'")
+            st.caption(f"Historical backtest for forecast week {horizon}.")
         scores = forecast_scores.melt(id_vars="model", value_vars=["mae","rmse"], var_name="Metric")
         chart(px.bar(scores, x="model", y="value", color="Metric", barmode="group",
                      labels={"model":"", "value":"Units"}, color_discrete_sequence=[TEAL, BLUE]),

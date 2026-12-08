@@ -94,3 +94,14 @@ def recommendation_preview(customer):
     if not owned:
         return pool[:10]
     return rerank_candidates(pool, model["popular"], owned)
+
+
+def shared_basket_counts(pairs):
+    """Recover integer training counts from the frozen cosine similarities and supports."""
+    model = frozen_recommender()
+    index, support, similarity = (model[name] for name in ("product_index", "support", "similarity"))
+    return [
+        round(float(similarity[index[source], index[product]]) * np.sqrt(support[source] * support[product]))
+        if source in index and product in index else 0
+        for source, product in pairs
+    ]

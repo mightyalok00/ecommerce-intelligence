@@ -10,7 +10,8 @@ SELECT o.invoice_no, o.invoice_datetime, o.customer_id, o.country,
            WHEN o.is_cancellation = 0 AND i.quantity > 0 AND i.unit_price > 0 THEN 'sale'
            WHEN o.is_cancellation = 1 AND i.quantity < 0 AND i.unit_price > 0 THEN 'return'
            ELSE 'excluded'
-       END AS line_type
+       END AS line_type,
+       p.description
 FROM orders AS o
 JOIN order_items AS i ON i.invoice_no = o.invoice_no
 JOIN products AS p ON p.stock_code = i.stock_code;

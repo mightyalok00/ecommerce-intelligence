@@ -76,6 +76,7 @@ def main():
     lines, source = transactions()
     if source != "MySQL" or len(lines) != 2 or lines["signed_amount"].sum() != 10:
         raise AssertionError("Database-backed dashboard did not return the fixture totals.")
+    assert lines["description"].tolist() == ["Fixture", "Fixture"]
     with TestClient(app) as client:
         monthly = client.get("/reports/monthly-sales")
         products = client.get("/reports/top-products")
