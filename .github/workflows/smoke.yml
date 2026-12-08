@@ -92,7 +92,7 @@ jobs:
       - name: Measure frozen model robustness
         run: python -m scripts.validate_independent --output validation-results.json
       - name: Validate snapshot quality and freshness
-        if: github.ref == 'refs/heads/enterprise-hardening'
+        if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
         run: |
           python - <<'PY'
           import hashlib
@@ -128,7 +128,7 @@ jobs:
           curl --fail --silent --show-error -H 'Content-Type: application/json' \
             -d '{"stock_code":"23166","model":"LSTM","weeks":8}' http://127.0.0.1:8000/predict > forecast.json
           python -c 'import json; result = json.load(open("forecast.json")); assert len(result["predictions"]) == 8'
-          if [ "$GITHUB_REF" = "refs/heads/enterprise-hardening" ]; then
+          if [ "$GITHUB_REF" = "refs/heads/enterprise-hardening" ] || [ "$GITHUB_REF" = "refs/heads/main" ] || { [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ "$GITHUB_BASE_REF" = "main" ]; }; then
             python - <<'PY'
           import concurrent.futures
           import json
@@ -165,7 +165,7 @@ jobs:
           fi
 
   enterprise-monitoring:
-    if: github.ref == 'refs/heads/enterprise-hardening'
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -279,7 +279,7 @@ jobs:
           PY
 
   enterprise-security:
-    if: github.ref == 'refs/heads/enterprise-hardening' || github.base_ref == 'main' && github.head_ref == 'enterprise-hardening'
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -301,7 +301,7 @@ jobs:
         run: '"$RUNNER_TEMP/security-audit/bin/python" -m bandit -r api app deploy mcp_server -ll -ii'
 
   enterprise-runtime:
-    if: github.ref == 'refs/heads/enterprise-hardening' || (github.event_name == 'pull_request' && github.head_ref == 'enterprise-hardening')
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -313,7 +313,7 @@ jobs:
           docker run --rm --entrypoint python retail-enterprise -c 'import sys, ssl, sqlite3, tensorflow, sklearn, numpy; assert sys.version_info[:2] == (3, 12); print(sys.version, ssl.OPENSSL_VERSION, sqlite3.sqlite_version)'
 
   enterprise-image-security:
-    if: github.ref == 'refs/heads/enterprise-hardening' || (github.event_name == 'pull_request' && github.head_ref == 'enterprise-hardening')
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -334,7 +334,7 @@ jobs:
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --timeout 10m retail-enterprise
 
   enterprise-model-integrity:
-    if: github.ref == 'refs/heads/enterprise-hardening' || (github.event_name == 'pull_request' && github.head_ref == 'enterprise-hardening')
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -346,21 +346,21 @@ jobs:
           test "$(git ls-files artifacts | wc -l)" -eq 5
 
   enterprise-short-load:
-    if: github.ref == 'refs/heads/enterprise-hardening' || (github.event_name == 'pull_request' && github.head_ref == 'enterprise-hardening')
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     needs: [enterprise-runtime, enterprise-image-security, enterprise-model-integrity]
     uses: ./.github/workflows/enterprise-load.yml
     with:
       duration: 60
 
   enterprise-intermediate-load:
-    if: github.ref == 'refs/heads/enterprise-hardening' || (github.event_name == 'pull_request' && github.head_ref == 'enterprise-hardening')
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     needs: enterprise-short-load
     uses: ./.github/workflows/enterprise-load.yml
     with:
       duration: 300
 
   enterprise-dashboard-ingress:
-    if: github.ref == 'refs/heads/enterprise-hardening'
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -422,7 +422,7 @@ jobs:
           CI_MYSQL_READER_PASSWORD: ci-only-reader-password
         run: python -m scripts.check_mysql_integration
       - name: Rehearse isolated MySQL backup and restoration
-        if: github.ref == 'refs/heads/enterprise-hardening'
+        if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
         env:
           MYSQL_PWD: ci-only-root-password
         run: |
@@ -439,7 +439,7 @@ jobs:
           echo "Synthetic backup restore succeeded in $((SECONDS-start)) seconds."
 
       - name: Restore application fixture tables and verify contents
-        if: github.ref == 'refs/heads/enterprise-hardening'
+        if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
         env:
           MYSQL_PWD: ci-only-root-password
         run: |
@@ -462,7 +462,7 @@ jobs:
           echo "Application fixture tables restored and reconciled in $((SECONDS-start)) seconds."
 
       - name: Rehearse encrypted backup automation and retention
-        if: github.ref == 'refs/heads/enterprise-hardening'
+        if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
         run: |
           set -euo pipefail
           umask 077
