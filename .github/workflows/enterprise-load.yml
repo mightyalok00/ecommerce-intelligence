@@ -1,0 +1,99 @@
+name: Enterprise bounded load test
+
+on:
+  workflow_call:
+    inputs:
+      duration:
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build isolated API
+        run: |
+          docker build --pull --target forecast-api -t retail-enterprise .
+          docker run --rm --entrypoint id retail-enterprise -u | grep -x 10001
+          docker run --rm --entrypoint python retail-enterprise -c 'import sys, ssl, sqlite3, tensorflow, sklearn, numpy; assert sys.version_info[:2] == (3, 12); print(sys.version, ssl.OPENSSL_VERSION, sqlite3.sqlite_version)'
+      - name: Scan container image for high and critical vulnerabilities
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --timeout 10m retail-enterprise
+      - name: Run bounded HTTP load test
+        env:
+          LOAD_SECONDS: ${{ inputs.duration }}
+        run: |
+          set -euo pipefail
+          docker run --rm -d --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --tmpfs /home/retail:rw,nosuid,nodev,uid=10001,gid=10001,size=128m --name retail-endurance -p 127.0.0.1:8000:8000 retail-enterprise
+          trap 'docker logs --tail 100 retail-endurance; docker stop retail-endurance' EXIT
+          curl --fail --silent --retry 30 --retry-delay 2 --retry-all-errors --max-time 5 http://127.0.0.1:8000/health
+          curl --fail --silent --max-time 90 http://127.0.0.1:8000/ready
+          python - <<'PY'
+          """Exercise only the isolated CI forecast service."""
+          import concurrent.futures
+          import json
+          import math
+          import os
+          import statistics
+          import subprocess
+          import time
+          import urllib.request
+          
+          URL = "http://127.0.0.1:8000/predict"
+          DURATION = int(os.environ["LOAD_SECONDS"])
+          assert DURATION in (60, 300, 1800)
+          BODY = json.dumps({"stock_code": "23166", "model": "LSTM", "weeks": 1}).encode()
+          
+          
+          def request(_):
+              start = time.monotonic()
+              try:
+                  req = urllib.request.Request(URL, data=BODY, headers={"Content-Type": "application/json"})
+                  with urllib.request.urlopen(req, timeout=15) as response:
+                      result = json.load(response)
+                      predictions = result["predictions"]
+                      valid = (response.status == 200 and len(predictions) == 1
+                               and math.isfinite(predictions[0]["units_sold"])
+                               and predictions[0]["units_sold"] >= 0)
+                      return valid, (time.monotonic() - start) * 1000
+              except (OSError, ValueError, KeyError, TypeError):
+                  return False, (time.monotonic() - start) * 1000
+          
+          
+          def main():
+              start = time.monotonic()
+              deadline = start + DURATION
+              next_sample = start + 30
+              latencies = []
+              failures = 0
+              with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+                  while time.monotonic() < deadline:
+                      for valid, latency in pool.map(request, range(20)):
+                          if valid:
+                              latencies.append(latency)
+                          else:
+                              failures += 1
+                      if time.monotonic() >= next_sample:
+                          subprocess.run(["docker", "stats", "--no-stream", "retail-endurance"], check=True)
+                          print(json.dumps({"elapsed_seconds": round(time.monotonic() - start, 1), "requests": len(latencies) + failures, "failures": failures}), flush=True)
+                          next_sample = time.monotonic() + 30
+              elapsed = time.monotonic() - start
+              total = len(latencies) + failures
+              p95 = sorted(latencies)[math.ceil(len(latencies) * 0.95) - 1] if latencies else None
+              report = {"elapsed_seconds": elapsed, "requests": total,
+                        "success_fraction": len(latencies) / total if total else 0,
+                        "successful_requests_per_second": len(latencies) / elapsed,
+                        "p50_ms": statistics.median(latencies) if latencies else None, "p95_ms": p95}
+              print(json.dumps(report), flush=True)
+              if elapsed < DURATION or report["success_fraction"] < 0.995 or p95 is None or p95 > 500:
+                  raise SystemExit("Endurance acceptance gate failed")
+          
+          
+          if __name__ == "__main__":
+              main()
+          PY
