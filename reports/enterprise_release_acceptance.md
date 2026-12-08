@@ -29,3 +29,7 @@ The forecast runtime passed strict HIGH/CRITICAL Trivy checks. Private ingress a
 - [ ] Publish v1.1.0 only after successful main validation.
 
 Production TLS, individual identity, real external receiver configuration, scheduled offsite backup and prospective accuracy remain separate deployment requirements. Keep v1.0.0 unchanged.
+
+## Closeout run #2 findings
+
+Bandit reports B404 and B603 (LOW severity) in deploy/run.py. Reviewed: the launcher uses a fixed module/argument list, sys.executable and shell=False by default; the port is passed as a separate argument. Retain the findings and existing scoped B104 exception; no new suppression. Nginx passed the strict scan. Prometheus v3.13.6 was not found in the registry; v3.16.0 is the next candidate based on the upstream release and must pass retrieval, scanning and monitoring rehearsals. Alertmanager v0.35.1 fails CVE-2026-78661 (golang.org/x/net v0.61.0; scanner reports v0.62.0 as fixed); upstream latest remains v0.35.1. Keep this gate blocking until a patched image is validated. Presentation ZIP integrity passed but LibreOffice could not load the document; the next run pins Ubuntu 24.04 and checks slide structure before rendering. This is diagnostic, not proof of a repaired presentation. All new results remain pending.

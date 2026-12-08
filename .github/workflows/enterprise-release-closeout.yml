@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ['retail-dashboard:ci', 'retail-ingress:ci', 'prom/prometheus:v3.13.6', 'prom/alertmanager:v0.35.1']
+        image: ['retail-dashboard:ci', 'retail-ingress:ci', 'prom/prometheus:v3.16.0', 'prom/alertmanager:v0.35.1']
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Build or pull exact deployment image
@@ -47,7 +47,7 @@ jobs:
           IMAGE: ${{ matrix.image }}
         run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --timeout 10m "$IMAGE"
   presentation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
       - run: sudo apt-get update && sudo apt-get install -y libreoffice-impress poppler-utils
@@ -55,10 +55,15 @@ jobs:
         run: |
           python -m zipfile -t 'docs/submission/Ecommerce Intelligence _ Business Capstone.pptx'
           ls -l 'docs/submission/Ecommerce Intelligence _ Business Capstone.pptx'
+      - name: Validate PowerPoint structure
+        run: |
+          python -m pip install python-pptx==1.0.2
+          python -c "from pptx import Presentation; p = Presentation('docs/submission/Ecommerce Intelligence _ Business Capstone.pptx'); print('Slides:', len(p.slides)); assert len(p.slides) == 29"
       - name: Render and validate all slides
         run: |
           mkdir -p rendered
-          libreoffice -env:UserInstallation=file:///tmp/capstone-lo --headless --convert-to pdf --outdir rendered 'docs/submission/Ecommerce Intelligence _ Business Capstone.pptx'
+          cp 'docs/submission/Ecommerce Intelligence _ Business Capstone.pptx' /tmp/capstone.pptx
+          libreoffice -env:UserInstallation=file:///tmp/capstone-lo --headless --convert-to pdf --outdir rendered /tmp/capstone.pptx
           pdf=$(find rendered -name '*.pdf' -print -quit)
           test -n "$pdf"
           test "$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')" = 29
