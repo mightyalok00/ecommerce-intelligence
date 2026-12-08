@@ -80,3 +80,29 @@ jobs:
             cmp "$RUNNER_TEMP/ecommerce_intelligence-$table.tsv" "$RUNNER_TEMP/enterprise_application_restore-$table.tsv"
           done
           echo "Application fixture tables restored and reconciled in $((SECONDS-start)) seconds."
+
+      - name: Rehearse encrypted backup automation and retention
+        if: github.ref == 'refs/heads/enterprise-hardening'
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"; MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -e "DROP DATABASE IF EXISTS enterprise_encrypted_restore"' EXIT
+          printf '[client]\nuser=root\npassword=ci-only-root-password\nhost=127.0.0.1\n' > "$work/mysql.cnf"
+          openssl rand -hex 32 > "$work/key"
+          mkdir "$work/backups"
+          old="$work/backups/ecommerce_intelligence-20000101T000000Z.sql.gz.gpg"
+          touch -d '60 days ago' "$old" "$old.sha256"
+          MYSQL_BACKUP_CNF="$work/mysql.cnf" BACKUP_KEY_FILE="$work/key" BACKUP_DIR="$work/backups" BACKUP_RETENTION_DAYS=30 bash deploy/backup/mysql-backup.sh
+          test ! -e "$old"
+          test ! -e "$old.sha256"
+          backup=$(find "$work/backups" -name '*.sql.gz.gpg' -type f)
+          test -n "$backup"
+          (cd "$work/backups" && sha256sum -c "$(basename "$backup").sha256")
+          MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE enterprise_encrypted_restore'
+          gpg --batch --pinentry-mode loopback --passphrase-file "$work/key" --decrypt "$backup" | gzip -dc | MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root enterprise_encrypted_restore
+          for table in customers products orders order_items; do
+            MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM ecommerce_intelligence.$table" | LC_ALL=C sort > "$work/source"
+            MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_encrypted_restore.$table" | LC_ALL=C sort > "$work/restored"
+            cmp "$work/source" "$work/restored"
+          done

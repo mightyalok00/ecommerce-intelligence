@@ -282,3 +282,30 @@ jobs:
     uses: ./.github/workflows/enterprise-load.yml
     with:
       duration: 300
+
+  enterprise-dashboard-ingress:
+    if: github.ref == 'refs/heads/enterprise-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Rehearse dashboard authentication boundary
+        run: |
+          set -euo pipefail
+          export DASHBOARD_HTPASSWD_FILE="$RUNNER_TEMP/dashboard.htpasswd"
+          printf 'ci-user:%s\n' "$(openssl passwd -apr1 ci-only-dashboard-password)" > "$DASHBOARD_HTPASSWD_FILE"
+          chmod 644 "$DASHBOARD_HTPASSWD_FILE"
+          compose=(docker compose -f deploy/private/compose.yml)
+          trap '"${compose[@]}" logs --tail 30; "${compose[@]}" down -v; rm -f "$DASHBOARD_HTPASSWD_FILE"' EXIT
+          "${compose[@]}" up -d --build
+          for i in $(seq 1 60); do
+            if curl --fail --silent -u ci-user:ci-only-dashboard-password http://127.0.0.1:8501/_stcore/health; then break; fi
+            sleep 3
+          done
+          curl --fail --silent -u ci-user:ci-only-dashboard-password http://127.0.0.1:8501/_stcore/health | grep -x ok
+          for path in / /_stcore/health /_stcore/stream; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8501$path")" = 401
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u ci-user:wrong http://127.0.0.1:8501/)" = 401
+          curl --fail --silent -u ci-user:ci-only-dashboard-password http://127.0.0.1:8501/ > /dev/null
+          test -z "$("${compose[@]}" port dashboard 8501 2>/dev/null || true)"
