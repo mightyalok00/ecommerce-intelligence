@@ -6,7 +6,10 @@ services:
     expose:
       - "8000"
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: retail-prometheus:3.16.0-patched1
+    build:
+      context: .
+      dockerfile: Prometheus.Dockerfile
     ports:
       - "127.0.0.1:9090:9090"
     volumes:

@@ -37,3 +37,7 @@ Bandit reports B404 and B603 (LOW severity) in deploy/run.py. Reviewed: the laun
 ## Alertmanager remediation candidate
 
 Upstream v0.35.1 remains the latest published release. Build both Alertmanager and amtool from its pinned source revision cc2a702d3833dcdb115465827b2820cdef8a0a38, using upstream checksummed UI assets and upgrading golang.org/x/net to v0.62.0. The build asserts both binaries contain the patched dependency. Use the same local image in Compose and the strict Trivy gate; existing alert delivery rehearsal must pass again. This is a candidate, not a verified security fix. Remove the custom build when an upstream patched release passes the same gates.
+
+## Closeout run #4 and Prometheus remediation candidate
+
+Run 48043187415 passed the strict patched Alertmanager and ingress image scans and source findings gate. Prometheus v3.16.0 pulled successfully but failed the same HIGH CVE-2026-78661. Build both Prometheus and promtool from pinned upstream source e2e28adeee2c5883d000fc82aca6008cfbf7e96d with checksummed UI assets and x/net v0.62.0. Require the exact patched dependency in both binaries, strict image scanning and monitoring rehearsals. Presentation parsing confirmed 29 slides but LibreOffice failed to load the original. Try a lossless-intent python-pptx package round trip in temporary storage before rendering; original deck is untouched and visual parity still requires review. These are unverified candidates until CI completes.

@@ -172,8 +172,9 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: Validate Prometheus rules
         run: |
-          docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/monitoring:/config:ro" prom/prometheus:v3.16.0 check rules /config/alerts.yml
-          docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/monitoring:/config:ro" prom/prometheus:v3.16.0 test rules /config/alerts.test.yml
+          docker build --pull -f deploy/monitoring/Prometheus.Dockerfile -t retail-prometheus:3.16.0-patched1 deploy/monitoring
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/monitoring:/config:ro" retail-prometheus:3.16.0-patched1 check rules /config/alerts.yml
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/monitoring:/config:ro" retail-prometheus:3.16.0-patched1 test rules /config/alerts.test.yml
 
       - name: Rehearse persistent monitoring storage
         run: |

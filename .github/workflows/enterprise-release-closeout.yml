@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ['retail-dashboard:ci', 'retail-ingress:ci', 'prom/prometheus:v3.16.0', 'retail-alertmanager:0.35.1-patched1']
+        image: ['retail-dashboard:ci', 'retail-ingress:ci', 'retail-prometheus:3.16.0-patched1', 'retail-alertmanager:0.35.1-patched1']
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Build or pull exact deployment image
@@ -40,6 +40,8 @@ jobs:
             docker build --pull -t "$IMAGE" deploy/private
           elif [ "$IMAGE" = retail-alertmanager:0.35.1-patched1 ]; then
             docker build --pull -f deploy/monitoring/Alertmanager.Dockerfile -t "$IMAGE" deploy/monitoring
+          elif [ "$IMAGE" = retail-prometheus:3.16.0-patched1 ]; then
+            docker build --pull -f deploy/monitoring/Prometheus.Dockerfile -t "$IMAGE" deploy/monitoring
           else
             docker pull "$IMAGE"
           fi
@@ -64,7 +66,7 @@ jobs:
       - name: Render and validate all slides
         run: |
           mkdir -p rendered
-          cp 'docs/submission/Ecommerce Intelligence _ Business Capstone.pptx' /tmp/capstone.pptx
+          python -c "from pptx import Presentation; p = Presentation('docs/submission/Ecommerce Intelligence _ Business Capstone.pptx'); p.save('/tmp/capstone.pptx')"
           libreoffice -env:UserInstallation=file:///tmp/capstone-lo --headless --convert-to pdf --outdir rendered /tmp/capstone.pptx
           pdf=$(find rendered -name '*.pdf' -print -quit)
           test -n "$pdf"
