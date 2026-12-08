@@ -4,13 +4,13 @@ Allow three to four minutes. Start the [local dashboard](../README.md#run-the-da
 
 ## 1. Explain the monthly SQL query
 
-Open **SQL Analytics** and show Monthly net sales and Monthly purchase orders. Open [exercise 1](../sql/analytics_queries.sql) for the query.
+Open **SQL analytics**, select **Net sales** under **Revenue measure**, and show **Monthly net sales** and **Monthly purchase orders**. Use **Sales filters** in the sidebar to search for a product or narrow the result to a country. Select **Reset filters** before presenting the full-dataset totals. Open [exercise 1](../sql/analytics_queries.sql) for the query.
 
 > One purchase can have several invoice lines, so the query counts each purchase invoice once. Returns reduce net sales in the month recorded. The December 2011 point covers just nine days.
 
 ## 2. Run the Random Forest prediction
 
-Open **Demand forecasting**, select stock code **23166**, set **Forecast weeks** to **1**, and choose **Random Forest**. Point out where the historical series ends and the forecast begins.
+Open **Demand forecasting**, expand **Filter forecast products**, and enter **23166** in **Find a stock code**. Select the matching product, set **Forecast weeks** to **1**, and choose **Random Forest**. Point out where the historical series ends and the forecast begins.
 
 > The model forecasts the next week's recorded unit sales from recent sales and calendar features. A buyer could review that number alongside current stock and supplier lead times before deciding what to reorder.
 
@@ -28,7 +28,7 @@ Open **Model monitoring** and show the model version, training date, and latest 
 
 ## If time allows
 
-Use the France filter on **Executive Overview**, then look up customer **17850** in **Customer Segmentation** and show their recommended products on **Recommendations**. Select **New customer** to demonstrate the popularity fallback.
+On **Executive overview**, choose **Last 30 dataset days** and **Previous period** to demonstrate the net sales comparison. Use the sidebar's **Country** filter to select France. Then look up customer **17850** in **Customer segmentation** and show their recommended products on **Recommendations**. Select **New customer** to demonstrate the popularity fallback.
 
 Open **Compare forecast models** on Demand forecasting to show the recorded sales and four forecasts together. The four-week moving average is an experimental comparison. Its historical results and release limitations are documented in the [forecast benchmark](multiobjective.md).
 
@@ -36,7 +36,7 @@ Open **RetailGPT** and choose **Compare forecast models**. Point out the plain-l
 
 ## Screenshot backup
 
-Captured from the updated local dashboard on 6 December 2026. The forecast used the local FastAPI service, and the RetailGPT capture used local evidence.
+Use the [8 December local captures](demo/README.md#updated-dashboard-on-main--8-december-2026) to demonstrate the current filters. The older walkthrough below was captured on 6 December. Its forecast used local FastAPI and its RetailGPT answer used local evidence.
 
 - [Sales overview filtered to France](demo/demo_01_overview_france.jpg)
 - [Monthly SQL trends](demo/demo_02_sql_monthly_trends.jpg)
@@ -49,9 +49,9 @@ Captured from the updated local dashboard on 6 December 2026. The forecast used 
 
 Use the [local setup](../README.md#run-the-dashboard-locally) if the hosted app requires sign-in.
 
-## Current dashboard evidence
+## Historical dashboard evidence
 
-For the eleven captures recorded on 6 December 2026, including the public snapshot-backed dashboard, CI history and locally rendered Swagger, see the [screenshot index](demo/README.md). The [capstone submission audit](capstone_submission_audit.md) and [release verification](final_release_verification.md) document the scope and limitations of these checks. Hosted MySQL connectivity, external LLM answer accuracy and a public standalone API are not established by the captures.
+For the captures recorded on 6 December 2026, including the public snapshot-backed dashboard, CI history and locally rendered Swagger, see the [screenshot index](demo/README.md). The [capstone submission audit](capstone_submission_audit.md) and [release verification](final_release_verification.md) document the scope and limitations of these checks. Hosted MySQL connectivity, external LLM answer accuracy and a public standalone API are not established by the captures.
 
 ## Optional research appendix
 

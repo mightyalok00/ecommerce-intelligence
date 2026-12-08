@@ -75,7 +75,7 @@ jobs:
           pdftoppm -scale-to 1400 -png "$pdf" rendered/slide
       - name: Render and verify the committed PDF reports
         run: |
-          test "$(pdfinfo reports/capstone_walkthrough.pdf | awk '/^Pages:/ {print $2}')" = 9
+          test "$(pdfinfo reports/capstone_walkthrough.pdf | awk '/^Pages:/ {print $2}')" = 10
           test "$(pdfinfo reports/business_impact_and_roi.pdf | awk '/^Pages:/ {print $2}')" = 7
           pdftoppm -scale-to 1400 -png reports/capstone_walkthrough.pdf rendered/walkthrough
           pdftoppm -scale-to 1400 -png reports/business_impact_and_roi.pdf rendered/business-impact

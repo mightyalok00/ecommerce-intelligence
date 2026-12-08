@@ -1,4 +1,20 @@
-# Dashboard captures — 6 December 2026
+# Dashboard and verification captures
+
+## Updated dashboard on main · 8 December 2026
+
+Captured locally in Chrome from [`65b5564`](https://github.com/mightyalok00/ecommerce-intelligence/commit/65b5564ab7687c8c57d6a5170088386ac4115308), after v1.1.0. The dashboard used the saved transaction snapshot, frozen local forecasting models, and RetailGPT's local evidence.
+
+| View | What to look for |
+| --- | --- |
+| [Executive overview](2026-12-08-local-overview.jpg) | Sidebar date preset and filters, plus a previous-period comparison on net sales |
+| [SQL analytics](2026-12-08-local-sql.jpg) | Product description search and the gross sales trend |
+| [Customer segmentation](2026-12-08-local-segments.jpg) | RFM segment, recency, frequency and spend filters |
+| [Demand forecasting](2026-12-08-local-forecast.jpg) | Product 23166, searched by stock code, and weekly sales volume bands |
+| [Recommendations](2026-12-08-local-recommendations.jpg) | Customer segment, suggested product and minimum shared baskets |
+| [Model monitoring](2026-12-08-local-monitoring.jpg) | Model version, training freshness, input shift and evaluation horizon |
+| [RetailGPT](2026-12-08-local-retailgpt.jpg) | Local forecast comparison answer and source |
+
+## Historical captures · 6–7 December 2026
 
 On 6 December 2026, the public dashboard rendered all seven navigation pages, including MySQL reports, plus the eight-week forecast and RetailGPT dialog. Captures show the snapshot-backed UI; they do not establish a live database connection or external LLM answer accuracy. No provider request was sent. GitHub Actions and locally rendered Swagger captures are also available. No public standalone API URL is verified.
 
