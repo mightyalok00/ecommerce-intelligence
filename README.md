@@ -26,7 +26,45 @@ A replenishment example puts the forecast errors in context. Product 23166 sold 
 
 ## Business impact and ROI
 
-The [Business Impact & ROI report (PDF)](reports/business_impact_and_roi.pdf) explains how the platform supports reporting, inventory planning, customer analysis and recommendations. Its illustrative base case reduces manual analytical work from 17 to 5 hours per week, equivalent to 624 hours annually and INR 312,000 in staff-time value at INR 500 per hour. These are assumption-based scenarios, not measured customer savings or guaranteed returns; validate them through a business pilot.
+The platform brings recurring retail analysis into one decision-support workflow, helping business teams spend less time preparing reports and more time reviewing decisions.
+
+| Business function | Platform capability | Potential business value |
+| --- | --- | --- |
+| Sales and finance | Dashboard and SQL reporting | Faster recurring reports and consistent KPI definitions |
+| Inventory and buying | Random Forest and LSTM forecasts | Prioritize replenishment reviews and reduce manual forecast preparation |
+| CRM and marketing | RFM customer segmentation | Target campaigns using observed purchasing behaviour |
+| Merchandising | Co-purchase recommendations | Identify candidate bundles and cross-sell opportunities |
+| Analyst support | RetailGPT evidence retrieval | Find relevant documented information faster |
+| IT and operations | FastAPI, versioned artifacts and CI | Repeatable service checks and integration with internal tools |
+
+### Illustrative productivity scenario
+
+| Recurring task | Manual hours/week | Assisted hours/week | Hours saved/week |
+| --- | ---: | ---: | ---: |
+| Sales reporting | 4 | 1 | 3 |
+| Forecast preparation | 5 | 1.5 | 3.5 |
+| Customer analysis | 3 | 1 | 2 |
+| Product and basket review | 2 | 0.5 | 1.5 |
+| Routine evidence lookup | 3 | 1 | 2 |
+| **Total** | **17** | **5** | **12** |
+
+At 52 operating weeks, this scenario represents **624 hours saved annually**, a **70.6% reduction** in analytical workload, or the equivalent of **78 eight-hour working days**. Assisted hours include human review.
+
+### Illustrative first-year economics
+
+| Metric | Base case |
+| --- | ---: |
+| Annual staff-time value (624 hours × INR 500/hour) | INR 312,000 |
+| Assumed one-time setup and integration | INR 60,000 |
+| Assumed annual hosting, support and maintenance | INR 36,000 |
+| Net first-year value | INR 216,000 |
+| First-year ROI (net value / total cost) | 225% |
+
+**Measured technical evidence:** the released one-week LSTM reduced historical MAE by 11.62% versus the persistence baseline. This is a forecasting result, not a measured reduction in inventory costs or stockouts.
+
+**Business validation:** track actual analyst hours, forecast error, stockout days, excess inventory and recommendation conversion in a controlled pilot. All productivity and financial figures above are planning assumptions, not measured customer outcomes, guaranteed returns or guaranteed cash savings.
+
+[Read the full Business Impact & ROI report — PDF](reports/business_impact_and_roi.pdf)
 
 ## Forecast experiments and release status
 
