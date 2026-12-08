@@ -1,7 +1,9 @@
 name: Enterprise release security closeout
 on:
   push:
-    branches: [enterprise-hardening]
+    branches: [enterprise-hardening, main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
