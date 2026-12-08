@@ -93,7 +93,9 @@ The default dashboard uses the saved data snapshot. A configured MySQL connectio
 
 ![Executive overview showing net sales, orders, and buyers](reports/demo/2026-12-06-executive-overview.png)
 
-[Dashboard and verification captures](reports/demo/README.md)
+The dashboard on `main` adds date presets, previous-period or prior-year comparisons, and shared country and stock-code filters for Executive overview and SQL analytics. Open **Sales filters** in the sidebar and use **Reset filters** to return to the full dataset. SQL analytics also supports product-name search, buyer type, and a gross sales, returns, or net sales view.
+
+[Updated local dashboard screenshots](reports/demo/README.md#updated-dashboard-on-main--8-december-2026) · [Demo walkthrough](reports/demo_outline.md)
 
 ## Database EER diagram
 
