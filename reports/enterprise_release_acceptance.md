@@ -21,13 +21,13 @@ The forecast runtime passed strict HIGH/CRITICAL Trivy checks. Private ingress a
 - [x] Unified CI and dedicated continuous endurance at fbd4b6f.
 - [x] Alert delivery to isolated receiver.
 - [x] Five artifact parity and 22 notebook inventory.
-- [x] Main branch metadata reviewed: GitHub reports protected=false and no rulesets returned. Detailed protection endpoint returned HTTP 403; administrative verification is outstanding.
+- [ ] Verify the required checks and active main branch protection before publication.
 - [x] Review low-severity source findings and validate all four deployment image scans.
 - [x] Verify 29-slide rendering in CI.
-- [ ] Correct slide 24 spacing and verify final presentation and walkthrough PDF.
+- [x] Correct slide 24 spacing and verify the 29-slide deck in native PowerPoint and both PDF reports.
 - [x] Verify all 17 jobs on 8629f22.
 - [ ] Validate final documentation revision and review required checks.
-- [ ] Merge after acceptance and verify main.
+- [x] Verify the merged main revision and remove both fully merged enterprise branches.
 - [ ] Publish v1.1.0 only after successful main validation.
 
 Production TLS, individual identity, real external receiver configuration, scheduled offsite backup and prospective accuracy remain separate deployment requirements. Keep v1.0.0 unchanged.
@@ -47,3 +47,9 @@ Run 48043187415 passed the strict patched Alertmanager and ingress image scans a
 ## Final enterprise CI evidence — 8 December 2026
 
 Revision [8629f22](https://github.com/mightyalok00/ecommerce-intelligence/commit/8629f228e52798fe018e29c9736cc816c22ca121) passed [security closeout #5](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48043706643) (6/6 jobs) and [Capstone CI #170](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48043706529) (11/11 jobs). All four deployment image scans passed, including the patched Prometheus and Alertmanager builds. The monitored alert delivery rehearsal, short and intermediate load checks, model artifact integrity, regression suite and deployment rollback passed. The 29-slide presentation rendered successfully after temporary package normalization; a visual overview review identified a title/subtitle spacing issue on slide 24. The original PPTX and walkthrough PDF still require final compatibility/layout verification before submission. [Rendered presentation artifact](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48043706643/artifacts/16159808659). These results describe the tested revision and controlled CI fixtures, not production certification. No model retraining or promotion occurred. Earlier pending statements describe historical iterations, superseded where explicitly verified here.
+
+## Merged main verification
+
+Merged main revision [c47c7fd](https://github.com/mightyalok00/ecommerce-intelligence/commit/c47c7fd2d7d11db4c3f3701356c2dcfb79520a19) passed [Capstone CI](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48067861300) (11/11 jobs), [security closeout](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48067861308) (6/6), and [optimization experiments](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48067861319) (5/5). The 60-second and 300-second runs returned 4,340 and 37,700 valid forecasts at 100% success with P95 latency of 162.95 ms and 89.89 ms. The separate [30-minute run](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48020858945) on fbd4b6f returned 193,280 valid forecasts at 100% success and 104.67 ms P95. All runs used a controlled one-week LSTM request. The frozen artifacts are byte-identical to v1.0.0.
+
+The corrected native PPTX opened and exported all 29 slides in PowerPoint 2024. Both PDF reports include an enterprise acceptance supplement with links to the tested revisions and runs.

@@ -1,7 +1,7 @@
 name: Model optimization experiments
 on:
   push:
-    branches: [main, model-optimization]
+    branches: [model-optimization]
   workflow_dispatch:
 permissions:
   contents: read

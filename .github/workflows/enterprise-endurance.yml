@@ -2,8 +2,6 @@ name: Enterprise full endurance acceptance
 
 on:
   workflow_dispatch:
-  push:
-    branches: [enterprise-endurance-validation]
 
 permissions:
   contents: read
