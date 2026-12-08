@@ -9,7 +9,10 @@ api_port = int(os.getenv("RETAIL_INTERNAL_API_PORT", "8000" if port != "8000" el
 env = {**os.environ, "RETAIL_FORECAST_API_URL": f"http://127.0.0.1:{api_port}"}
 commands = [
     ["uvicorn", "api.main:app", "--host", "127.0.0.1", "--port", str(api_port)],
-    ["streamlit", "run", "app/app.py", f"--server.address={os.getenv('RETAIL_DASHBOARD_BIND', '0.0.0.0')}",
+    # The public dashboard must accept traffic from the container ingress.
+    # The internal forecast service remains loopback-only; private deployments
+    # must use an authenticated TLS ingress and restrict direct container access.
+    ["streamlit", "run", "app/app.py", f"--server.address={os.getenv('RETAIL_DASHBOARD_BIND', '0.0.0.0')}",  # nosec B104
      f"--server.port={port}", "--server.headless=true"],
 ]
 processes = []

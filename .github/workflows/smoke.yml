@@ -23,14 +23,6 @@ jobs:
             requirements/test.txt
       - run: python -m pip install -r requirements/test.txt
       - run: python -m pip check
-      - name: Enterprise dependency and source security audit
-        if: github.ref == 'refs/heads/enterprise-hardening'
-        run: |
-          python -m pip freeze > installed-dependencies.txt
-          python -m venv "$RUNNER_TEMP/security-audit"
-          "$RUNNER_TEMP/security-audit/bin/python" -m pip install pip-audit bandit
-          "$RUNNER_TEMP/security-audit/bin/python" -m pip_audit --disable-pip --no-deps -r installed-dependencies.txt
-          "$RUNNER_TEMP/security-audit/bin/python" -m bandit -r api app deploy mcp_server -ll -ii
       - run: python scripts/check_forecast_release.py
       - name: Verify source notebook regeneration
         run: |
@@ -134,3 +126,25 @@ jobs:
                                 "p95_ms": statistics.quantiles(latencies, n=100)[94]}))
           PY
           fi
+
+  enterprise-security:
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.base_ref == 'main' && github.head_ref == 'enterprise-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements/test.txt
+      - run: python -m pip check
+      - name: Install isolated security tools
+        run: |
+          python -m pip freeze > installed-dependencies.txt
+          python -m venv "$RUNNER_TEMP/security-audit"
+          "$RUNNER_TEMP/security-audit/bin/python" -m pip install pip-audit==2.10.1 bandit==1.9.4
+      - name: Audit installed dependencies
+        run: '"$RUNNER_TEMP/security-audit/bin/python" -m pip_audit --disable-pip --no-deps -r installed-dependencies.txt'
+      - name: Scan application source
+        if: success() || failure()
+        run: '"$RUNNER_TEMP/security-audit/bin/python" -m bandit -r api app deploy mcp_server -ll -ii'

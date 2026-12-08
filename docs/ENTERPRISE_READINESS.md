@@ -26,3 +26,9 @@ Provisional targets: valid request success >=99.5%, forecast p95 <=500 ms at the
 ## Status
 
 Branch created; initial audit and rehearsal checks proposed. Authentication, persistent monitoring, incremental ingestion and prospective validation remain implementation work. No enterprise certification is claimed.
+
+## Security review — B104
+
+The initial enterprise run found no known vulnerabilities in the installed dependency audit. Bandit reported a medium-confidence, medium-severity B104 finding on the dashboard's intentional all-interface bind in `deploy/run.py`. The public Streamlit listener must be reachable by container ingress; the companion API binds only to 127.0.0.1. The exact dashboard line has a scoped B104 exception, not a global rule disable. Private deployments require authenticated TLS ingress and restricted container networking. This exception does not establish external penetration-test results or safe direct public exposure of private records. Two low-severity findings were also counted by Bandit; review remains pending. The security job now runs separately from functional smoke tests and still fails the workflow on unresolved findings at the configured threshold. Both jobs must pass before promotion.
+
+The isolated synthetic MySQL backup and restoration rehearsal passed on run 47989619493. Full application-data recovery and sustained load testing remain pending.
