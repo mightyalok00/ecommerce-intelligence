@@ -10,7 +10,7 @@
 | Hosted app, backup screenshots, and local run option | The [Streamlit app](https://eecommerce-intelligence.streamlit.app/) rendered on 6 December 2026; it redirected to sign-in on 5 December. Use the [local instructions](../README.md#run-the-dashboard-locally) and [demo screenshots](demo/) if access is restricted. |
 | Optional MySQL MCP extension | [Setup and verification](../mcp_server/README.md), [MCP tools](../mcp_server/mysql_server.py), [FastAPI connection](../api/mysql_reports.py) |
 | Final report | [Capstone walkthrough (PDF)](capstone_walkthrough.pdf) covers the brief, all eight SQL questions, model results, and the live demo. [Page 10](capstone_walkthrough.pdf#page=10) shows the updated dashboard filters. [Detailed report](capstone_report.md) covers methods, architecture, limitations, and privacy. |
-| Supplementary commercial impact evidence | [Business impact and ROI (PDF)](business_impact_and_roi.pdf); scenario-based estimates and a business pilot plan, not a required brief item or measured customer outcomes. |
+| Supplementary commercial impact evidence | [Business impact and ROI (PDF)](business_impact_and_roi.pdf); scenario-based estimates, with a [dashboard pilot example on page 8](business_impact_and_roi.pdf#page=8). The report records planning assumptions. |
 | Short live demonstration | Presentation pending. [Demo outline](demo_outline.md) and [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx). Present one SQL query, one Random Forest prediction, and one LSTM forecast live. |
 
 ## Verification and final handoff
