@@ -1,0 +1,8 @@
+services:
+  receiver:
+    image: python:3.12-slim
+    command: ["python", "/receiver/receiver.py"]
+    volumes:
+      - ${CI_ALERT_RECEIVER_FILE:?Set CI receiver file}:/receiver/receiver.py:ro
+    ports:
+      - "127.0.0.1:19090:8080"

@@ -124,3 +124,41 @@ class ForecastFailureTests(unittest.TestCase):
                 artifact.unlink()
                 with self.assertRaises(FileNotFoundError):
                     forecasting.forecast_model("Random Forest")
+
+
+class EnterpriseAccessTests(unittest.TestCase):
+    def test_private_access_fails_closed_and_enforces_roles(self):
+        with TestClient(app) as client:
+            with patch.dict("os.environ", {"RETAIL_API_ACCESS_MODE": "private",
+                                            "RETAIL_API_ADMIN_TOKEN": "",
+                                            "RETAIL_API_ANALYST_TOKEN": "",
+                                            "RETAIL_API_VIEWER_TOKEN": ""}):
+                self.assertEqual(client.get("/health").status_code, 200)
+                self.assertEqual(client.get("/metrics").status_code, 503)
+                tokens = {f"RETAIL_API_{role.upper()}_TOKEN": role * 32
+                          for role in ("admin", "analyst", "viewer")}
+                with patch.dict("os.environ", tokens):
+                    self.assertEqual(client.get("/metrics").status_code, 401)
+                    for role in ("analyst", "viewer"):
+                        headers = {"Authorization": "Bearer " + role * 32}
+                        self.assertEqual(client.get("/metrics", headers=headers).status_code, 403)
+                        self.assertEqual(client.get("/metrics/prometheus", headers=headers).status_code, 403)
+                    headers = {"Authorization": "Bearer " + "admin" * 32}
+                    self.assertEqual(client.get("/metrics", headers=headers).status_code, 200)
+                    self.assertEqual(client.get("/metrics/prometheus", headers=headers).status_code, 200)
+                    viewer = {"Authorization": "Bearer " + "viewer" * 32}
+                    self.assertEqual(client.post("/predict", json={}, headers=viewer).status_code, 403)
+                    analyst = {"Authorization": "Bearer " + "analyst" * 32}
+                    self.assertEqual(client.post("/predict", json={}, headers=analyst).status_code, 422)
+
+    def test_histogram_counts_and_legacy_snapshot(self):
+        from api.metrics import PredictionMetrics
+
+        metrics = PredictionMetrics()
+        metrics.record("test", 200, 20)
+        metrics.record("test", 200, 600)
+        self.assertEqual(metrics.snapshot()["requests"], 2)
+        payload = metrics.prometheus()
+        self.assertIn('le="0.05"} 1', payload)
+        self.assertIn('le="+Inf"} 2', payload)
+        self.assertIn('retail_forecast_latency_seconds_sum{model_version="test",status="200"} 0.62', payload)

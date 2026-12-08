@@ -1,4 +1,4 @@
-name: Capstone smoke tests
+name: Capstone CI and enterprise acceptance
 
 on:
   push:
@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: capstone-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   smoke:
@@ -87,6 +91,30 @@ jobs:
 
       - name: Measure frozen model robustness
         run: python -m scripts.validate_independent --output validation-results.json
+      - name: Validate snapshot quality and freshness
+        if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import pandas as pd
+          from scripts.evaluate_fresh_forecast import read_sales
+          from app.monitoring import freshness, input_shift
+          source = Path("data/processed/weekly_product_demand.csv")
+          payload = source.read_bytes()
+          frame = read_sales(payload)
+          latest = frame.week_start.max()
+          age, state = freshness(latest.date(), pd.Timestamp.now(tz="UTC").date(), 14)
+          drift = input_shift(frame, latest - pd.Timedelta(weeks=4))
+          assert drift is not None and drift["products"] > 0
+          print(json.dumps({"rows": len(frame), "sha256": hashlib.sha256(payload).hexdigest(),
+                            "latest_week": str(latest.date()), "age_days": age,
+                            "freshness": state, "matched_products": drift["products"],
+                            "volume_alert": bool(drift["volume_alert"]),
+                            "zero_alert": bool(drift["zero_alert"]),
+                            "scope": "historical snapshot, not live validation"}))
+          PY
       - name: Reproduce a forecast from raw sample data
         run: python scripts/check_small_reproduction.py
 
@@ -100,3 +128,371 @@ jobs:
           curl --fail --silent --show-error -H 'Content-Type: application/json' \
             -d '{"stock_code":"23166","model":"LSTM","weeks":8}' http://127.0.0.1:8000/predict > forecast.json
           python -c 'import json; result = json.load(open("forecast.json")); assert len(result["predictions"]) == 8'
+          if [ "$GITHUB_REF" = "refs/heads/enterprise-hardening" ] || [ "$GITHUB_REF" = "refs/heads/main" ] || { [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ "$GITHUB_BASE_REF" = "main" ]; }; then
+            python - <<'PY'
+          import concurrent.futures
+          import json
+          import statistics
+          import time
+          import urllib.request
+
+          body = json.dumps({"stock_code": "23166", "model": "LSTM", "weeks": 1}).encode()
+          def request(_):
+              start = time.perf_counter()
+              req = urllib.request.Request("http://127.0.0.1:8000/predict", data=body,
+                                           headers={"Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  result = json.load(response)
+                  assert response.status == 200 and len(result["predictions"]) == 1
+              return (time.perf_counter() - start) * 1000
+
+          for workers in (10, 25):
+              with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+                  latencies = list(pool.map(request, range(100)))
+              print(json.dumps({"concurrency": workers, "requests": len(latencies),
+                                "p50_ms": statistics.median(latencies),
+                                "p95_ms": statistics.quantiles(latencies, n=100)[94]}))
+          deadline = time.monotonic() + 60
+          batches = 0
+          with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+              while time.monotonic() < deadline:
+                  list(pool.map(request, range(20)))
+                  batches += 1
+          print(json.dumps({"sustained_seconds_minimum": 60, "successful_requests": batches * 20}))
+          PY
+            curl --fail --silent http://127.0.0.1:8000/metrics/prometheus | grep 'retail_forecast_latency_seconds_bucket'
+            docker stats --no-stream retail-forecast
+          fi
+
+  enterprise-monitoring:
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Validate Prometheus rules
+        run: |
+          docker build --pull -f deploy/monitoring/Prometheus.Dockerfile -t retail-prometheus:3.16.0-patched1 deploy/monitoring
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/monitoring:/config:ro" retail-prometheus:3.16.0-patched1 check rules /config/alerts.yml
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/monitoring:/config:ro" retail-prometheus:3.16.0-patched1 test rules /config/alerts.test.yml
+
+      - name: Rehearse persistent monitoring storage
+        run: |
+          set -euo pipefail
+          compose=(docker compose -f deploy/monitoring/compose.yml)
+          trap '"${compose[@]}" down -v' EXIT
+          "${compose[@]}" up -d --build
+          curl --fail --silent --retry 30 --retry-delay 3 --retry-all-errors http://127.0.0.1:9090/-/ready
+          python - <<'PY'
+          import json
+          import time
+          import urllib.parse
+          import urllib.request
+
+          def query():
+              url = "http://127.0.0.1:9090/api/v1/query?" + urllib.parse.urlencode({"query": 'up{job="retail-forecast"}'})
+              with urllib.request.urlopen(url, timeout=10) as response:
+                  return json.load(response)["data"]["result"]
+
+          for _ in range(40):
+              if any(row["value"][1] == "1" for row in query()):
+                  break
+              time.sleep(3)
+          else:
+              raise SystemExit("API never scraped successfully")
+          PY
+          "${compose[@]}" stop prometheus
+          "${compose[@]}" rm -f prometheus
+          "${compose[@]}" up -d prometheus
+          curl --fail --silent --retry 30 --retry-delay 3 --retry-all-errors http://127.0.0.1:9090/-/ready
+          curl --fail --silent --get --data-urlencode 'query=count_over_time(up{job="retail-forecast"}[10m])' http://127.0.0.1:9090/api/v1/query | python -c 'import json,sys; assert json.load(sys.stdin)["data"]["result"]'
+
+      - name: Rehearse end-to-end alert notification
+        run: |
+          set -euo pipefail
+          export ALERT_WEBHOOK_URL_FILE="$RUNNER_TEMP/alert-url"
+          export CI_ALERT_RECEIVER_FILE="$RUNNER_TEMP/alert-receiver.py"
+          printf '%s\n' 'http://receiver:8080/alerts' > "$ALERT_WEBHOOK_URL_FILE"
+          chmod 644 "$ALERT_WEBHOOK_URL_FILE"
+          cat > "$CI_ALERT_RECEIVER_FILE" <<'PY'
+          """Disposable CI webhook receiver; never used as production ingress."""
+          import json
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+          
+          events = []
+          
+          
+          class Receiver(BaseHTTPRequestHandler):
+              def do_POST(self):
+                  size = int(self.headers.get("Content-Length", "0"))
+                  if not 0 < size <= 1000000:
+                      self.send_error(400)
+                      return
+                  events.append(json.loads(self.rfile.read(size)))
+                  self.send_response(200)
+                  self.end_headers()
+          
+              def do_GET(self):
+                  payload = json.dumps(events).encode()
+                  self.send_response(200)
+                  self.send_header("Content-Type", "application/json")
+                  self.end_headers()
+                  self.wfile.write(payload)
+          
+          
+          HTTPServer(("0.0.0.0", 8080), Receiver).serve_forever()
+          PY
+          compose=(docker compose -f deploy/monitoring/compose.yml -f deploy/monitoring/alerting.compose.yml -f deploy/monitoring/ci-receiver.compose.yml)
+          trap '"${compose[@]}" logs --tail 30; "${compose[@]}" down -v; rm -f "$ALERT_WEBHOOK_URL_FILE" "$CI_ALERT_RECEIVER_FILE"' EXIT
+          "${compose[@]}" up -d --build
+          curl --fail --silent --retry 30 --retry-delay 3 --retry-all-errors http://127.0.0.1:9090/-/ready
+          python - <<'PY'
+          import json
+          import time
+          import urllib.request
+          for _ in range(60):
+              with urllib.request.urlopen('http://127.0.0.1:9090/api/v1/query?query=up', timeout=10) as response:
+                  rows = json.load(response)["data"]["result"]
+              if any(row["metric"].get("job") == "retail-forecast" and row["value"][1] == "1" for row in rows):
+                  break
+              time.sleep(3)
+          else:
+              raise SystemExit("Initial healthy scrape not observed")
+          PY
+          "${compose[@]}" stop api
+          python - <<'PY'
+          import json
+          import time
+          import urllib.request
+          for _ in range(100):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:19090/", timeout=5) as response:
+                      events = json.load(response)
+                  if any(alert.get("labels", {}).get("alertname") == "ForecastApiUnavailable" and alert.get("status") == "firing" for event in events for alert in event.get("alerts", [])):
+                      print("ForecastApiUnavailable delivered to isolated HTTP receiver")
+                      break
+              except OSError:
+                  pass
+              time.sleep(3)
+          else:
+              raise SystemExit("No outage notification delivered")
+          PY
+
+  enterprise-security:
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements/test.txt
+      - run: python -m pip check
+      - name: Install isolated security tools
+        run: |
+          python -m pip freeze > installed-dependencies.txt
+          python -m venv "$RUNNER_TEMP/security-audit"
+          "$RUNNER_TEMP/security-audit/bin/python" -m pip install pip-audit==2.10.1 bandit==1.9.4
+      - name: Audit installed dependencies
+        run: '"$RUNNER_TEMP/security-audit/bin/python" -m pip_audit --disable-pip --no-deps -r installed-dependencies.txt'
+      - name: Scan application source
+        if: success() || failure()
+        run: '"$RUNNER_TEMP/security-audit/bin/python" -m bandit -r api app deploy mcp_server -ll -ii'
+
+  enterprise-runtime:
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build isolated API
+        run: |
+          docker build --pull --target forecast-api -t retail-enterprise .
+          docker run --rm --entrypoint id retail-enterprise -u | grep -x 10001
+          docker run --rm --entrypoint python retail-enterprise -c 'import sys, ssl, sqlite3, tensorflow, sklearn, numpy; assert sys.version_info[:2] == (3, 12); print(sys.version, ssl.OPENSSL_VERSION, sqlite3.sqlite_version)'
+
+  enterprise-image-security:
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build isolated API
+        run: |
+          docker build --pull --target forecast-api -t retail-enterprise .
+      - name: Generate runtime software bill of materials
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --format cyclonedx --timeout 10m retail-enterprise > runtime-sbom.json
+      - name: Retain runtime software bill of materials
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: enterprise-runtime-sbom
+          path: runtime-sbom.json
+      - name: Scan container image for high and critical vulnerabilities
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --timeout 10m retail-enterprise
+
+  enterprise-model-integrity:
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Verify stable release artifact parity
+        run: |
+          git fetch --depth=1 origin tag v1.0.0
+          git diff --exit-code v1.0.0 HEAD -- artifacts/
+          test "$(git ls-files artifacts | wc -l)" -eq 5
+
+  enterprise-short-load:
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    needs: [enterprise-runtime, enterprise-image-security, enterprise-model-integrity]
+    uses: ./.github/workflows/enterprise-load.yml
+    with:
+      duration: 60
+
+  enterprise-intermediate-load:
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    needs: enterprise-short-load
+    uses: ./.github/workflows/enterprise-load.yml
+    with:
+      duration: 300
+
+  enterprise-dashboard-ingress:
+    if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Rehearse dashboard authentication boundary
+        run: |
+          set -euo pipefail
+          export DASHBOARD_HTPASSWD_FILE="$RUNNER_TEMP/dashboard.htpasswd"
+          printf 'ci-user:%s\n' "$(openssl passwd -apr1 ci-only-dashboard-password)" > "$DASHBOARD_HTPASSWD_FILE"
+          chmod 644 "$DASHBOARD_HTPASSWD_FILE"
+          compose=(docker compose -f deploy/private/compose.yml)
+          trap '"${compose[@]}" logs --tail 30; "${compose[@]}" down -v; rm -f "$DASHBOARD_HTPASSWD_FILE"' EXIT
+          "${compose[@]}" up -d --build
+          for i in $(seq 1 60); do
+            if curl --fail --silent -u ci-user:ci-only-dashboard-password http://127.0.0.1:8501/_stcore/health; then break; fi
+            sleep 3
+          done
+          curl --fail --silent -u ci-user:ci-only-dashboard-password http://127.0.0.1:8501/_stcore/health | grep -x ok
+          for path in / /_stcore/health /_stcore/stream; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8501$path")" = 401
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u ci-user:wrong http://127.0.0.1:8501/)" = 401
+          curl --fail --silent -u ci-user:ci-only-dashboard-password http://127.0.0.1:8501/ > /dev/null
+          dashboard_id=$("${compose[@]}" ps -q dashboard)
+          test -n "$dashboard_id"
+          docker inspect "$dashboard_id" --format '{{json .HostConfig.PortBindings}}' | python -c 'import json,sys; bindings=json.load(sys.stdin) or {}; assert not any(bindings.values()), bindings'
+          echo "Dashboard has no published host ports; authenticated ingress checks passed."
+
+  mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-root-password
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements/test.txt
+      - run: python -m pip install -r requirements/test.txt
+      - run: python -m pip check
+      - name: Verify database-backed dashboard and real MCP reports
+        env:
+          CI_MYSQL_ROOT_PASSWORD: ci-only-root-password
+          CI_MYSQL_READER_PASSWORD: ci-only-reader-password
+        run: python -m scripts.check_mysql_integration
+      - name: Rehearse isolated MySQL backup and restoration
+        if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+        env:
+          MYSQL_PWD: ci-only-root-password
+        run: |
+          set -euo pipefail
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE enterprise_backup_probe; CREATE DATABASE enterprise_restore_probe; CREATE TABLE enterprise_backup_probe.sample (id INT PRIMARY KEY, amount DECIMAL(12,2)); INSERT INTO enterprise_backup_probe.sample VALUES (1, 12.50), (2, 24.75);"
+          trap 'mysql -h 127.0.0.1 -u root -e "DROP DATABASE IF EXISTS enterprise_backup_probe; DROP DATABASE IF EXISTS enterprise_restore_probe;"' EXIT
+          mysqldump -h 127.0.0.1 -u root --no-tablespaces --single-transaction enterprise_backup_probe > "$RUNNER_TEMP/enterprise-backup.sql"
+          sha256sum "$RUNNER_TEMP/enterprise-backup.sql"
+          start=$SECONDS
+          mysql -h 127.0.0.1 -u root enterprise_restore_probe < "$RUNNER_TEMP/enterprise-backup.sql"
+          original=$(mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_backup_probe.sample ORDER BY id")
+          restored=$(mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_restore_probe.sample ORDER BY id")
+          test "$original" = "$restored"
+          echo "Synthetic backup restore succeeded in $((SECONDS-start)) seconds."
+
+      - name: Restore application fixture tables and verify contents
+        if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+        env:
+          MYSQL_PWD: ci-only-root-password
+        run: |
+          set -euo pipefail
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE enterprise_application_restore;"
+          trap 'mysql -h 127.0.0.1 -u root -e "DROP DATABASE IF EXISTS enterprise_application_restore;"' EXIT
+          tables=(online_retail_staging customers products orders order_items model_predictions)
+          backup="$RUNNER_TEMP/application-fixture.sql"
+          mysqldump -h 127.0.0.1 -u root --no-tablespaces --single-transaction --skip-triggers ecommerce_intelligence "${tables[@]}" > "$backup"
+          sha256sum "$backup" > "$backup.sha256"
+          sha256sum -c "$backup.sha256"
+          start=$SECONDS
+          mysql -h 127.0.0.1 -u root enterprise_application_restore < "$backup"
+          for table in "${tables[@]}"; do
+            for schema in ecommerce_intelligence enterprise_application_restore; do
+              mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM \`$schema\`.\`$table\`" | LC_ALL=C sort > "$RUNNER_TEMP/$schema-$table.tsv"
+            done
+            cmp "$RUNNER_TEMP/ecommerce_intelligence-$table.tsv" "$RUNNER_TEMP/enterprise_application_restore-$table.tsv"
+          done
+          echo "Application fixture tables restored and reconciled in $((SECONDS-start)) seconds."
+
+      - name: Rehearse encrypted backup automation and retention
+        if: github.ref == 'refs/heads/enterprise-hardening' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"; MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -e "DROP DATABASE IF EXISTS enterprise_encrypted_restore"' EXIT
+          printf '[client]\nuser=root\npassword=ci-only-root-password\nhost=127.0.0.1\n' > "$work/mysql.cnf"
+          openssl rand -hex 32 > "$work/key"
+          mkdir "$work/backups"
+          old="$work/backups/ecommerce_intelligence-20000101T000000Z.sql.gz.gpg"
+          touch -d '60 days ago' "$old" "$old.sha256"
+          MYSQL_BACKUP_CNF="$work/mysql.cnf" BACKUP_KEY_FILE="$work/key" BACKUP_DIR="$work/backups" BACKUP_RETENTION_DAYS=30 bash deploy/backup/mysql-backup.sh
+          test ! -e "$old"
+          test ! -e "$old.sha256"
+          backup=$(find "$work/backups" -name '*.sql.gz.gpg' -type f)
+          test -n "$backup"
+          (cd "$work/backups" && sha256sum -c "$(basename "$backup").sha256")
+          MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE enterprise_encrypted_restore'
+          gpg --batch --pinentry-mode loopback --passphrase-file "$work/key" --decrypt "$backup" | gzip -dc | MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root enterprise_encrypted_restore
+          for table in customers products orders order_items; do
+            MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM ecommerce_intelligence.$table" | LC_ALL=C sort > "$work/source"
+            MYSQL_PWD=ci-only-root-password mysql -h 127.0.0.1 -u root -N -B -e "SELECT * FROM enterprise_encrypted_restore.$table" | LC_ALL=C sort > "$work/restored"
+            cmp "$work/source" "$work/restored"
+          done
+
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Verify a clean deployment and restore a known-good release
+        run: bash deploy/rehearse_rollback.sh 797e04b54a531f5d587a513274f8cd09e1a488e6

@@ -1,10 +1,12 @@
 import logging
 import os
+import secrets
 from datetime import date, datetime, timedelta, timezone
 from time import perf_counter
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from anyio import fail_after
@@ -61,6 +63,39 @@ async def track_forecast(request: Request, call_next):
     finally:
         version = getattr(request.state, "model_version", "unassigned")
         prediction_metrics.record(version, status, (perf_counter() - start) * 1000)
+
+
+@app.middleware("http")
+async def _enterprise_access(request: Request, call_next):
+    mode = os.getenv("RETAIL_API_ACCESS_MODE", "demo")
+    path = request.url.path
+    if mode == "demo" or path == "/health":
+        return await call_next(request)
+    if mode != "private":
+        return JSONResponse({"detail": "Invalid access configuration."}, status_code=503)
+
+    tokens = {role: os.getenv(f"RETAIL_API_{role.upper()}_TOKEN", "")
+              for role in ("admin", "analyst", "viewer")}
+    if any(len(token) < 32 for token in tokens.values()) or len(set(tokens.values())) != 3:
+        return JSONResponse({"detail": "Private access is not configured."}, status_code=503)
+    supplied = request.headers.get("authorization", "").encode("utf-8")
+    role = next((name for name, token in tokens.items()
+                 if secrets.compare_digest(supplied, ("Bearer " + token).encode("utf-8"))), None)
+    if role is None:
+        return JSONResponse({"detail": "Authentication required."}, status_code=401,
+                            headers={"WWW-Authenticate": "Bearer"})
+    allowed = {"admin": {"/ready", "/metrics", "/metrics/prometheus", "/predict", "/chat", "/reports/monthly-sales", "/reports/top-products"},
+               "analyst": {"/ready", "/predict", "/chat", "/reports/monthly-sales", "/reports/top-products"},
+               "viewer": {"/ready"}}
+    if path not in allowed[role]:
+        return JSONResponse({"detail": "Permission denied."}, status_code=403)
+    return await call_next(request)
+
+
+@app.get("/metrics/prometheus")
+async def _prometheus_metrics():
+    return PlainTextResponse(prediction_metrics.prometheus(),
+                             media_type="text/plain; version=0.0.4")
 
 
 def verified_prediction(history, model, weeks):

@@ -101,3 +101,7 @@ The public dashboard rendered its snapshot-backed views on 6 December 2026. The 
 The release audit records 139 passing tests, 540 successful local API benchmark requests, and unchanged hashes for five production artifacts at the audited revision. Use the Actions page for revision-specific CI. [Release audit](final_release_verification.md) · [GitHub Actions](https://github.com/mightyalok00/ecommerce-intelligence/actions)
 
 [Submission checklist](submission_checklist.md) · [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) · [Repository review notebook](../notebooks/13_repository_review.ipynb)
+
+## Enterprise engineering extension
+
+The controlled enterprise candidate adds operational safeguards and passed the 30-minute forecast fixture benchmark with 193,280 valid responses, 100% success and P95 latency of 104.67 ms. See [enterprise release acceptance](enterprise_release_acceptance.md) for reproducible links, scope and outstanding gates. These engineering results do not modify the academic model evaluation or establish prospective accuracy.

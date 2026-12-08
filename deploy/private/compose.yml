@@ -1,0 +1,26 @@
+services:
+  dashboard:
+    build:
+      context: ../..
+      target: dashboard
+    environment:
+      PORT: "8501"
+      RETAIL_API_ACCESS_MODE: demo
+    expose:
+      - "8501"
+  ingress:
+    image: retail-ingress:ci
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - dashboard
+    ports:
+      - "127.0.0.1:8501:8080"
+    volumes:
+      - ./dashboard.conf:/etc/nginx/conf.d/default.conf:ro
+    secrets:
+      - dashboard_htpasswd
+secrets:
+  dashboard_htpasswd:
+    file: ${DASHBOARD_HTPASSWD_FILE:?Set path to external htpasswd file}
