@@ -308,4 +308,7 @@ jobs:
           done
           test "$(curl -s -o /dev/null -w '%{http_code}' -u ci-user:wrong http://127.0.0.1:8501/)" = 401
           curl --fail --silent -u ci-user:ci-only-dashboard-password http://127.0.0.1:8501/ > /dev/null
-          test -z "$("${compose[@]}" port dashboard 8501 2>/dev/null || true)"
+          dashboard_id=$("${compose[@]}" ps -q dashboard)
+          test -n "$dashboard_id"
+          docker inspect "$dashboard_id" --format '{{json .HostConfig.PortBindings}}' | python -c 'import json,sys; bindings=json.load(sys.stdin) or {}; assert not any(bindings.values()), bindings'
+          echo "Dashboard has no published host ports; authenticated ingress checks passed."
