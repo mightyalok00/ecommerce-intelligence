@@ -95,6 +95,17 @@ def chat_dialog(forecast_context=None):
 def launcher(forecast_context=None):
     # The keyed container isolates the fixed-position styling from other widgets.
     icon = quote(FACE, safe="")
+    if not st.session_state.get("retailgpt_launcher_seen"):
+        st.html("""<style>
+        @media (prefers-reduced-motion: no-preference) {
+          .st-key-retailgpt_launcher button { animation: retail-launcher-enter 420ms ease-out; }
+          @keyframes retail-launcher-enter {
+            0% { transform: translateY(8px); opacity: .65; }
+            65% { transform: translateY(-3px); }
+          }
+        }
+        </style>""")
+        st.session_state.retailgpt_launcher_seen = True
     st.html(f"""<style>
     .st-key-retailgpt_launcher {{position:fixed!important;bottom:1.35rem;right:1.35rem;width:76px!important;z-index:999;}}
     .st-key-retailgpt_launcher button {{width:72px;height:72px;border-radius:50%;padding:0;
@@ -102,6 +113,14 @@ def launcher(forecast_context=None):
       border:2px solid white;box-shadow:0 4px 18px #17344a55;}}
     .st-key-retailgpt_launcher button p {{font-size:0;color:transparent;}}
     .st-key-retailgpt_launcher button:focus-visible {{outline:3px solid #eac02c;}}
+    @media (max-width: 480px) {{
+      .st-key-retailgpt_launcher {{width:56px!important;right:.8rem;bottom:.8rem;}}
+      .st-key-retailgpt_launcher button {{width:54px;height:54px;}}
+    }}
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) {{
+      .st-key-retailgpt_launcher button {{transition: transform 140ms ease-out;}}
+      .st-key-retailgpt_launcher button:hover {{transform: translateY(-3px);}}
+    }}
     </style>""")
     with st.container(key="retailgpt_launcher"):
         if st.button("Open RetailGPT chat", key="retailgpt_open", help="Ask RetailGPT"):

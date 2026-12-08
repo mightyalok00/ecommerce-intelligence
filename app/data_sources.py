@@ -22,7 +22,6 @@ def saved_transactions():
              "unit_price", "customer_id", "country"]
     lines = pd.read_csv(
         ROOT / "import" / "online_retail.tsv", sep="\t", names=names,
-        usecols=[name for name in names if name != "description"],
         dtype={"invoice_no": str, "stock_code": str, "customer_id": "string"},
         quoting=csv.QUOTE_NONE, keep_default_na=False, na_values={"customer_id": [r"\N"]},
         parse_dates=["invoice_datetime"],
@@ -40,10 +39,11 @@ def saved_transactions():
 @st.cache_data(ttl=300, show_spinner=False)
 def mysql_transactions(host, port, user, password):
     sql = """
-        SELECT invoice_no, stock_code, quantity, invoice_datetime, customer_id,
-               country, line_type, signed_amount, is_merchandise
-        FROM analytics_order_lines
-        WHERE line_type IN ('sale', 'return')
+        SELECT a.invoice_no, a.stock_code, p.description, a.quantity, a.invoice_datetime, a.customer_id,
+               a.country, a.line_type, a.signed_amount, a.is_merchandise
+        FROM analytics_order_lines AS a
+        JOIN products AS p ON p.stock_code = a.stock_code
+        WHERE a.line_type IN ('sale', 'return')
     """
     with mysql.connector.connect(
         host=host, port=port, user=user, password=password,

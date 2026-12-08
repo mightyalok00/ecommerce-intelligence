@@ -8,6 +8,8 @@ font = "sans serif"
 
 [theme.sidebar]
 backgroundColor = "#122D2A"
+secondaryBackgroundColor = "#213F3B"
+borderColor = "#527972"
 textColor = "#F3F8F5"
 primaryColor = "#78D7C4"
 
