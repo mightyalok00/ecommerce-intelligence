@@ -234,13 +234,22 @@ jobs:
         run: |
           docker build --pull --target forecast-api -t retail-enterprise .
           docker run --rm --entrypoint id retail-enterprise -u | grep -x 10001
+          docker run --rm --entrypoint python retail-enterprise -c 'import sys, ssl, sqlite3, tensorflow, sklearn, numpy; assert sys.version_info[:2] == (3, 12); print(sys.version, ssl.OPENSSL_VERSION, sqlite3.sqlite_version)'
+      - name: Generate runtime software bill of materials
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --format cyclonedx --timeout 10m retail-enterprise > runtime-sbom.json
+      - name: Retain runtime software bill of materials
+        uses: actions/upload-artifact@v4
+        with:
+          name: enterprise-runtime-sbom
+          path: runtime-sbom.json
       - name: Scan container image for high and critical vulnerabilities
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --timeout 10m retail-enterprise
       - name: Run 30-minute HTTP endurance test
         run: |
           set -euo pipefail
-          docker run --rm -d --name retail-endurance -p 127.0.0.1:8000:8000 retail-enterprise
+          docker run --rm -d --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --tmpfs /home/retail:rw,nosuid,nodev,uid=10001,gid=10001,size=128m --name retail-endurance -p 127.0.0.1:8000:8000 retail-enterprise
           trap 'docker logs --tail 100 retail-endurance; docker stop retail-endurance' EXIT
           curl --fail --silent --retry 30 --retry-delay 2 --retry-all-errors --max-time 5 http://127.0.0.1:8000/health
           curl --fail --silent --max-time 90 http://127.0.0.1:8000/ready
