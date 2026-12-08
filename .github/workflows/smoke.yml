@@ -231,7 +231,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Build isolated API
-        run: docker build --pull --target forecast-api -t retail-enterprise .
+        run: |
+          docker build --pull --target forecast-api -t retail-enterprise .
+          docker run --rm --entrypoint id retail-enterprise -u | grep -x 10001
       - name: Scan container image for high and critical vulnerabilities
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --timeout 10m retail-enterprise

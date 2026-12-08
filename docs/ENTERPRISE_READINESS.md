@@ -56,3 +56,7 @@ This is still a controlled pilot candidate, not a production certification. Priv
 ## Container security gate correction
 
 The previous image scan failed and the running job logs were unavailable through the API. The supplied screenshot showed OpenSSL advisories CVE-2026-107494 and CVE-2026-124709. The build now refreshes the base image and installs available distribution security updates; the strict HIGH/CRITICAL scan is retained. Endurance testing now runs only after a successful scan. No claim is made that these advisories have available fixes or that all findings are remediated until the new scan reports success. Full findings must be reviewed if the gate remains red.
+
+## Alternative runtime candidate
+
+Run 48003799075 reported 47 HIGH and zero CRITICAL Debian 13.8 package findings after available upgrades. The scan failed and endurance was correctly skipped. This candidate selects the explicit Python 3.12 Debian Bookworm base, retains package updates and the strict scanner, and runs both image targets as UID 10001 instead of root. The build checks the effective UID. No CVEs are ignored. The alternate distribution may have its own findings; compatibility, security and endurance must be established by CI before promotion. The change is isolated to the enterprise branch.
