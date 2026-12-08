@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ['retail-dashboard:ci', 'nginx:stable-alpine', 'prom/prometheus:v3.5.0', 'prom/alertmanager:v0.28.1']
+        image: ['retail-dashboard:ci', 'retail-ingress:ci', 'prom/prometheus:v3.13.6', 'prom/alertmanager:v0.35.1']
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Build or pull exact deployment image
@@ -35,7 +35,9 @@ jobs:
           IMAGE: ${{ matrix.image }}
         run: |
           if [ "$IMAGE" = retail-dashboard:ci ]; then
-            docker build --target dashboard -t "$IMAGE" .
+            docker build --pull --target dashboard -t "$IMAGE" .
+          elif [ "$IMAGE" = retail-ingress:ci ]; then
+            docker build --pull -t "$IMAGE" deploy/private
           else
             docker pull "$IMAGE"
           fi
@@ -49,6 +51,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - run: sudo apt-get update && sudo apt-get install -y libreoffice-impress poppler-utils
+      - name: Inspect presentation package
+        run: |
+          python -m zipfile -t 'docs/submission/Ecommerce Intelligence _ Business Capstone.pptx'
+          ls -l 'docs/submission/Ecommerce Intelligence _ Business Capstone.pptx'
       - name: Render and validate all slides
         run: |
           mkdir -p rendered

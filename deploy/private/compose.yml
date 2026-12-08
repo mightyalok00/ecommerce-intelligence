@@ -9,7 +9,10 @@ services:
     expose:
       - "8501"
   ingress:
-    image: nginx:stable-alpine
+    image: retail-ingress:ci
+    build:
+      context: .
+      dockerfile: Dockerfile
     depends_on:
       - dashboard
     ports:

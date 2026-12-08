@@ -3,7 +3,7 @@ services:
     volumes:
       - ./prometheus-alerting.yml:/etc/prometheus/prometheus.yml:ro
   alertmanager:
-    image: prom/alertmanager:v0.28.1
+    image: prom/alertmanager:v0.35.1
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
