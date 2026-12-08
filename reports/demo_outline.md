@@ -38,14 +38,14 @@ Open **RetailGPT** and choose **Compare forecast models**. Point out the plain-l
 
 Use the [8 December local captures](demo/README.md#updated-dashboard-on-main--8-december-2026) to demonstrate the current filters. The older walkthrough below was captured on 6 December. Its forecast used local FastAPI and its RetailGPT answer used local evidence.
 
-- [Sales overview filtered to France](demo/demo_01_overview_france.jpg)
-- [Monthly SQL trends](demo/demo_02_sql_monthly_trends.jpg)
-- [Customer segment profile](demo/demo_03_customer_segmentation.jpg)
-- [Product recommendations](demo/demo_04_customer_recommendations.jpg)
-- [LSTM demand forecast](demo/demo_05_demand_forecast.jpg)
-- [Model monitoring](demo/demo_06_model_monitoring.jpg)
-- [Four-model forecast comparison](demo/demo_07_forecast_comparison.jpg)
-- [RetailGPT forecast answer](demo/demo_08_retailgpt.jpg)
+- [Sales overview filtered to France](https://github.com/mightyalok00/ecommerce-intelligence/blob/ba166a447555e3c301a89a297f684abe1306c3b4/reports/demo/demo_01_overview_france.jpg)
+- [Monthly SQL trends](https://github.com/mightyalok00/ecommerce-intelligence/blob/ba166a447555e3c301a89a297f684abe1306c3b4/reports/demo/demo_02_sql_monthly_trends.jpg)
+- [Customer segment profile](https://github.com/mightyalok00/ecommerce-intelligence/blob/ba166a447555e3c301a89a297f684abe1306c3b4/reports/demo/demo_03_customer_segmentation.jpg)
+- [Product recommendations](https://github.com/mightyalok00/ecommerce-intelligence/blob/ba166a447555e3c301a89a297f684abe1306c3b4/reports/demo/demo_04_customer_recommendations.jpg)
+- [LSTM demand forecast](https://github.com/mightyalok00/ecommerce-intelligence/blob/ba166a447555e3c301a89a297f684abe1306c3b4/reports/demo/demo_05_demand_forecast.jpg)
+- [Model monitoring](https://github.com/mightyalok00/ecommerce-intelligence/blob/ba166a447555e3c301a89a297f684abe1306c3b4/reports/demo/demo_06_model_monitoring.jpg)
+- [Four-model forecast comparison](https://github.com/mightyalok00/ecommerce-intelligence/blob/ba166a447555e3c301a89a297f684abe1306c3b4/reports/demo/demo_07_forecast_comparison.jpg)
+- [RetailGPT forecast answer](https://github.com/mightyalok00/ecommerce-intelligence/blob/ba166a447555e3c301a89a297f684abe1306c3b4/reports/demo/demo_08_retailgpt.jpg)
 
 Use the [local setup](../README.md#run-the-dashboard-locally) if the hosted app requires sign-in.
 
