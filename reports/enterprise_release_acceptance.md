@@ -21,14 +21,14 @@ The forecast runtime passed strict HIGH/CRITICAL Trivy checks. Private ingress a
 - [x] Unified CI and dedicated continuous endurance at fbd4b6f.
 - [x] Alert delivery to isolated receiver.
 - [x] Five artifact parity and 22 notebook inventory.
-- [ ] Verify the required checks and active main branch protection before publication.
+- [x] Main protection is active and latest main CI passed; detailed administrative rule configuration was not independently inspected.
 - [x] Review low-severity source findings and validate all four deployment image scans.
 - [x] Verify 29-slide rendering in CI.
 - [x] Correct slide 24 spacing and verify the 29-slide deck in native PowerPoint and both PDF reports.
 - [x] Verify all 17 jobs on 8629f22.
-- [ ] Validate final documentation revision and review required checks.
+- [x] Final document refresh merged at ba166a4; 17/17 post-merge jobs passed.
 - [x] Verify the merged main revision and remove both fully merged enterprise branches.
-- [ ] Publish v1.1.0 only after successful main validation.
+- [x] v1.1.0 published at 870ac60; subsequent main revisions are separately documented.
 
 Production TLS, individual identity, real external receiver configuration, scheduled offsite backup and prospective accuracy remain separate deployment requirements. Keep v1.0.0 unchanged.
 
@@ -53,3 +53,7 @@ Revision [8629f22](https://github.com/mightyalok00/ecommerce-intelligence/commit
 Merged main revision [c47c7fd](https://github.com/mightyalok00/ecommerce-intelligence/commit/c47c7fd2d7d11db4c3f3701356c2dcfb79520a19) passed [Capstone CI](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48067861300) (11/11 jobs), [security closeout](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48067861308) (6/6), and [optimization experiments](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48067861319) (5/5). The 60-second and 300-second runs returned 4,340 and 37,700 valid forecasts at 100% success with P95 latency of 162.95 ms and 89.89 ms. The separate [30-minute run](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48020858945) on fbd4b6f returned 193,280 valid forecasts at 100% success and 104.67 ms P95. All runs used a controlled one-week LSTM request. The frozen artifacts are byte-identical to v1.0.0.
 
 The corrected native PPTX opened and exported all 29 slides in PowerPoint 2024. Both PDF reports include an enterprise acceptance supplement with links to the tested revisions and runs.
+
+## Latest verified main snapshot — 8 December 2026
+
+Revision [ba166a4](https://github.com/mightyalok00/ecommerce-intelligence/commit/ba166a447555e3c301a89a297f684abe1306c3b4) passed [enterprise acceptance](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48105476544) (11/11 jobs) and [security and document closeout](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48105476804) (6/6 jobs). The smoke log records 148 passing unit tests in 25.402 seconds. The 60-second controlled forecast load test returned 4,440 valid requests (100% success; P95 166.95 ms); the 300-second test returned 28,100 valid requests (100% success; P95 123.44 ms). These are revision-specific CI fixture results, not hosted capacity. The earlier 30-minute benchmark remains a separate historical run. All five frozen model artifacts passed parity against v1.0.0. The repository contains 22 notebooks. CI rendered the 29-slide PPTX and validated the 10-page walkthrough and 8-page business impact PDF. Published model accuracy metrics remain unchanged; experimental results are not deployed-model scores. [v1.1.0](https://github.com/mightyalok00/ecommerce-intelligence/releases/tag/v1.1.0) is published at revision 870ac60; this subsequent main snapshot includes the dashboard and documentation refresh. [v1.0.0](https://github.com/mightyalok00/ecommerce-intelligence/releases/tag/v1.0.0) remains preserved. Hosted interactive functionality remains independently unverified.

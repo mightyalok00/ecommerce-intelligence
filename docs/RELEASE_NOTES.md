@@ -1,8 +1,8 @@
-# Ecommerce Intelligence v1.0.0 — release candidate notes
+# Ecommerce Intelligence — historical v1.0.0 release candidate notes
 
 **Validated application revision:** `f08ca0d72ce3638775b68916d58a76bbfb459116`
 
-**Release status:** Prepared, not published. A GitHub tag/release and repository protection settings require an administrator with the corresponding GitHub capabilities.
+**Historical candidate status:** Prepared, not published at the time of this original audit. Both v1.0.0 and v1.1.0 have since been published; see the latest verified snapshot below.
 
 ## Features
 
@@ -64,3 +64,7 @@ Swagger was rendered from the exact API source at `0def90a` in an isolated local
 ## Verified audit update — 6 December 2026
 
 [Final release verification](../reports/final_release_verification.md) documents 139 passing tests, three successful workflows, 540/540 frozen API requests, and 100-question document retrieval (Hit@5 87%, MRR@5 0.831167). The 22-slide presentation now contains all eleven genuine captures. Setuptools 84.1.0 passed CI compatibility. All five published model hashes remain unchanged. Results are from revision b54454c; hosted capacity, answer-level accuracy and full transitive security are not established.
+
+## Latest verified main snapshot — 8 December 2026
+
+Revision [ba166a4](https://github.com/mightyalok00/ecommerce-intelligence/commit/ba166a447555e3c301a89a297f684abe1306c3b4) passed [enterprise acceptance](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48105476544) (11/11 jobs) and [security and document closeout](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48105476804) (6/6 jobs). The smoke log records 148 passing unit tests in 25.402 seconds. The 60-second controlled forecast load test returned 4,440 valid requests (100% success; P95 166.95 ms); the 300-second test returned 28,100 valid requests (100% success; P95 123.44 ms). These are revision-specific CI fixture results, not hosted capacity. The earlier 30-minute benchmark remains a separate historical run. All five frozen model artifacts passed parity against v1.0.0. The repository contains 22 notebooks. CI rendered the 29-slide PPTX and validated the 10-page walkthrough and 8-page business impact PDF. Published model accuracy metrics remain unchanged; experimental results are not deployed-model scores. [v1.1.0](https://github.com/mightyalok00/ecommerce-intelligence/releases/tag/v1.1.0) is published at revision 870ac60; this subsequent main snapshot includes the dashboard and documentation refresh. [v1.0.0](https://github.com/mightyalok00/ecommerce-intelligence/releases/tag/v1.0.0) remains preserved. Hosted interactive functionality remains independently unverified.
