@@ -1,4 +1,7 @@
 FROM python:3.12-slim AS forecast-api
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /service
 ENV PYTHONUNBUFFERED=1 TF_CPP_MIN_LOG_LEVEL=2
 COPY requirements.txt ./

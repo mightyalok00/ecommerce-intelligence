@@ -231,12 +231,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Build isolated API
-        run: docker build --target forecast-api -t retail-enterprise .
+        run: docker build --pull --target forecast-api -t retail-enterprise .
       - name: Scan container image for high and critical vulnerabilities
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --timeout 10m retail-enterprise
       - name: Run 30-minute HTTP endurance test
-        if: success() || failure()
         run: |
           set -euo pipefail
           docker run --rm -d --name retail-endurance -p 127.0.0.1:8000:8000 retail-enterprise
