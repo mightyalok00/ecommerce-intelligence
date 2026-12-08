@@ -22,8 +22,10 @@ The forecast runtime passed strict HIGH/CRITICAL Trivy checks. Private ingress a
 - [x] Alert delivery to isolated receiver.
 - [x] Five artifact parity and 22 notebook inventory.
 - [x] Main branch metadata reviewed: GitHub reports protected=false and no rulesets returned. Detailed protection endpoint returned HTTP 403; administrative verification is outstanding.
-- [ ] Review remaining low-severity source findings and dashboard/monitoring image vulnerabilities.
-- [ ] Update and verify existing presentation.
+- [x] Review low-severity source findings and validate all four deployment image scans.
+- [x] Verify 29-slide rendering in CI.
+- [ ] Correct slide 24 spacing and verify final presentation and walkthrough PDF.
+- [x] Verify all 17 jobs on 8629f22.
 - [ ] Validate final documentation revision and review required checks.
 - [ ] Merge after acceptance and verify main.
 - [ ] Publish v1.1.0 only after successful main validation.
@@ -41,3 +43,7 @@ Upstream v0.35.1 remains the latest published release. Build both Alertmanager a
 ## Closeout run #4 and Prometheus remediation candidate
 
 Run 48043187415 passed the strict patched Alertmanager and ingress image scans and source findings gate. Prometheus v3.16.0 pulled successfully but failed the same HIGH CVE-2026-78661. Build both Prometheus and promtool from pinned upstream source e2e28adeee2c5883d000fc82aca6008cfbf7e96d with checksummed UI assets and x/net v0.62.0. Require the exact patched dependency in both binaries, strict image scanning and monitoring rehearsals. Presentation parsing confirmed 29 slides but LibreOffice failed to load the original. Try a lossless-intent python-pptx package round trip in temporary storage before rendering; original deck is untouched and visual parity still requires review. These are unverified candidates until CI completes.
+
+## Final enterprise CI evidence — 8 December 2026
+
+Revision [8629f22](https://github.com/mightyalok00/ecommerce-intelligence/commit/8629f228e52798fe018e29c9736cc816c22ca121) passed [security closeout #5](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48043706643) (6/6 jobs) and [Capstone CI #170](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48043706529) (11/11 jobs). All four deployment image scans passed, including the patched Prometheus and Alertmanager builds. The monitored alert delivery rehearsal, short and intermediate load checks, model artifact integrity, regression suite and deployment rollback passed. The 29-slide presentation rendered successfully after temporary package normalization; a visual overview review identified a title/subtitle spacing issue on slide 24. The original PPTX and walkthrough PDF still require final compatibility/layout verification before submission. [Rendered presentation artifact](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48043706643/artifacts/16159808659). These results describe the tested revision and controlled CI fixtures, not production certification. No model retraining or promotion occurred. Earlier pending statements describe historical iterations, superseded where explicitly verified here.
