@@ -46,3 +46,9 @@ The latest previously verified revision is 9eed09c: three workflows and four job
 Run the isolated demo monitoring stack from the repository root with `docker compose -f deploy/monitoring/compose.yml up --build`. It uses the public historical snapshot only; Prometheus listens on host loopback. For private deployments configure authenticated scraping, TLS, secret management and an alert receiver separately. Rule evaluation is not proof of delivered notifications.
 
 Recovery uses disposable CI fixture data, not production records; backup scheduling, offsite retention and operational recovery drills remain pending. Snapshot staleness is reported rather than hidden; new sales are required for prospective model accuracy. The 30-minute load test, image scanning, low-severity review, private dashboard integration and final merge remain pending. New CI evidence must pass before promotion.
+
+## Final acceptance increment
+
+Baseline artifact comparison against v1.0.0: all five tracked artifact blob IDs match. The new independent endurance job checks 30 minutes of real HTTP traffic at ten concurrent workers, at least 99.5% successful valid predictions and P95 <=500 ms for the one-week LSTM fixture. It samples container resources and verifies the release artifact tree. Container image scanning is a separate step in that job; findings remain blocking even when workload evidence is collected. The monitoring job now rehearses restarting Prometheus with its named storage volume and querying recorded samples. All new execution results are pending.
+
+This is still a controlled pilot candidate, not a production certification. Private dashboard identity, external alert delivery, scheduled encrypted offsite backups, review of low-severity findings and newly observed model outcomes remain outstanding. Do not merge before reviewing the acceptance evidence.
