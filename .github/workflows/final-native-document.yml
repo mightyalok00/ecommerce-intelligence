@@ -1,0 +1,53 @@
+name: Final native document correction
+on:
+  push:
+    branches: [docs/final-numerical-audit]
+    paths: ['.github/workflows/final-native-document.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  correct-slide:
+    if: github.ref == 'refs/heads/docs/final-numerical-audit'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Correct and verify native slide
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import xml.etree.ElementTree as ET
+
+          path = Path("docs/submission/Ecommerce Intelligence _ Business Capstone.pptx")
+          target = "ppt/slides/slide6.xml"
+          old, new = b"101.16", b"101.15"
+          temp = path.with_suffix(".tmp")
+          with ZipFile(path) as source:
+              assert source.testzip() is None
+              original = source.read(target)
+              if original.count(old) == 0 and original.count(new) == 1:
+                  print("Already corrected")
+                  raise SystemExit(0)
+              assert original.count(old) == 1
+              corrected = original.replace(old, new)
+              ET.fromstring(corrected)
+              with ZipFile(temp, "w") as dest:
+                  for item in source.infolist():
+                      dest.writestr(item, corrected if item.filename == target else source.read(item))
+              with ZipFile(temp) as dest:
+                  assert dest.testzip() is None
+                  assert source.namelist() == dest.namelist()
+                  assert all(source.read(n) == dest.read(n) for n in source.namelist() if n != target)
+                  assert dest.read(target) == corrected
+          temp.replace(path)
+          PY
+      - name: Commit corrected presentation only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "docs/submission/Ecommerce Intelligence _ Business Capstone.pptx"
+          if ! git diff --cached --quiet; then
+            git commit -m "Correct slide 6 RMSE rounding"
+            git push origin HEAD:docs/final-numerical-audit
+          fi
