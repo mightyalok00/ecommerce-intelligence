@@ -1,0 +1,60 @@
+name: Final audit evidence
+on:
+  push:
+    branches: [docs/final-numerical-audit]
+    paths: ['.github/workflows/final-audit-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pdf-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Extract every PDF page and reference metrics
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          for file in reports/*.pdf; do
+            echo "REPORT: $file"
+            pages=$(pdfinfo "$file" | awk '/^Pages:/ {print $2}')
+            for page in $(seq 1 "$pages"); do
+              echo "PAGE $page / $pages"
+              pdftotext -f "$page" -l "$page" -layout "$file" -
+            done
+          done
+          for file in reports/lstm_test_metrics.csv reports/backtest_summary.csv reports/recommender_test_metrics.csv reports/recommender_evaluation_summary.csv reports/forecast_release.json reports/retailgpt_100_results.json; do
+            echo "REFERENCE: $file"
+            cat "$file"
+          done
+  source-notebooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install nbformat==5.10.4 nbclient ipykernel
+      - name: Execute seven source export notebooks and generator
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import nbformat
+          from nbclient import NotebookClient
+          root = Path.cwd()
+          notebooks = [root / "notebooks/00_refresh_source_notebooks.ipynb", *sorted((root / "notebooks/source").glob("*.ipynb"))]
+          assert len(notebooks) == 8
+          for path in notebooks:
+              book = nbformat.read(path, as_version=4)
+              NotebookClient(book, timeout=180, kernel_name="python3", resources={"metadata": {"path": str(root)}}).execute()
+              print("PASS", path.relative_to(root), flush=True)
+          PY
+      - run: git diff --exit-code
+  hosted-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check hosted HTTP and Streamlit health
+        run: |
+          curl --fail --location --retry 2 --max-time 45 --silent --show-error -o /tmp/hosted.html -w 'HTTP %{http_code}\n' https://eecommerce-intelligence.streamlit.app/
+          curl --fail --location --retry 2 --max-time 45 --silent --show-error https://eecommerce-intelligence.streamlit.app/_stcore/health
