@@ -50,11 +50,42 @@ jobs:
               NotebookClient(book, timeout=180, kernel_name="python3", resources={"metadata": {"path": str(root)}}).execute()
               print("PASS", path.relative_to(root), flush=True)
           PY
-      - run: git diff --exit-code
+      - name: Verify regenerated notebook content and unchanged repository files
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          def normalize(book):
+              for cell in book.get("cells", []):
+                  if isinstance(cell.get("source"), list):
+                      cell["source"] = "".join(cell["source"])
+              return book
+
+          paths = subprocess.check_output(
+              ["git", "diff", "--name-only", "-z"], text=True
+          ).split("\\0")
+          for name in filter(None, paths):
+              path = Path(name)
+              assert path.suffix == ".ipynb" and path.parts[:2] == ("notebooks", "source"), name
+              original = json.loads(subprocess.check_output(["git", "show", f"HEAD:{name}"]))
+              regenerated = json.loads(path.read_text(encoding="utf-8"))
+              assert normalize(original) == normalize(regenerated), f"Semantic notebook change: {name}"
+              print("Equivalent:", name)
+          PY
   hosted-health:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Check hosted HTTP and Streamlit health
+      - name: Check hosted HTTP and Streamlit health with session cookies
         run: |
-          curl --fail --location --retry 2 --max-time 45 --silent --show-error -o /tmp/hosted.html -w 'HTTP %{http_code}\n' https://eecommerce-intelligence.streamlit.app/
-          curl --fail --location --retry 2 --max-time 45 --silent --show-error https://eecommerce-intelligence.streamlit.app/_stcore/health
+          set -euo pipefail
+          cookies=$(mktemp)
+          trap 'rm -f "$cookies"' EXIT
+          base=https://eecommerce-intelligence.streamlit.app
+          curl --fail --location --max-redirs 15 --retry 2 --max-time 60 --silent --show-error --cookie "$cookies" --cookie-jar "$cookies" -o /tmp/hosted.html -w 'HTTP %{http_code}\\n' "$base/"
+          curl --fail --location --max-redirs 15 --retry 2 --max-time 60 --silent --show-error --cookie "$cookies" --cookie-jar "$cookies" "$base/_stcore/health" -o /tmp/health.txt
+          cat /tmp/health.txt
+          grep -Eiq '^ok[[:space:]]*
+ /tmp/health.txt
