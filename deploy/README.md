@@ -30,7 +30,7 @@ RETAIL_FORECAST_API_URL = "https://your-forecast-api.example"
 Open Demand Forecasting on the public app and check that the forecast source says FastAPI. Check /metrics after running a forecast. The report endpoints are disabled unless enabled explicitly.
 ## Rehearse a deployment and rollback
 
-The [deployment workflow](../.github/workflows/deployment.yml) tests on an isolated GitHub runner. It builds the combined dashboard and API image from the candidate commit and a separate image from verified commit `797e04b`. That earlier release predates the additional monitoring report and has a known-good dashboard and API. The workflow checks HTTP health, API readiness, an eight-week forecast, and the Model monitoring page.
+The [deployment rehearsal job](../.github/workflows/smoke.yml) tests on an isolated GitHub runner. It builds the combined dashboard and API image from the candidate commit and a separate image from verified commit `797e04b`. That earlier release predates the additional monitoring report and has a known-good dashboard and API. The workflow checks HTTP health, API readiness, an eight-week forecast, and the Model monitoring page.
 
 It then starts the candidate with an empty read-only model directory. API liveness must still respond and readiness must return 503. It replaces that container with the pinned release, verifies the image revision, and repeats the healthy-release checks. Services stay on the isolated container and runner.
 
