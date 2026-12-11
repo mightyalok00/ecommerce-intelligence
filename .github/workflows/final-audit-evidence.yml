@@ -85,6 +85,6 @@ jobs:
           trap 'rm -f "$cookies"' EXIT
           base=https://eecommerce-intelligence.streamlit.app
           curl --fail --location --max-redirs 15 --retry 2 --max-time 60 --silent --show-error --cookie "$cookies" --cookie-jar "$cookies" -o /tmp/hosted.html -w 'HTTP %{http_code}\n' "$base/"
-          curl --fail --location --max-redirs 15 --retry 2 --max-time 60 --silent --show-error --cookie "$cookies" --cookie-jar "$cookies" "$base/_stcore/health" -o /tmp/health.txt
+          curl --fail --location --max-redirs 15 --retry 2 --max-time 60 --silent --show-error --cookie "$cookies" --cookie-jar "$cookies" "$base/~/+/_stcore/health" -o /tmp/health.txt
           cat /tmp/health.txt
           python3 -c 'from pathlib import Path; assert Path("/tmp/health.txt").read_text().strip().lower() == "ok", "Unexpected health response"'
