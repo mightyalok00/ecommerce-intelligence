@@ -1,5 +1,21 @@
 # Dashboard and verification captures
 
+## Hosted dashboard and CI evidence
+
+Captured on 11 December 2026. Dashboard screenshots show the public Streamlit app with the saved UCI Online Retail snapshot. The forecasting screen uses the model in Streamlit. The RetailGPT example uses saved evidence with external summaries disabled.
+
+| View | Screenshot | Check |
+|---|---|---|
+| Executive overview | [Overview](2026-12-11-overview.jpg) | £9,769,872.05 net sales, 19,960 orders, and 4,338 identified buyers. |
+| SQL analytics | [Monthly sales and orders](2026-12-11-sql.jpg) | The view uses the historical transaction snapshot. December 2011 is partial. |
+| Customer segmentation | [RFM profiles](2026-12-11-segments.jpg) | Less recent buyers have a median recency of 132 days and median net spend of £329.25. |
+| Demand forecasting | [Saved-model forecast](2026-12-11-forecast.jpg) | The published one-week LSTM holdout reports 26.02 MAE across 30,171 product-weeks. |
+| Product recommendations | [Ranked suggestions](2026-12-11-recommendations.jpg) | The five displayed stock codes match the top five rows in [the popularity report](../popular_products.csv). |
+| Model monitoring | [Freshness and versions](2026-12-11-monitoring.jpg) | The view reports the age of the historical snapshot and model information. |
+| RetailGPT | [Monthly sales answer](2026-12-11-retailgpt.jpg) | The local answer uses [the saved monthly sales report](../mysql_monthly_net_sales.csv). |
+| Capstone CI | [Passing acceptance checks](2026-12-11-acceptance.jpg) | [11/11 jobs passed on bdca409](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48776759448). |
+| Release security closeout | [Passing security and document checks](2026-12-11-security.jpg) | [6/6 jobs passed on bdca409](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48776759380). |
+
 ## Updated dashboard on main · 8 December 2026
 
 Captured locally in Chrome from [`65b5564`](https://github.com/mightyalok00/ecommerce-intelligence/commit/65b5564ab7687c8c57d6a5170088386ac4115308), after v1.1.0. The dashboard used the saved transaction snapshot, frozen local forecasting models, and RetailGPT's local evidence.
