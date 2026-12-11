@@ -1,6 +1,6 @@
 pandas==2.3.3
 openpyxl==3.1.5
-ydata-profiling==4.18.4
+fg-data-profiling==4.20.0
 ipykernel==7.4.0
 mysql-connector-python==26.10.0
 setuptools==84.1.0
@@ -13,8 +13,6 @@ fastapi==0.165.1
 uvicorn==0.55.0
 mcp==1.30.0
 
-# Temporary compatibility bound: ydata-profiling requires matplotlib <=3.10.
-# Revisit when that upstream constraint is relaxed; no warning filters are used.
 pyparsing==3.2.5
 
 # RetailGPT client; also compatible with the existing MCP dependency.
