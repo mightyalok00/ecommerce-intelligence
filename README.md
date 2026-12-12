@@ -1,16 +1,16 @@
 # Ecommerce Intelligence
 
-Ecommerce Intelligence turns invoice lines into sales reporting, weekly product forecasts, customer segments, and basket-based recommendations. It processes the UCI Online Retail workbook with Python and MySQL, publishes versioned model artifacts, and exposes results through Streamlit and FastAPI.
+See where sales come from, decide which products to review for replenishment, and find customers and products for targeted campaigns. The project turns **541,909 UCI Online Retail invoice lines** into a Streamlit dashboard, MySQL reports, weekly forecasts, customer segments, and basket recommendations.
 
-## Quick access
+## Start here
 
-[![Launch Dashboard](https://img.shields.io/badge/Launch%20Dashboard-007F73?style=for-the-badge&logo=streamlit&logoColor=white)](https://eecommerce-intelligence.streamlit.app/) [![Stable Release v1.1.0](https://img.shields.io/badge/Stable%20Release%20v1.1.0-238636?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mightyalok00/ecommerce-intelligence/releases/tag/v1.1.0) [![CI Workflows](https://img.shields.io/badge/CI%20Workflows-0969DA?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/mightyalok00/ecommerce-intelligence/actions)
-
-[![Jupyter Notebooks](https://img.shields.io/badge/Jupyter%20Notebooks-E46E00?style=for-the-badge&logo=jupyter&logoColor=white)](notebooks/README.md) [![Technical Report](https://img.shields.io/badge/Technical%20Report-555555?style=for-the-badge)](reports/capstone_report.md) [![Walkthrough PDF](https://img.shields.io/badge/Walkthrough%20PDF-B42318?style=for-the-badge)](reports/capstone_walkthrough.pdf) [![PowerPoint](https://img.shields.io/badge/PowerPoint-B7472A?style=for-the-badge)](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx)
-
-[![Interview Demo](https://img.shields.io/badge/Interview%20Demo-6750A4?style=for-the-badge)](reports/demo_outline.md) [![Submission Checklist](https://img.shields.io/badge/Submission%20Checklist-0969DA?style=for-the-badge)](reports/submission_checklist.md) [![Evaluation Evidence](https://img.shields.io/badge/Evaluation%20Evidence-555555?style=for-the-badge)](reports/README.md) [![Business Impact & ROI](https://img.shields.io/badge/Business%20Impact%20%26%20ROI-00796B?style=for-the-badge)](reports/business_impact_and_roi.pdf)
-
-The dashboard may require Streamlit sign-in. For local execution, see [Run the dashboard locally](#run-the-dashboard-locally).
+| To review | Open |
+| --- | --- |
+| See the project in action | [Hosted dashboard](https://eecommerce-intelligence.streamlit.app/) · [49-second FastAPI and MySQL walkthrough](reports/demo/ecommerce-fastapi-demo.mp4) · [Dashboard screenshots](reports/demo/README.md#hosted-dashboard-and-ci-evidence) |
+| Review the submission | [PowerPoint](docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx) · [Walkthrough PDF](reports/capstone_walkthrough.pdf) · [Business impact and ROI PDF](reports/business_impact_and_roi.pdf) · [Submission checklist](reports/submission_checklist.md) |
+| Check the methods and results | [Technical report](reports/capstone_report.md) · [Notebooks](notebooks/README.md) · [Evaluation reports](reports/README.md) |
+| Reproduce the demo | [Run the dashboard locally](#run-the-dashboard-locally) · [Live demo outline](reports/demo_outline.md) · [Start FastAPI](docs/ENGINEERING_GUIDE.md#run-fastapi-locally) · [Set up MySQL](mcp_server/README.md) |
+| Check engineering evidence | [Passing acceptance CI (11/11)](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48951347163) · [Passing security and document CI (6/6)](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48951347142) · [Release v1.1.0](https://github.com/mightyalok00/ecommerce-intelligence/releases/tag/v1.1.0) |
 
 ## What the project found
 
@@ -22,11 +22,19 @@ The dashboard may require Streamlit sign-in. For local execution, see [Run the d
 | Recommendations | Co-purchase Precision@10 of **4.72%** and Recall@10 of **3.93%** across 1,523 historical buyers | [Held-out results](reports/recommender_test_metrics.csv) |
 | RetailGPT | The released lexical ranker retrieved the expected source in its top five results on **87 of 100** author-labelled questions | [Retrieval audit](reports/final_release_verification.md#100-question-document-retrieval) |
 
+On the same one-week holdout, average absolute error was **26.02 units for LSTM**, **28.95 for Random Forest**, and **29.44 for using last week's sales**. [Forecast comparison](reports/lstm_test_metrics.csv)
+
 A replenishment example puts the forecast errors in context. Product 23166 sold **422 units** one week and **119** the next. The released LSTM forecast **136 units** for the second week, compared with **144** from the four-week average. [Worked example](reports/capstone_walkthrough.pdf#page=6)
+
+## Try the demo
+
+[![Hosted executive overview](reports/demo/2026-12-11-overview.jpg)](reports/demo/README.md#hosted-dashboard-and-ci-evidence)
+
+The hosted dashboard uses the historical snapshot and may ask you to sign in to Streamlit. Start with **Executive overview** for sales and orders, then open **Demand forecasting** to choose a product and model. For the local evaluation, run a monthly MySQL sales query and call FastAPI for one-week Random Forest and LSTM forecasts. [Local demo outline](reports/demo_outline.md) · [FastAPI setup](docs/ENGINEERING_GUIDE.md#run-fastapi-locally) · [Dashboard and CI screenshots](reports/demo/README.md#hosted-dashboard-and-ci-evidence)
 
 ## Business impact and ROI
 
-The platform brings recurring retail analysis into one decision-support workflow, helping business teams spend less time preparing reports and more time reviewing decisions.
+The table maps each feature to a retail decision. The time and ROI estimates below use an illustrative staffing scenario.
 
 | Business function | Platform capability | Potential business value |
 | --- | --- | --- |
@@ -94,10 +102,6 @@ The default dashboard uses the saved data snapshot. A configured MySQL connectio
 The dashboard on `main` adds date presets, previous-period or prior-year comparisons, and shared country and stock-code filters for Executive overview and SQL analytics. Open **Sales filters** in the sidebar and use **Reset filters** to return to the full dataset. SQL analytics also supports product-name search, buyer type, and a gross sales, returns, or net sales view.
 
 The hosted overview captured on 11 December 2026 shows **£9,769,872.05** net sales, **19,960** purchase orders, and **4,338** identified buyers for the full historical dataset. The hosted forecast uses the saved model in Streamlit.
-
-[![Hosted executive overview](reports/demo/2026-12-11-overview.jpg)](reports/demo/README.md#hosted-dashboard-and-ci-evidence)
-
-[Dashboard and CI screenshots](reports/demo/README.md#hosted-dashboard-and-ci-evidence) · [Demo walkthrough](reports/demo_outline.md)
 
 ## Database EER diagram
 
@@ -176,6 +180,11 @@ The source covers **1 December 2010 to 9 December 2011**, including a partial fi
 
 Data source: Daqing Chen, *Online Retail*, UCI Machine Learning Repository, CC BY 4.0. [Dataset DOI](https://doi.org/10.24432/C5BW33).
 
+## Engineering verification history
+
+<details>
+<summary>View earlier CI runs, deployment rehearsals, and load-test results</summary>
+
 ## Enterprise acceptance candidate
 
 The enterprise branch adds a non-root multi-stage runtime, unified CI, encrypted fixture backup and private ingress rehearsal. See the [enterprise readiness guide](docs/ENTERPRISE_READINESS.md) and [release acceptance checklist](reports/enterprise_release_acceptance.md). These describe controlled pilot evidence, not a production deployment. The stable v1.0.0 release remains unchanged.
@@ -214,3 +223,5 @@ Revision [0154bdf](https://github.com/mightyalok00/ecommerce-intelligence/commit
 ## Verified main snapshot — 11 December 2026
 
 Revision [bdca409](https://github.com/mightyalok00/ecommerce-intelligence/commit/bdca409cfa508389b4c67848e2be8b7060fa7950) passed all **17 jobs** across [Capstone CI #216](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48776759448) (11/11) and [security and document closeout #31](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48776759380) (6/6). Both captures show the GitHub Actions results for that revision. The dashboard captures use saved historical data.
+
+</details>
