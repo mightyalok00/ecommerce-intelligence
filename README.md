@@ -91,7 +91,7 @@ flowchart LR
 
 The default dashboard uses the saved data snapshot. A configured MySQL connection supplies reporting views through the read-only MCP integration. Forecasting can run directly in Streamlit or through FastAPI. [MySQL setup](mcp_server/README.md) · [Deployment guide](deploy/README.md)
 
-![Current executive overview and dashboard filters](reports/demo/2026-12-08-local-overview.jpg)
+![Current executive overview and dashboard filters](reports/demo/2026-12-11-overview.jpg)
 
 The dashboard on `main` adds date presets, previous-period or prior-year comparisons, and shared country and stock-code filters for Executive overview and SQL analytics. Open **Sales filters** in the sidebar and use **Reset filters** to return to the full dataset. SQL analytics also supports product-name search, buyer type, and a gross sales, returns, or net sales view.
 
