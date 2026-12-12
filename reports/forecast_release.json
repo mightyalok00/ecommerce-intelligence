@@ -21,10 +21,10 @@
   "sha256": {
     "data/Online Retail.xlsx": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
     "data/processed/weekly_product_demand.csv": "28011092d27ec7ff4e2eecef8ff1a8dba34643fa234b39450856a7dd31ec64c1",
-    "notebooks/05_weekly_demand.ipynb": "3a4f99ef27361cf4878ba2f21d80cd516da12e6a29714e73578e396375056e4a",
+    "notebooks/05_weekly_demand.ipynb": "ae6d4ee26de3963d49613150198945f39c02fc5f12507518885112e0efdbbe03",
     "training/demand_features.py": "43e4b5ea386fa65774a72251bf8b2fb6953fca2e96ea03e3f864bd64bd8d538f",
     "notebooks/07_demand_forecast.ipynb": "50cd7312dfcda8d61f3d8ce71832068e13007995397ed605297eb1fedc8839ad",
-    "notebooks/08_lstm_forecast.ipynb": "488e446f506241a36be949a7961272af5566582b33e17ecee88aed07f326b930",
+    "notebooks/08_lstm_forecast.ipynb": "d0f80d21e5a0418f166df47ec48e2385b341649c3f215eda161edd96b0cadb89",
     "training/random_forest.py": "06d84f6da16582a926365852a1119aaed7db3b9c270dce064a34ae7a7c8dd84a",
     "training/lstm.py": "3ffe734e6e66f47249f2a46bbc0f40728d87833a9b6e52b8cf74df9403dfce73",
     "training/inputs.py": "904ff448f37e18c8d25ed2863b06bfcb63075b5deae6101c0b5fb2a2c45d3836",
