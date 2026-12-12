@@ -7,9 +7,9 @@
 | Database design and analytical SQL | [ER diagram](database_er_diagram.md), [schema](../sql/schema.sql), [eight SQL exercises](../sql/analytics_queries.sql) |
 | EDA and business findings | [EDA notebook](../notebooks/03_sales_eda.ipynb), [sales charts](sales_eda.png), [capstone results](capstone_report.md#results) |
 | Trained models and evaluation | [Model artifacts](../artifacts/), [customer profiles](customer_segment_profiles.csv), [forecast comparison](lstm_test_metrics.csv), [recommendation scores](recommender_test_metrics.csv) |
-| Hosted app, backup screenshots, and local run option | The [Streamlit app](https://eecommerce-intelligence.streamlit.app/) rendered on 6 December 2026; it redirected to sign-in on 5 December. Use the [local instructions](../README.md#run-the-dashboard-locally) and [demo screenshots](demo/) if access is restricted. |
+| Hosted app, backup screenshots, and local run option | The [hosted Streamlit app](https://eecommerce-intelligence.streamlit.app/) serves the saved transaction snapshot and runs forecasts in Streamlit. See the [11 December hosted screenshots](demo/README.md#hosted-dashboard-and-ci-evidence) and [local setup](../README.md#run-the-dashboard-locally) for a backup. |
 | Optional MySQL MCP extension | [Setup and verification](../mcp_server/README.md), [MCP tools](../mcp_server/mysql_server.py), [FastAPI connection](../api/mysql_reports.py) |
-| Final report | [Capstone walkthrough (PDF)](capstone_walkthrough.pdf) covers the brief, all eight SQL questions, model results, and the live demo. [Page 10](capstone_walkthrough.pdf#page=10) shows the updated dashboard filters. [Detailed report](capstone_report.md) covers methods, architecture, limitations, and privacy. |
+| Final report | [Capstone walkthrough (PDF)](capstone_walkthrough.pdf) covers the eight SQL questions, model results, and demo. [Page 10](capstone_walkthrough.pdf#page=10) shows the hosted overview and passing CI. The [detailed report](capstone_report.md) covers methods, architecture, limitations, and privacy. |
 | Supplementary commercial impact evidence | [Business impact and ROI (PDF)](business_impact_and_roi.pdf); scenario-based estimates, with a [dashboard pilot example on page 8](business_impact_and_roi.pdf#page=8). The report records planning assumptions. |
 | Short live demonstration | Presentation pending. [Demo outline](demo_outline.md) and [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx). Present one SQL query, one Random Forest prediction, and one LSTM forecast live. |
 
@@ -18,10 +18,10 @@
 | Evidence | Status and scope |
 | --- | --- |
 | Full-workbook reproduction | [Documented audit](capstone_submission_audit.md); fresh database and notebook replay were recorded on 4 December. |
-| Automated CI | All four workflows passed on the [documentation and forecast-release reconciliation revision](https://github.com/mightyalok00/ecommerce-intelligence/commit/3e10d9a6f551800b039305337da03c4a64b56480). See [current workflow history](https://github.com/mightyalok00/ecommerce-intelligence/actions). |
+| Automated CI | Main revision [28299e9](https://github.com/mightyalok00/ecommerce-intelligence/commit/28299e9d44ab9455b95a9965afb273136bbf1ff5) passed [acceptance CI](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48790203941) (11/11 jobs) and [security and document checks](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48790203891) (6/6 jobs). |
 | Experimental forecast | [High-volume challenger](high_volume_forecast_challenger.md) earned a qualitative 80/100 pilot-readiness assessment. Production promotion remains HOLD. |
 | Release benchmarks | [Release audit](final_release_verification.md): 139 tests, 540/540 local forecast requests, five unchanged artifact hashes, 87% Hit@5 on 100 author-labelled retrieval questions. |
-| Application evidence | [Updated local dashboard captures](demo/README.md#updated-dashboard-on-main--8-december-2026) show the filters on main. [Historical captures](demo/README.md#historical-captures--67-december-2026) cover the earlier dashboard, CI and local Swagger. |
+| Application evidence | The [11 December screenshot gallery](demo/README.md#hosted-dashboard-and-ci-evidence) contains seven hosted dashboard views and two passing CI captures. The CI screenshots show revision [bdca409](https://github.com/mightyalok00/ecommerce-intelligence/commit/bdca409cfa508389b4c67848e2be8b7060fa7950). |
 | Presentation | [PowerPoint](../docs/submission/Ecommerce%20Intelligence%20_%20Business%20Capstone.pptx); includes the experimental forecast assessment. |
 
 Before assessment, verify access from the reviewer's session, keep the local dashboard and screenshots available, present the required SQL query and model forecasts, and submit through the course channel. No additional model is required by the brief. See the [reports index](README.md) for supporting evidence.
