@@ -2,6 +2,8 @@
 
 Start with the [technical report](capstone_report.md) for the business findings and system design, or open the [repository review notebook](../notebooks/13_repository_review.ipynb) to inspect the saved comparison tables.
 
+The [CSV report notes](csv_report_notes.md) explain what each row represents, how to read the key columns, and which results can be compared.
+
 ## Forecast decision
 
 The released LSTM remains in service. The high-volume rule and residual LSTM improved on the fold-trained LSTM recipe in historical testing and passed clean-container serving checks. Both remain on **HOLD** for production promotion pending validation on newly observed sales.
