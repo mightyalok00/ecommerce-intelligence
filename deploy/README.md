@@ -4,7 +4,7 @@ The [hosted Streamlit app](https://eecommerce-intelligence.streamlit.app/) uses 
 
 ## Deploy from the local project
 
-Use an authenticated hosting workspace that can build a Dockerfile from local source. On Railway, link the project to an empty service, upload this folder with railway up, and generate a public domain. The Railway ignore file limits the upload to the files needed for the app.
+Deploy the Dockerfile to a host that can build an image from the repository and expose Streamlit over HTTPS.
 
 The hosted demo defaults to the saved historical transaction snapshot. To use live SQL on a public host, configure a separate hosted MySQL instance, load the schema and data there, and set the MySQL connection variables through the host's secret settings. Do not expose the local MySQL server publicly.
 
