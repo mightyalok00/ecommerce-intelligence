@@ -15,8 +15,5 @@ mcp==1.30.0
 
 pyparsing==3.2.5
 
-# Pin the patched release for CVE-2026-137940.
-Pillow==13.1.0
-
 # RetailGPT client; also compatible with the existing MCP dependency.
 httpx==0.29.0
