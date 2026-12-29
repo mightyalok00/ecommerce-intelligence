@@ -1,5 +1,9 @@
 # Ecommerce Intelligence
 
+[**Retail forecasting demo**](https://mightyalok00.github.io/alok--ai--portfolio/retail.html) · [Full Streamlit dashboard](https://eecommerce-intelligence.streamlit.app/)
+
+Compare three forecasting methods across 30,171 held-out product weeks. The browser demo runs locally without signing in. If Streamlit is asleep, choose the browser demo or use the wake button on Streamlit.
+
 See where sales come from, decide which products to review for replenishment, and find customers and products for targeted campaigns. The project turns **541,909 UCI Online Retail invoice lines** into a Streamlit dashboard, MySQL reports, weekly forecasts, customer segments, and basket recommendations.
 
 ## Start here
