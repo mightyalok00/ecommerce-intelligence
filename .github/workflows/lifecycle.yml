@@ -57,7 +57,7 @@ jobs:
           trap 'kill "$pid"' EXIT
           curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8765/ready
           curl -fsS http://127.0.0.1:8765/forecast -H "Content-Type: application/json" -d '{"units":[12,18,14,20]}' | tee quality-output/api.json
-          python -c "import json,math; x=json.load(open('quality-output/api.json')); assert x['version']=='$version' and math.isfinite(x['next_week_units'])"
+          python -c "import json,math; x=json.load(open('quality-output/api.json')); assert str(x['version'])=='$version' and math.isfinite(x['next_week_units'])"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/forecast -H 'Content-Type: application/json' -d '{"units":[1]}')" = 422
       - uses: actions/upload-artifact@v7.0.2
         with:
