@@ -1,0 +1,16 @@
+services:
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${RETAIL_GRAFANA_PASSWORD:?Set a unique local dashboard password}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/source.yml:/etc/grafana/provisioning/datasources/retail.yml:ro
+      - ./grafana/provider.yml:/etc/grafana/provisioning/dashboards/retail.yml:ro
+      - ./grafana/dashboard.json:/etc/retail/dashboard.json:ro
+volumes:
+  grafana-data:

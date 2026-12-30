@@ -1,0 +1,88 @@
+name: Retail model lifecycle
+on:
+  workflow_dispatch:
+    inputs:
+      sales:
+        description: Four non-sensitive weekly unit counts as a JSON array, oldest first
+        required: true
+        default: "[12,18,14,20]"
+        type: string
+  schedule:
+    - cron: "23 5 * * 1"
+  push:
+    paths:
+      - ".github/workflows/lifecycle.yml"
+      - "scripts/lifecycle.py"
+      - "scripts/registry_api.py"
+      - "deploy/monitoring/grafana/**"
+      - "deploy/monitoring/dashboard.compose.yml"
+      - "app/forecast_quality.py"
+      - "monitoring/outcomes/*.csv"
+      - "artifacts/weekly_lstm*"
+      - "reports/forecast_release.json"
+      - "reports/lstm_test_predictions.csv"
+      - "data/processed/weekly_product_demand.csv"
+      - "requirements/lifecycle.txt"
+      - "requirements/quality.txt"
+      - "tests/test_lifecycle.py"
+permissions:
+  contents: read
+jobs:
+  release-check:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TF_ENABLE_ONEDNN_OPTS: "0"
+      MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
+      SALES_HISTORY: ${{ inputs.sales || '[12,18,14,20]' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -p test_lifecycle.py
+      - run: python -m pip install -r requirements/lifecycle.txt
+      - run: python -m scripts.track_quality
+      - run: python -m scripts.lifecycle check
+      - run: python -m scripts.lifecycle drill
+      - name: Test candidate promotion and inference in an isolated runner
+        run: |
+          version=$(python -c "import json; print(json.load(open('quality-output/release.json'))['version'])")
+          python -m scripts.lifecycle promote --version "$version"
+          python -m uvicorn scripts.registry_api:app --host 127.0.0.1 --port 8765 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8765/ready
+          curl -fsS http://127.0.0.1:8765/forecast -H "Content-Type: application/json" -d '{"units":[12,18,14,20]}' | tee quality-output/api.json
+          python -c "import json,math; x=json.load(open('quality-output/api.json')); assert str(x['version'])=='$version' and math.isfinite(x['next_week_units'])"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/forecast -H 'Content-Type: application/json' -d '{"units":[1]}')" = 422
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: retail-lifecycle
+          path: |
+            quality-output/
+            artifacts/weekly_lstm*
+          retention-days: 30
+          if-no-files-found: error
+
+  dashboard:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check Grafana provisioning and data source configuration
+        working-directory: deploy/monitoring
+        run: |
+          export RETAIL_GRAFANA_PASSWORD=$(openssl rand -hex 24)
+          dc=(docker compose -f compose.yml -f dashboard.compose.yml)
+          trap '"${dc[@]}" down -v' EXIT
+          "${dc[@]}" up -d --no-deps grafana
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/api/health
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 -u "admin:$RETAIL_GRAFANA_PASSWORD" http://127.0.0.1:3000/api/dashboards/uid/retail-service | jq -e '.dashboard.panels | length == 4'
+          curl -fsS -u "admin:$RETAIL_GRAFANA_PASSWORD" http://127.0.0.1:3000/api/datasources/uid/retail-prom | jq -e '.url == "http://prometheus:9090"'

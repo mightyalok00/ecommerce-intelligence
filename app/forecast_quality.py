@@ -38,3 +38,23 @@ def evaluate(records):
                             review=metrics["lstm"]["mae"] > metrics["last_week"]["mae"])
     return dict(count=len(seen), weekly=weekly,
                 overall=scores([r for group in weeks.values() for r in group]))
+
+
+def psi(ref, current, field):
+    """Population stability index in fixed demand bands, with half-count smoothing."""
+    import bisect
+    def shares(rows):
+        counts = [0.5] * 7
+        for r in rows:
+            counts[bisect.bisect_left([0, 1, 5, 20, 50, 100], float(r[field]))] += 1
+        return [v / sum(counts) for v in counts]
+    return sum((a - b) * math.log(a / b) for a, b in zip(shares(ref), shares(current)))
+
+
+def monitor(rows, ref):
+    score = evaluate(rows)
+    for week, item in score["weekly"].items():
+        sample = [r for r in rows if r["week_start"] == week]
+        item["psi"] = {col: psi(ref, sample, col) for col in ("last_week", "lstm")}
+        item["drift"] = max(item["psi"].values()) >= 0.2
+    return score

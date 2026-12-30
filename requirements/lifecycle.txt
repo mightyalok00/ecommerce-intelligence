@@ -1,0 +1,8 @@
+-r quality.txt
+tensorflow==2.22.0
+keras==3.16.0
+pandas==2.3.3
+scikit-learn==1.9.1
+numpy==2.3.5
+fastapi==0.170.4
+uvicorn==0.58.0
