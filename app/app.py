@@ -15,6 +15,7 @@ if sys.path[0] != ROOT:
 
 from app.data_sources import ARTIFACTS, saved_report, transactions
 from app.forecasting import forecast, weekly_demand
+from app.forecast_quality import evaluate
 from app.monitoring import (
     DATA_MAX_AGE_DAYS, MODEL_MAX_AGE_DAYS, freshness, input_shift, record_forecast, score_forecasts,
 )
@@ -621,6 +622,27 @@ def monitoring():
     predictions = saved_report("lstm_test_predictions.csv", parse_dates=["week_start"])
     first, last = predictions["week_start"].min(), predictions["week_start"].max()
     st.caption(f"Forecast evaluation weeks: {first:%d %b %Y} to {last:%d %b %Y}.")
+    with st.expander("Weekly forecast quality | one-week holdout"):
+        st.caption("Historical replay. Review weeks when LSTM mean absolute error exceeds the last-week baseline. Lower MAE is better.")
+        try:
+            quality = evaluate(predictions.to_dict("records"))
+        except (ValueError, TypeError, KeyError) as error:
+            st.error(f"Cannot evaluate this forecast snapshot: {error}")
+        else:
+            checks = quality["weekly"]
+            flagged = sum(row["review"] for row in checks.values())
+            message = f"{flagged} of {len(checks)} weeks need review across {quality['count']:,} product-weeks."
+            if flagged:
+                st.warning(message)
+            else:
+                st.success(message)
+            st.dataframe(pd.DataFrame([
+                {"Week": week, "Products": row["count"],
+                 **{name.replace("_", " ").title() + " MAE": round(score["mae"], 2)
+                    for name, score in row["metrics"].items()},
+                 "Status": "Review" if row["review"] else "OK"}
+                for week, row in checks.items()
+            ]), hide_index=True)
     left, right = st.columns(2)
     with left:
         st.subheader("Forecast errors")

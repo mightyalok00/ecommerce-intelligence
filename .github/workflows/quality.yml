@@ -1,0 +1,33 @@
+name: Forecast quality and MLflow
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "reports/lstm_test_predictions.csv"
+      - "app/forecast_quality.py"
+      - "scripts/track_quality.py"
+      - "requirements/quality.txt"
+      - "tests/test_forecast_quality.py"
+      - ".github/workflows/quality.yml"
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -p test_forecast_quality.py
+      - run: python -m pip install -r requirements/quality.txt
+      - run: python -m scripts.track_quality
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: forecast-quality
+          path: quality-output/
+          retention-days: 30
+          if-no-files-found: error

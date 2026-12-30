@@ -15,3 +15,6 @@ __pycache__/
 Thumbs.db
 .DS_Store
 /mcp_server/credentials.local.json
+
+/quality-output/
+/mlruns/
