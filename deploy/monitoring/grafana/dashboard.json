@@ -1,0 +1,120 @@
+{
+  "uid": "retail-service",
+  "title": "Retail forecast API",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "API availability",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "h": 8,
+        "w": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "retail-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"retail-forecast\"}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Requests per second",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "h": 8,
+        "w": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "retail-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(retail_forecast_requests_total[5m]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "95th percentile latency",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "h": 8,
+        "w": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "retail-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(retail_forecast_latency_seconds_bucket[5m])))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Server error rate",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "h": 8,
+        "w": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "retail-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(retail_forecast_requests_total{status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(retail_forecast_requests_total[5m])),0.000001)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

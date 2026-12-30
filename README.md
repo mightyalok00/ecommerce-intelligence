@@ -1,5 +1,7 @@
 # Ecommerce Intelligence
 
+[Model registry, batch inference, drift checks and rollback guide](docs/lifecycle.md)
+
 [MLflow experiment tracking and weekly forecast monitoring](docs/forecast-quality.md) | Three methods compared across 30,171 historical product-weeks.
 
 [**Retail forecasting demo**](https://mightyalok00.github.io/alok--ai--portfolio/retail.html) · [Full Streamlit dashboard](https://eecommerce-intelligence.streamlit.app/)

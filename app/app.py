@@ -15,7 +15,7 @@ if sys.path[0] != ROOT:
 
 from app.data_sources import ARTIFACTS, saved_report, transactions
 from app.forecasting import forecast, weekly_demand
-from app.forecast_quality import evaluate
+from app.forecast_quality import monitor
 from app.monitoring import (
     DATA_MAX_AGE_DAYS, MODEL_MAX_AGE_DAYS, freshness, input_shift, record_forecast, score_forecasts,
 )
@@ -625,10 +625,12 @@ def monitoring():
     with st.expander("Weekly forecast quality | one-week holdout"):
         st.caption("Historical replay. Review weeks when LSTM mean absolute error exceeds the last-week baseline. Lower MAE is better.")
         try:
-            quality = evaluate(predictions.to_dict("records"))
+            snapshot = predictions.assign(week_start=predictions.week_start.dt.strftime("%Y-%m-%d")).to_dict("records")
+            quality = monitor(snapshot, snapshot)
         except (ValueError, TypeError, KeyError) as error:
             st.error(f"Cannot evaluate this forecast snapshot: {error}")
         else:
+            st.caption("Population stability index (PSI) compares each week with the pooled holdout. A value of 0.20 or higher flags a distribution shift for review. This is a retrospective comparison.")
             checks = quality["weekly"]
             flagged = sum(row["review"] for row in checks.values())
             message = f"{flagged} of {len(checks)} weeks need review across {quality['count']:,} product-weeks."
@@ -640,7 +642,10 @@ def monitoring():
                 {"Week": week, "Products": row["count"],
                  **{name.replace("_", " ").title() + " MAE": round(score["mae"], 2)
                     for name, score in row["metrics"].items()},
-                 "Status": "Review" if row["review"] else "OK"}
+                 "Demand PSI": round(row["psi"]["last_week"], 4),
+                 "Forecast PSI": round(row["psi"]["lstm"], 4),
+                 "Shift": "Review" if row["drift"] else "OK",
+                 "Error": "Review" if row["review"] else "OK"}
                 for week, row in checks.items()
             ]), hide_index=True)
     left, right = st.columns(2)
