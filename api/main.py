@@ -1,3 +1,4 @@
+from api.tracing import TraceRequests
 import logging
 import os
 import secrets
@@ -184,3 +185,7 @@ async def mysql_report(report: Literal["monthly-sales", "top-products"]):
         logger.exception("MySQL MCP report failed")
         raise HTTPException(503, "MySQL MCP report is unavailable.") from None
     return {"source": "MySQL MCP", "rows": rows}
+
+
+# Register last to include early HTTP rejections in traces.
+app.add_middleware(TraceRequests)
