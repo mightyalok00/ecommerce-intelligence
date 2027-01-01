@@ -233,3 +233,8 @@ Revision [0154bdf](https://github.com/mightyalok00/ecommerce-intelligence/commit
 Revision [bdca409](https://github.com/mightyalok00/ecommerce-intelligence/commit/bdca409cfa508389b4c67848e2be8b7060fa7950) passed all **17 jobs** across [Capstone CI #216](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48776759448) (11/11) and [security and document closeout #31](https://github.com/mightyalok00/ecommerce-intelligence/actions/runs/48776759380) (6/6). Both captures show the GitHub Actions results for that revision. The dashboard captures use saved historical data.
 
 </details>
+
+
+### HTTP request tracing
+
+Pass a single X-Request-ID (1–64 letters, digits, dots, underscores or hyphens) or let the service generate one. Treat caller IDs as untrusted correlation labels. Server-Timing reports milliseconds to response headers, excluding streaming and transport. Unhandled errors outside the middleware are excluded. Run `python -m pytest tests/test_tracing.py` for isolated ASGI tests including 100 in-process requests with eight workers. This does not benchmark model inference.
